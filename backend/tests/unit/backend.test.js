@@ -144,8 +144,21 @@ test('requireRole enforces buyer vs admin separation', () => {
   assert.equal(errSeller, null);
 });
 
-test('CORS allowlist accepts configured origins and storefront subdomains, rejects unknown origins', () => {
+test('CORS allowlist accepts configured origins, Vercel deployment origins, and storefront subdomains, rejects unknown origins', () => {
   assert.equal(isOriginAllowed('http://localhost:3000'), true);
   assert.equal(isOriginAllowed('https://mystore.store.bydj.dev'), true);
   assert.equal(isOriginAllowed('https://evil.example.com'), false);
+
+  const prevVercelUrl = process.env.VERCEL_URL;
+  process.env.VERCEL_URL = 'easysell-preview.vercel.app';
+  try {
+    assert.equal(isOriginAllowed('https://easysell-preview.vercel.app'), true);
+    assert.equal(isOriginAllowed('https://other-site.vercel.app'), false);
+  } finally {
+    if (prevVercelUrl === undefined) {
+      delete process.env.VERCEL_URL;
+    } else {
+      process.env.VERCEL_URL = prevVercelUrl;
+    }
+  }
 });

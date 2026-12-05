@@ -1,5 +1,8 @@
-export const API_BASE_URL =
-  process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001';
+const configuredApiBaseUrl = String(process.env.REACT_APP_API_BASE_URL || '').trim();
+
+// Default to same-origin ('') so Vercel Services (/api/* -> backend) and `vercel dev`
+// route API calls on the active host without hardcoded localhost ports.
+export const API_BASE_URL = configuredApiBaseUrl.replace(/\/+$/, '');
 
 export const ROOT_DOMAIN = (
   process.env.REACT_APP_ROOT_DOMAIN || 'store.bydj.dev'

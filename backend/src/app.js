@@ -9,9 +9,25 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
+function getVercelSystemOrigins() {
+  return [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]
+    .map((host) => String(host || '').trim().toLowerCase())
+    .filter(Boolean)
+    .map((host) => `https://${host}`);
+}
+
 function isOriginAllowed(origin) {
   if (!origin) return true; // Mobile / curl / server-to-server requests without Origin header
-  if (config.corsOrigins.includes('*') || config.corsOrigins.includes(origin)) {
+  const normalizedOrigin = String(origin || '').trim().toLowerCase();
+  if (
+    config.corsOrigins.includes('*') ||
+    config.corsOrigins.includes(origin) ||
+    getVercelSystemOrigins().includes(normalizedOrigin)
+  ) {
     return true;
   }
 
@@ -34,6 +50,7 @@ function isOriginAllowed(origin) {
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
 
   app.use(
     cors({
@@ -53,9 +70,11 @@ function createApp() {
     res.send('Vyparsetu Backend is running!');
   });
 
-  app.get('/health', (_req, res) => {
+  const handleHealth = (_req, res) => {
     res.json({ ok: true, env: config.nodeEnv });
-  });
+  };
+  app.get('/health', handleHealth);
+  app.get('/api/health', handleHealth);
 
   app.use('/api/orders', orderRoutes);
   app.use('/api/media', mediaRoutes);
