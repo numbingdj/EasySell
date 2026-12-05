@@ -1,0 +1,38 @@
+name: Firebase Rules & Indexes CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firebase/**'
+      - '.github/workflows/firebase-ci.yml'
+  pull_request:
+    paths:
+      - 'firebase/**'
+      - '.github/workflows/firebase-ci.yml'
+
+jobs:
+  validate-firebase-config:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firebase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate JSON schemas and COLLECTION_GROUP index scopes
+        run: |
+          node -e '
+            const fs = require("fs");
+            const idx = JSON.parse(fs.readFileSync("firestore.indexes.json", "utf8"));
+            for (const entry of idx.indexes || []) {
+              if (entry.collectionGroup && entry.queryScope !== "COLLECTION_GROUP") {
+                throw new Error("collectionGroup index must use queryScope COLLECTION_GROUP");
+              }
+            }
+            const fb = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
+            if (fb.projects) throw new Error("firebase.json must not contain projects block");
+            console.log("Firebase config schemas valid.");
+          '

@@ -1,0 +1,225 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isNonAnonAuth() {
+      return isAuth() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function tokenStoreHandle() {
+      return isAuth()
+        ? (request.auth.token.storeHandle != null
+            ? request.auth.token.storeHandle
+            : (request.auth.token.store_handle != null
+                ? request.auth.token.store_handle
+                : ""))
+        : "";
+    }
+
+    // Strict JWT-claim-only store scoping (zero self-editable profile fallback)
+    function sameStore(storeHandle) {
+      return isAuth()
+        && storeHandle != null
+        && storeHandle != ""
+        && storeHandle == tokenStoreHandle();
+    }
+
+    // -------------------------
+    // users (private profiles; NEVER world-listable)
+    // -------------------------
+    match /users/{userId} {
+      // Owner reads own doc; authenticated sellers may read buyer name/profile doc by exact UID
+      allow get: if isAuth() && (
+        request.auth.uid == userId ||
+        (tokenStoreHandle() != "" && resource.data.userType == "buyer")
+      );
+      allow list: if false;
+
+      // Initial profile creation cannot self-assign role, storeHandle, or claim metadata
+      allow create: if isAuth()
+        && request.auth.uid == userId
+        && request.resource.data.userType in ["buyer", "seller"]
+        && !request.resource.data.keys().hasAny(["role", "storeHandle", "claimsSyncedAt"]);
+
+      // Profile updates cannot mutate role, userType, storeHandle, or claim metadata directly
+      allow update: if isAuth()
+        && request.auth.uid == userId
+        && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(["role", "userType", "storeHandle", "claimsSyncedAt"]);
+
+      allow delete: if false;
+    }
+
+    match /users/{userId}/reward_items/{itemId} {
+      allow read: if true;
+      allow write: if isAuth() && request.auth.uid == userId;
+    }
+
+    // -------------------------
+    // public stores projection (non-PII storefront discovery)
+    // -------------------------
+    match /stores/{storeHandle} {
+      allow read: if true;
+      allow write: if false; // Managed by backend Admin SDK on store profile/claims sync
+    }
+
+    // -------------------------
+    // catalogues & products
+    // -------------------------
+    match /catalogues/{catalogueId} {
+      allow read: if true;
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAuth() && resource.data.userId == request.auth.uid;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAuth() && resource.data.userId == request.auth.uid;
+    }
+
+    // -------------------------
+    // nested catalogue orders (creation is backend-only via POST /api/orders)
+    // -------------------------
+    match /catalogues/{catalogueId}/orders/{orderId} {
+      allow read: if isAuth() && (
+        resource.data.sellerId == request.auth.uid ||
+        sameStore(resource.data.storeHandle) ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.buyerId == request.auth.uid
+      );
+      allow update: if isAuth() && (
+        resource.data.sellerId == request.auth.uid ||
+        sameStore(resource.data.storeHandle)
+      );
+      allow create, delete: if false;
+    }
+
+    match /{path=**}/orders/{orderId} {
+      allow read: if isAuth() && (
+        resource.data.sellerId == request.auth.uid ||
+        sameStore(resource.data.storeHandle) ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.buyerId == request.auth.uid
+      );
+      allow update: if isAuth() && (
+        resource.data.sellerId == request.auth.uid ||
+        sameStore(resource.data.storeHandle)
+      );
+      allow create, delete: if false;
+    }
+
+    // -------------------------
+    // payment admin root collections (backend-only writes)
+    // -------------------------
+    match /orders/{orderId} {
+      allow read: if isAuth() && (
+        sameStore(resource.data.storeHandle) ||
+        resource.data.buyerUid == request.auth.uid ||
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    match /buckets/{bucketId} {
+      allow read: if sameStore(resource.data.storeHandle);
+      allow write: if false;
+    }
+
+    // -------------------------
+    // seller access requests
+    // -------------------------
+    match /store_access_requests/{requestId} {
+      allow read: if isAuth() && (
+        sameStore(resource.data.storeHandle) ||
+        resource.data.buyerUid == request.auth.uid
+      );
+      allow create: if isNonAnonAuth()
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.storeHandle is string
+        && request.resource.data.storeHandle != ""
+        && request.resource.data.status == "pending";
+      allow update: if sameStore(resource.data.storeHandle);
+      allow delete: if false;
+    }
+
+    // -------------------------
+    // product requests
+    // -------------------------
+    match /product_requests/{requestId} {
+      allow read: if isAuth() && (
+        sameStore(resource.data.storeHandle) ||
+        resource.data.buyerUid == request.auth.uid
+      );
+      allow create: if isAuth()
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.storeHandle is string
+        && request.resource.data.storeHandle != "";
+      allow update: if sameStore(resource.data.storeHandle);
+      allow delete: if false;
+    }
+
+    // -------------------------
+    // analytics (seller dashboard, backend-only writes)
+    // -------------------------
+    match /analytics/{storeHandle} {
+      allow read: if sameStore(storeHandle);
+      allow write: if false;
+    }
+
+    match /analytics/{storeHandle}/{subcol}/{docId} {
+      allow read: if sameStore(storeHandle);
+      allow write: if false;
+    }
+
+    // -------------------------
+    // rewards claims + buyer points
+    // -------------------------
+    match /reward_claim_requests/{claimId} {
+      allow read: if isAuth() && (
+        sameStore(resource.data.storeHandle) ||
+        resource.data.buyerUid == request.auth.uid
+      );
+      allow create: if isNonAnonAuth()
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.storeHandle is string
+        && request.resource.data.storeHandle != ""
+        && request.resource.data.status == "pending";
+      allow update: if sameStore(resource.data.storeHandle) || (
+        isAuth()
+        && resource.data.buyerUid == request.auth.uid
+        && resource.data.status == "pending"
+        && request.resource.data.status == "cancelled"
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "updatedAt"])
+      );
+      allow delete: if false;
+    }
+
+    // document id format: buyerUid__storeHandle (backend-only mutations)
+    match /buyer_points/{docId} {
+      allow read: if isAuth() && (
+        docId.split("__")[0] == request.auth.uid ||
+        sameStore(resource.data.storeHandle)
+      );
+      allow write: if false;
+    }
+
+    // backend-only internals
+    match /suffixIndex/{docId} {
+      allow read, write: if false;
+    }
+
+    match /utrIndex/{docId} {
+      allow read, write: if false;
+    }
+
+    // default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

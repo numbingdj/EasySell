@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+
+    <color name="primary">#5B5FFF</color>
+    <color name="primary_dark">#4A4EE8</color>
+    <color name="primary_light">#7C7FFF</color>
+    <color name="primary_50">#F0F0FF</color>
+
+
+
+    <color name="primary_lighter">#BEAFFA</color>
+
+    <color name="secondary">#0EA5E9</color>
+    <color name="secondary_light">#38BDF8</color>
+    <color name="accent">#10B981</color>
+
+    <color name="light_blue">#CAE2E2</color>
+    <color name="text_on_accent">#FFFFFF</color>
+
+    <color name="success">#10B981</color>
+    <color name="visible">#10B981</color> <color name="warning">#D97706</color>
+    <color name="warning_light1">#FFFBEB</color> <color name="error">#EF4444</color>
+    <color name="info">#3B82F6</color>
+
+    <color name="success_bg">#D1FAE5</color>  <color name="warning_bg">#FFFBEB</color>  <color name="error_bg">#FEE2E2</color>    <color name="info_bg">#DBEAFE</color>     <color name="gray_bg">#F3F4F6</color>
+    <color name="text_primary">#1E293B</color>
+    <color name="text_secondary">#475569</color>         <!-- Medium dark gray -->
+    <color name="text_tertiary">#64748B</color>
+    <color name="text_disabled">#CBD5E1</color>
+    <color name="text_on_primary">#FFFFFF</color>
+
+    <color name="on_background">#1E293B</color>
+
+    <color name="gray_50">#F9FAFB</color>
+    <color name="gray_100">#F3F4F6</color>
+    <color name="gray_200">#E5E7EB</color>
+    <color name="gray_300">#D1D5DB</color>
+    <color name="gray_400">#9CA3AF</color>
+    <color name="gray_500">#6B7280</color>
+    <color name="gray_600">#4B5563</color>
+    <color name="gray_700">#374151</color>
+    <color name="gray_800">#1F2937</color>
+    <color name="gray_900">#111827</color>
+
+    <color name="background">#FAFBFC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="border">#E2E8F0</color>
+    <color name="divider">#F1F5F9</color>
+
+    <color name="background_secondary">#F5F5F5</color>
+    <color name="surface_variant">#F3F4F6</color>
+    <color name="outline">#E2E8F0</color>
+    <color name="divider_light">#F1F5F9</color>
+
+    <color name="overlay">#80000000</color>
+</resources>

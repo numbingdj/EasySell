@@ -1,0 +1,151 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const { toPaise, fromPaise, isPositiveFiniteRupees, isWholeRupees } = require('../../src/utils/money');
+const { sendError, buildError } = require('../../src/constants/paymentErrors');
+const { pickRandomAvailableSuffix, suffixToDocId } = require('../../src/services/suffixEngineService');
+const { validatePaymentProofUrl, validateUtr } = require('../../src/services/utrService');
+const { areVariantsEqual, resolveUnitPrice } = require('../../src/services/storefrontOrderService');
+const requireRole = require('../../src/middleware/requireRole');
+const requireStoreScope = require('../../src/middleware/requireStoreScope');
+const { isOriginAllowed } = require('../../src/app');
+
+function makeMockRes() {
+  return {
+    statusCode: 200,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(payload) {
+      this.body = payload;
+      return this;
+    },
+  };
+}
+
+test('money helpers avoid IEEE-754 drift and reject Infinity/NaN', () => {
+  assert.equal(toPaise(100.1 + 0.2), 10030);
+  assert.equal(fromPaise(10030), 100.3);
+  assert.equal(isPositiveFiniteRupees(Infinity), false);
+  assert.equal(isPositiveFiniteRupees(NaN), false);
+  assert.equal(isPositiveFiniteRupees(-5), false);
+  assert.equal(isPositiveFiniteRupees(12.5), true);
+  assert.equal(isWholeRupees(100), true);
+  assert.equal(isWholeRupees(100.25), false);
+});
+
+test('sendError handles malformed JSON body as 400 INVALID_INPUT', () => {
+  const res = makeMockRes();
+  sendError(res, { type: 'entity.parse.failed', status: 400 });
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.code, 'INVALID_INPUT');
+});
+
+test('sendError preserves domain error codes and defaults unknown errors to 500', () => {
+  const resDomain = makeMockRes();
+  sendError(resDomain, buildError('DUPLICATE_UTR'));
+  assert.equal(resDomain.statusCode, 409);
+  assert.equal(resDomain.body.code, 'DUPLICATE_UTR');
+
+  const resUnknown = makeMockRes();
+  sendError(resUnknown, new Error('Unexpected failure'));
+  assert.equal(resUnknown.statusCode, 500);
+  assert.equal(resUnknown.body.code, 'INTERNAL_ERROR');
+});
+
+test('suffix engine picks random unused suffix in 1..98 and returns null when full', () => {
+  const used = new Set();
+  for (let i = 1; i <= 97; i += 1) used.add(i);
+  assert.equal(pickRandomAvailableSuffix(used), 98);
+  used.add(98);
+  assert.equal(pickRandomAvailableSuffix(used), null);
+  assert.equal(suffixToDocId('b1', 5), 'b1_05');
+});
+
+test('UTR and paymentProofUrl validation enforce 12 digits and approved HTTPS host', () => {
+  assert.throws(() => validateUtr(''), (err) => err?.code === 'INVALID_INPUT');
+  assert.throws(() => validateUtr('12345abc7890'), (err) => err?.code === 'INVALID_INPUT');
+  assert.doesNotThrow(() => validateUtr('123456789012'));
+
+  assert.throws(
+    () => validatePaymentProofUrl('http://res.cloudinary.com/a/b.jpg'),
+    (err) => err?.code === 'INVALID_INPUT'
+  );
+  assert.throws(
+    () => validatePaymentProofUrl('https://evil.example.com/a.jpg'),
+    (err) => err?.code === 'INVALID_INPUT'
+  );
+  assert.equal(
+    validatePaymentProofUrl('https://res.cloudinary.com/demo/image/upload/v1/proof.jpg'),
+    'https://res.cloudinary.com/demo/image/upload/v1/proof.jpg'
+  );
+});
+
+test('areVariantsEqual ignores object key order and resolveUnitPrice selects matching tier', () => {
+  assert.equal(areVariantsEqual({ size: 'M', color: 'Red' }, { color: 'Red', size: 'M' }), true);
+  assert.equal(areVariantsEqual({ size: 'L', color: 'Red' }, { color: 'Red', size: 'M' }), false);
+
+  const product = {
+    sellingPrice: 500,
+    bulkDiscounts: [
+      { minQty: 5, price: 450 },
+      { minQty: 10, price: 400 },
+    ],
+  };
+  assert.equal(resolveUnitPrice(product, 2, null), 500);
+  assert.equal(resolveUnitPrice(product, 6, null), 450);
+  assert.equal(resolveUnitPrice(product, 12, null), 400);
+});
+
+test('requireStoreScope reads strictly from verified JWT claims and ignores profile storeHandle', () => {
+  let nextErr = null;
+  const req = {
+    auth: {
+      uid: 'u1',
+      tokenStoreHandle: '',
+      claims: {},
+      profile: { storeHandle: 'victim_store' },
+    },
+  };
+  requireStoreScope(req, {}, (err) => {
+    nextErr = err || null;
+  });
+  assert.equal(nextErr?.code, 'STORE_SCOPE_REQUIRED');
+
+  const reqOk = {
+    auth: {
+      uid: 'u1',
+      tokenStoreHandle: 'my_store',
+      claims: { storeHandle: 'my_store' },
+      profile: { storeHandle: 'victim_store' },
+    },
+  };
+  let okErr = null;
+  requireStoreScope(reqOk, {}, (err) => {
+    okErr = err || null;
+  });
+  assert.equal(okErr, null);
+  assert.equal(reqOk.storeHandleScope, 'my_store');
+});
+
+test('requireRole enforces buyer vs admin separation', () => {
+  let errBuyer = null;
+  requireRole('admin')({ auth: { role: 'buyer', userType: 'buyer' } }, {}, (e) => {
+    errBuyer = e || null;
+  });
+  assert.equal(errBuyer?.code, 'FORBIDDEN');
+
+  let errSeller = null;
+  requireRole('admin')({ auth: { role: 'seller' } }, {}, (e) => {
+    errSeller = e || null;
+  });
+  assert.equal(errSeller, null);
+});
+
+test('CORS allowlist accepts configured origins and storefront subdomains, rejects unknown origins', () => {
+  assert.equal(isOriginAllowed('http://localhost:3000'), true);
+  assert.equal(isOriginAllowed('https://mystore.store.bydj.dev'), true);
+  assert.equal(isOriginAllowed('https://evil.example.com'), false);
+});

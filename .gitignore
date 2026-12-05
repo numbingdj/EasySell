@@ -1,0 +1,53 @@
+# Environment & Secrets (NEVER commit real values)
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+serviceAccountKey.json
+service-account*.json
+secrets.properties
+!secrets.properties.example
+google-services.json
+!google-services.json.example
+GoogleService-Info.plist
+
+# Logs & Backups
+*.log
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+scripts/exports/
+**/exports/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Node / Web
+node_modules/
+frontend/build/
+frontend/dist/
+coverage/
+.vite/
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.jks
+*.keystore
+!debug.keystore
+
+# Python cache
+__pycache__/
+*.pyc

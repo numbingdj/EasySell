@@ -1,0 +1,81 @@
+/* ============================
+   EasySell — Global Styles
+   ============================ */
+
+/* E-commerce clean font pairing */
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap');
+
+:root {
+  --store-primary: #0f172a;
+  --store-secondary: #334155;
+  --store-accent: #2563eb;
+  --store-bg: #eef4fb;
+  --store-accent-contrast: #ffffff;
+  --store-text: #020617;
+  --store-radius-lg: 18px;
+  --store-radius-xl: 24px;
+}
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: 'Nunito Sans', 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, #F8FAFC 0%, var(--store-bg) 100%);
+}
+
+/* Selection Color */
+::selection {
+  background-color: var(--store-accent);
+  color: var(--store-accent-contrast);
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--store-secondary);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--store-primary);
+}
+
+/* Focus visible for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--store-accent);
+  outline-offset: 2px;
+}
+
+/* Remove tap highlight on mobile */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Image loading placeholder */
+img {
+  color: transparent;
+}
+
+/* Smooth transitions for links */
+a {
+  transition: color 0.2s ease;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}

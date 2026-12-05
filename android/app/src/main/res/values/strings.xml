@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Vyparsetu</string>
+    <string-array name="price_units_array">
+        <item>per piece</item>
+        <item>per set</item>
+        <item>per meter</item>
+        <item>per kg</item>
+    </string-array>
+
+    <string-array name="weight_units_array">
+        <item>kg</item>
+        <item>g</item>
+        <item>lb</item>
+        <item>oz</item>
+    </string-array>
+
+
+    <string-array name="order_status_options">
+        <item>Placed</item>
+        <item>Processing</item>
+        <item>Shipped</item>
+        <item>Delivered</item>
+        <item>Cancelled</item>
+    </string-array>
+</resources>

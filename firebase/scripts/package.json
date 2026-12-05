@@ -1,0 +1,10 @@
+{
+  "name": "easysell-firebase-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Maintenance and migration scripts for EasySell Firestore",
+  "dependencies": {
+    "firebase-admin": "^13.5.0",
+    "minimist": "^1.2.8"
+  }
+}
