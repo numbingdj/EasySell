@@ -3,7 +3,6 @@ package com.easysell;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
-import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -12,6 +11,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.easysell.databinding.ActivityUserRequestsBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
+import com.easysell.utils.SearchFilterHelper;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -19,6 +21,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class UserRequestsActivity extends AppCompatActivity implements UserRequestAdapter.OnRequestActionListener {
 
@@ -26,15 +29,16 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
     private ActivityUserRequestsBinding binding;
     private FirebaseFirestore db;
     private UserRequestAdapter adapter;
-    private List<UserRequest> requestList;
+    private final List<UserRequest> requestList = new ArrayList<>();
     private String currentFilterStatus = "pending"; // Default tab
+    private String currentSearchQuery = "";
     private String currentStoreHandle = "";
     private int queryGen = 0; // prevents stale callbacks from overwriting
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
         EdgeToEdgeHelper.enableLight(this);
+        super.onCreate(savedInstanceState);
         binding = ActivityUserRequestsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -48,11 +52,32 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
         }
 
         db = FirebaseFirestore.getInstance();
-        requestList = new ArrayList<>();
         adapter = new UserRequestAdapter(requestList, this);
 
         binding.recyclerRequests.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerRequests.setAdapter(adapter);
+        MotionHelper.configureRecyclerItemAnimator(binding.recyclerRequests);
+        MotionHelper.scheduleRecyclerEntrance(binding.recyclerRequests);
+
+        binding.swipeRefresh.setColorSchemeColors(MaterialColors.getColor(
+                binding.swipeRefresh, androidx.appcompat.R.attr.colorPrimary));
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            if (currentStoreHandle.isEmpty()) {
+                fetchStoreHandleAndLoad();
+            } else {
+                loadRequests(currentFilterStatus);
+            }
+        });
+
+        MotionHelper.bindSearchInput(
+                binding.searchBar.searchInput,
+                binding.searchBar.clearSearch,
+                getString(R.string.req_search_hint),
+                query -> {
+                    currentSearchQuery = query;
+                    renderFilteredRequests();
+                }
+        );
 
         // Fetch seller's store handle before loading requests
         fetchStoreHandleAndLoad();
@@ -61,6 +86,7 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
         binding.tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
+                MotionHelper.hapticTap(binding.tabLayout);
                 int position = tab.getPosition();
                 switch (position) {
                     case 0:
@@ -86,10 +112,29 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
         });
     }
 
+    private void showLoadingState() {
+        if (!binding.swipeRefresh.isRefreshing()) {
+            MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
+        }
+        MotionHelper.crossfade(null, binding.recyclerRequests);
+        MotionHelper.crossfade(null, binding.emptyView);
+    }
+
+    private void showContentState() {
+        binding.swipeRefresh.setRefreshing(false);
+        MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+        MotionHelper.crossfade(binding.recyclerRequests, binding.emptyView);
+    }
+
+    private void showEmptyState() {
+        binding.swipeRefresh.setRefreshing(false);
+        MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+        MotionHelper.crossfade(binding.emptyView, binding.recyclerRequests);
+    }
+
     private void fetchStoreHandleAndLoad() {
-        binding.progressBar.setVisibility(View.VISIBLE);
+        showLoadingState();
         if (FirebaseAuth.getInstance().getCurrentUser() == null) {
-            binding.progressBar.setVisibility(View.GONE);
             finish();
             return;
         }
@@ -99,18 +144,20 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
             if (isFinishing() || isDestroyed()) return;
             String handle = doc.exists() ? doc.getString("storeHandle") : null;
             if (handle != null && !handle.trim().isEmpty()) {
-                currentStoreHandle = handle.trim().toLowerCase();
+                currentStoreHandle = handle.trim().toLowerCase(Locale.ROOT);
                 loadRequests("pending");
             } else {
-                binding.progressBar.setVisibility(View.GONE);
-                binding.emptyView.setVisibility(View.VISIBLE);
                 binding.emptyViewText.setText(R.string.requests_store_handle_missing);
+                binding.emptyViewSubtitle.setText(R.string.req_empty_subtitle_missing_handle);
+                showEmptyState();
             }
         }).addOnFailureListener(e -> {
             if (isFinishing() || isDestroyed()) return;
-            binding.progressBar.setVisibility(View.GONE);
             Toast.makeText(this, R.string.requests_profile_load_error, Toast.LENGTH_SHORT).show();
             Log.e(TAG, "Error fetching store handle", e);
+            binding.emptyViewText.setText(R.string.requests_profile_load_error);
+            binding.emptyViewSubtitle.setText(R.string.req_empty_subtitle_missing_handle);
+            showEmptyState();
         });
     }
 
@@ -119,19 +166,14 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
             return;
 
         final int gen = ++queryGen;
-
-        binding.progressBar.setVisibility(View.VISIBLE);
-        binding.emptyView.setVisibility(View.GONE);
-        binding.recyclerRequests.setVisibility(View.GONE);
+        showLoadingState();
 
         db.collection("store_access_requests")
                 .whereEqualTo("storeHandle", currentStoreHandle)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
-                    // Skip if user already switched to another tab
-                    if (gen != queryGen) return;
+                    if (isFinishing() || isDestroyed() || gen != queryGen) return;
 
-                    binding.progressBar.setVisibility(View.GONE);
                     requestList.clear();
 
                     if (!queryDocumentSnapshots.isEmpty()) {
@@ -161,34 +203,47 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
                                 return -1;
                             return r2.getCreatedAt().compareTo(r1.getCreatedAt());
                         });
-
-                        if (requestList.isEmpty()) {
-                            showEmptyView(status);
-                        } else {
-                            adapter.updateList(requestList, status);
-                            binding.recyclerRequests.setVisibility(View.VISIBLE);
-                        }
-                    } else {
-                        showEmptyView(status);
                     }
+
+                    renderFilteredRequests();
                 })
                 .addOnFailureListener(e -> {
-                    if (gen != queryGen) return;
-                    binding.progressBar.setVisibility(View.GONE);
+                    if (isFinishing() || isDestroyed() || gen != queryGen) return;
                     Log.e(TAG, "Error loading requests", e);
                     Toast.makeText(this, R.string.requests_data_load_error, Toast.LENGTH_SHORT).show();
+                    binding.emptyViewText.setText(R.string.requests_data_load_error);
+                    showEmptyState();
                 });
     }
 
+    private void renderFilteredRequests() {
+        List<UserRequest> filtered = SearchFilterHelper.filterUserRequests(requestList, currentSearchQuery);
+        adapter.updateList(filtered, currentFilterStatus);
+        if (filtered.isEmpty()) {
+            if (!currentSearchQuery.isEmpty()) {
+                binding.emptyViewText.setText(getString(R.string.req_search_empty, currentSearchQuery));
+                binding.emptyViewSubtitle.setText("");
+                showEmptyState();
+            } else {
+                showEmptyView(currentFilterStatus);
+            }
+        } else {
+            showContentState();
+        }
+    }
+
     private void showEmptyView(String status) {
-        binding.emptyView.setVisibility(View.VISIBLE);
-        if ("pending".equals(status))
+        if ("pending".equals(status)) {
             binding.emptyViewText.setText(R.string.requests_empty_pending);
-        else if ("approved".equals(status))
+            binding.emptyViewSubtitle.setText(R.string.req_empty_subtitle_pending);
+        } else if ("approved".equals(status)) {
             binding.emptyViewText.setText(R.string.requests_empty_approved);
-        else
+            binding.emptyViewSubtitle.setText(R.string.req_empty_subtitle_approved);
+        } else {
             binding.emptyViewText.setText(R.string.requests_empty_rejected);
-        binding.recyclerRequests.setVisibility(View.GONE);
+            binding.emptyViewSubtitle.setText(R.string.req_empty_subtitle_rejected);
+        }
+        showEmptyState();
     }
 
     @Override
@@ -221,6 +276,7 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
         db.collection("store_access_requests").document(docId)
                 .update("status", newStatus)
                 .addOnSuccessListener(aVoid -> {
+                    if (isFinishing() || isDestroyed()) return;
                     Toast.makeText(
                             this,
                             getString(R.string.requests_user_status_updated, newStatus),
@@ -229,6 +285,7 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
                     loadRequests(currentFilterStatus);
                 })
                 .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
                     Toast.makeText(
                             this,
                             getString(R.string.requests_action_failed, e.getMessage()),

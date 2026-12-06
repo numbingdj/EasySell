@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Base.Theme.EasySell" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Base.Theme.EasySell" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Material 3 Color Roles -->
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
@@ -47,6 +47,8 @@
         <item name="colorBrandGradientStart">@color/brand_gradient_start</item>
         <item name="colorBrandGradientMid">@color/brand_gradient_mid</item>
         <item name="colorBrandGradientEnd">@color/brand_gradient_end</item>
+        <item name="colorBrandHeaderOnSurface">@color/brand_header_on_surface</item>
+        <item name="colorBrandHeaderOnSurfaceMuted">@color/brand_header_on_surface_muted</item>
 
         <!-- Material 3 Typography Theme Attributes -->
         <item name="textAppearanceDisplaySmall">@style/TextAppearance.EasySell.DisplaySmall</item>
@@ -64,6 +66,9 @@
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.EasySell.Small</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.EasySell.Medium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.EasySell.Large</item>
+
+        <!-- Window Transitions -->
+        <item name="android:windowAnimationStyle">@style/EasySell.WindowAnimations</item>
     </style>
 
     <style name="Theme.EasySell" parent="Base.Theme.EasySell" />
@@ -77,5 +82,20 @@
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorTertiary">@color/md_theme_tertiary</item>
         <item name="colorOnTertiary">@color/md_theme_onTertiary</item>
+        <item name="android:windowAnimationStyle">@style/EasySell.MediaViewerAnimations</item>
+    </style>
+
+    <style name="EasySell.WindowAnimations" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/easysell_activity_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/easysell_activity_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/easysell_activity_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/easysell_activity_close_exit</item>
+    </style>
+
+    <style name="EasySell.MediaViewerAnimations" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/easysell_fade_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/easysell_fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/easysell_fade_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/easysell_fade_out</item>
     </style>
 </resources>

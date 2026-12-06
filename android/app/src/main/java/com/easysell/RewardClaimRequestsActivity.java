@@ -3,7 +3,6 @@ package com.easysell;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
-import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -12,6 +11,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.easysell.databinding.ActivityRewardClaimRequestsBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
+import com.easysell.utils.SearchFilterHelper;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
@@ -38,8 +40,9 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
     private ActivityRewardClaimRequestsBinding binding;
     private FirebaseFirestore db;
     private RewardClaimRequestAdapter adapter;
-    private List<RewardClaimRequest> requestList;
+    private final List<RewardClaimRequest> requestList = new ArrayList<>();
     private String currentFilterStatus = STATUS_PENDING;
+    private String currentSearchQuery = "";
     private String currentStoreHandle = "";
     private String currentSellerUid = "";
     private int queryGen = 0;
@@ -60,17 +63,39 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
         }
 
         db = FirebaseFirestore.getInstance();
-        requestList = new ArrayList<>();
         adapter = new RewardClaimRequestAdapter(requestList, this);
 
         binding.recyclerRequests.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerRequests.setAdapter(adapter);
+        MotionHelper.configureRecyclerItemAnimator(binding.recyclerRequests);
+        MotionHelper.scheduleRecyclerEntrance(binding.recyclerRequests);
+
+        binding.swipeRefresh.setColorSchemeColors(MaterialColors.getColor(
+                binding.swipeRefresh, androidx.appcompat.R.attr.colorPrimary));
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            if (currentStoreHandle.isEmpty()) {
+                fetchStoreHandleAndLoad();
+            } else {
+                loadRequests(currentFilterStatus);
+            }
+        });
+
+        MotionHelper.bindSearchInput(
+                binding.searchBar.searchInput,
+                binding.searchBar.clearSearch,
+                getString(R.string.claim_requests_search_hint),
+                query -> {
+                    currentSearchQuery = query;
+                    renderFilteredClaims();
+                }
+        );
 
         fetchStoreHandleAndLoad();
 
         binding.tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
+                MotionHelper.hapticTap(binding.tabLayout);
                 int position = tab.getPosition();
                 if (position == 0) {
                     currentFilterStatus = STATUS_PENDING;
@@ -96,8 +121,28 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
         });
     }
 
+    private void showLoadingState() {
+        if (!binding.swipeRefresh.isRefreshing()) {
+            MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
+        }
+        MotionHelper.crossfade(null, binding.recyclerRequests);
+        MotionHelper.crossfade(null, binding.emptyView);
+    }
+
+    private void showContentState() {
+        binding.swipeRefresh.setRefreshing(false);
+        MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+        MotionHelper.crossfade(binding.recyclerRequests, binding.emptyView);
+    }
+
+    private void showEmptyState() {
+        binding.swipeRefresh.setRefreshing(false);
+        MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+        MotionHelper.crossfade(binding.emptyView, binding.recyclerRequests);
+    }
+
     private void fetchStoreHandleAndLoad() {
-        binding.progressBar.setVisibility(View.VISIBLE);
+        showLoadingState();
         if (FirebaseAuth.getInstance().getCurrentUser() == null) {
             finish();
             return;
@@ -105,17 +150,19 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
         currentSellerUid = FirebaseAuth.getInstance().getCurrentUser().getUid();
 
         db.collection("users").document(currentSellerUid).get().addOnSuccessListener(doc -> {
+            if (isFinishing() || isDestroyed()) return;
             if (doc.exists() && doc.getString("storeHandle") != null) {
                 currentStoreHandle = doc.getString("storeHandle");
                 loadRequests(currentFilterStatus);
             } else {
-                binding.progressBar.setVisibility(View.GONE);
-                binding.emptyView.setVisibility(View.VISIBLE);
-                binding.emptyViewText.setText("Store handle not configured.");
+                binding.emptyViewText.setText(R.string.claim_requests_store_handle_missing);
+                showEmptyState();
             }
         }).addOnFailureListener(e -> {
-            binding.progressBar.setVisibility(View.GONE);
-            Toast.makeText(this, "Failed to load store profile.", Toast.LENGTH_SHORT).show();
+            if (isFinishing() || isDestroyed()) return;
+            Toast.makeText(this, R.string.claim_requests_profile_load_error, Toast.LENGTH_SHORT).show();
+            binding.emptyViewText.setText(R.string.claim_requests_profile_load_error);
+            showEmptyState();
         });
     }
 
@@ -123,17 +170,14 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
         if (currentStoreHandle == null || currentStoreHandle.isEmpty()) return;
 
         final int gen = ++queryGen;
-        binding.progressBar.setVisibility(View.VISIBLE);
-        binding.emptyView.setVisibility(View.GONE);
-        binding.recyclerRequests.setVisibility(View.GONE);
+        showLoadingState();
 
         db.collection("reward_claim_requests")
                 .whereEqualTo("storeHandle", currentStoreHandle)
                 .get()
                 .addOnSuccessListener(snapshots -> {
-                    if (gen != queryGen) return;
+                    if (isFinishing() || isDestroyed() || gen != queryGen) return;
 
-                    binding.progressBar.setVisibility(View.GONE);
                     requestList.clear();
 
                     if (snapshots != null && !snapshots.isEmpty()) {
@@ -156,34 +200,45 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
                         });
                     }
 
-                    if (requestList.isEmpty()) {
-                        showEmptyView(status);
-                    } else {
-                        adapter.updateList(requestList);
-                        binding.recyclerRequests.setVisibility(View.VISIBLE);
-                    }
+                    renderFilteredClaims();
                 })
                 .addOnFailureListener(e -> {
-                    if (gen != queryGen) return;
-                    binding.progressBar.setVisibility(View.GONE);
+                    if (isFinishing() || isDestroyed() || gen != queryGen) return;
                     Log.e(TAG, "Failed to load claim requests", e);
-                    Toast.makeText(this, "Failed to load claim requests.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.claim_requests_load_error, Toast.LENGTH_SHORT).show();
+                    binding.emptyViewText.setText(R.string.claim_requests_load_error);
+                    showEmptyState();
                 });
     }
 
-    private void showEmptyView(String status) {
-        binding.emptyView.setVisibility(View.VISIBLE);
-        if (STATUS_PENDING.equals(status)) {
-            binding.emptyViewText.setText("No pending claims");
-        } else if (STATUS_APPROVED.equals(status)) {
-            binding.emptyViewText.setText("No approved claims");
-        } else if (STATUS_FULFILLED.equals(status)) {
-            binding.emptyViewText.setText("No fulfilled claims");
-        } else if (STATUS_REJECTED.equals(status)) {
-            binding.emptyViewText.setText("No rejected claims");
+    private void renderFilteredClaims() {
+        List<RewardClaimRequest> filtered = SearchFilterHelper.filterRewardClaims(requestList, currentSearchQuery);
+        adapter.updateList(filtered);
+        if (filtered.isEmpty()) {
+            if (!currentSearchQuery.isEmpty()) {
+                binding.emptyViewText.setText(getString(R.string.claim_requests_search_empty, currentSearchQuery));
+                showEmptyState();
+            } else {
+                showEmptyView(currentFilterStatus);
+            }
         } else {
-            binding.emptyViewText.setText("No claim requests");
+            showContentState();
         }
+    }
+
+    private void showEmptyView(String status) {
+        if (STATUS_PENDING.equals(status)) {
+            binding.emptyViewText.setText(R.string.claim_requests_empty_pending);
+        } else if (STATUS_APPROVED.equals(status)) {
+            binding.emptyViewText.setText(R.string.claim_requests_empty_approved);
+        } else if (STATUS_FULFILLED.equals(status)) {
+            binding.emptyViewText.setText(R.string.claim_requests_empty_fulfilled);
+        } else if (STATUS_REJECTED.equals(status)) {
+            binding.emptyViewText.setText(R.string.claim_requests_empty_rejected);
+        } else {
+            binding.emptyViewText.setText(R.string.claim_requests_empty_default);
+        }
+        showEmptyState();
     }
 
     @Override
@@ -201,7 +256,7 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
         String normalizedTarget = normalizeStatus(newStatus);
         String currentStatus = normalizeStatus(request.getStatus());
         if (normalizedTarget.equals(currentStatus)) {
-            Toast.makeText(this, "Claim is already " + normalizedTarget + ".", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.claim_requests_already_status, normalizedTarget), Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -310,10 +365,12 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
             transaction.update(claimRef, claimUpdates);
             return null;
         }).addOnSuccessListener(unused -> {
-            Toast.makeText(this, "Claim moved to " + newStatus + ".", Toast.LENGTH_SHORT).show();
+            if (isFinishing() || isDestroyed()) return;
+            Toast.makeText(this, getString(R.string.claim_requests_moved_status, newStatus), Toast.LENGTH_SHORT).show();
             loadRequests(currentFilterStatus);
         }).addOnFailureListener(e -> {
-            Toast.makeText(this, "Update failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            if (isFinishing() || isDestroyed()) return;
+            Toast.makeText(this, getString(R.string.claim_requests_update_failed, e.getMessage()), Toast.LENGTH_SHORT).show();
         });
     }
 

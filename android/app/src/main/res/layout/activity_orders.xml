@@ -19,21 +19,78 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:title="@string/orders_title"
-            app:titleTextAppearance="@style/TextHeadline2"
+            app:titleTextAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
             app:titleTextColor="?attr/colorOnSurface"
             app:navigationIcon="@drawable/ic_arrow_back"
             app:navigationIconTint="?attr/colorOnSurface"
             app:navigationContentDescription="@string/cd_back" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/CardFilled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/spacing_lg"
+            android:layout_marginBottom="@dimen/spacing_xs"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+            app:cardCornerRadius="@dimen/search_bar_radius">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/spacing_md"
+                android:paddingEnd="@dimen/spacing_xs">
+
+                <ImageView
+                    android:layout_width="@dimen/icon_md"
+                    android:layout_height="@dimen/icon_md"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_search"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <EditText
+                    android:id="@+id/orders_search_input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_sm"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="@string/orders_search_hint"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:singleLine="true"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textColorHint="?attr/colorOnSurfaceVariant" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/orders_clear_search"
+                    style="@style/ButtonIcon"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:contentDescription="@string/orders_cd_clear_search"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_close"
+                    app:iconSize="@dimen/icon_sm"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/colorSurfaceContainerLowest"
+            android:fadingEdgeLength="24dp"
+            android:requiresFadingEdge="horizontal"
             app:tabIndicatorColor="?attr/colorPrimary"
             app:tabIndicatorFullWidth="false"
             app:tabRippleColor="@color/md_theme_primaryContainer"
             app:tabSelectedTextColor="?attr/colorPrimary"
+            app:tabTextAppearance="@style/TextAppearance.EasySell.LabelLarge"
             app:tabTextColor="?attr/colorOnSurfaceVariant"
             app:tabMode="scrollable">
 
@@ -99,30 +156,37 @@
             android:padding="@dimen/spacing_2xl"
             android:visibility="gone">
 
-            <ImageView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:src="@drawable/ic_orders"
-                android:contentDescription="@null"
-                app:tint="?attr/colorOutline"
-                android:alpha="0.6" />
+            <FrameLayout
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:background="@drawable/empty_state_circle_bg">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_orders"
+                    android:importantForAccessibility="no"
+                    app:tint="?attr/colorPrimary" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/empty_text"
-                style="@style/TextHeadline3"
+                style="@style/TextAppearance.EasySell.TitleMedium"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_lg"
+                android:gravity="center"
                 android:text="@string/orders_empty_default"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textColor="?attr/colorOnSurface" />
 
         </LinearLayout>
 
-        <ProgressBar
-            android:id="@+id/progress_bar_orders"
-            android:layout_width="wrap_content"
+        <include
+            android:id="@+id/skeleton_loading"
+            layout="@layout/layout_skeleton_list"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
             android:visibility="gone" />
 
     </FrameLayout>

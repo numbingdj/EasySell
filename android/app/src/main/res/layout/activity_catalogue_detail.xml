@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:background="?attr/colorSurface"
+    tools:context=".CatalogueDetailActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar_layout"
@@ -16,149 +18,116 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:paddingHorizontal="@dimen/spacing_md"
             app:navigationContentDescription="@string/cd_back"
             app:navigationIcon="@drawable/ic_arrow_back"
             app:navigationIconTint="?attr/colorOnSurface"
             app:title="@string/catalog_default_title"
-            app:titleTextAppearance="@style/TextHeadline2"
+            app:titleTextAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
             app:titleTextColor="?attr/colorOnSurface" />
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/nested_scroll_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingBottom="96dp"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            app:layout_scrollFlags="scroll|snap">
 
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_lg">
+                android:layout_marginHorizontal="@dimen/spacing_lg"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_lg">
 
-                <com.google.android.material.card.MaterialCardView
-                    style="@style/CardElevated"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_md"
-                    app:cardBackgroundColor="?attr/colorPrimary">
+                    android:background="@drawable/bg_gradient_header"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_xl">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_xs"
+                        android:text="@string/catalog_overview_label"
+                        android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                        android:textColor="@color/brand_header_on_surface_muted" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_md"
+                        android:text="@string/catalog_store_stats"
+                        android:textAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
+                        android:textColor="@color/brand_header_on_surface" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="@dimen/spacing_xl">
+                        android:layout_marginBottom="@dimen/spacing_lg"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:id="@+id/text_total_products_count"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="@dimen/spacing_lg"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:layout_marginEnd="@dimen/spacing_md"
+                            android:text="@string/common_double_dash"
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric.Large"
+                            android:textColor="@color/brand_header_on_surface"
+                            android:textSize="34sp" />
 
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    style="@style/TextCaption"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginBottom="4dp"
-                                    android:alpha="0.9"
-                                    android:text="@string/catalog_overview_label"
-                                    android:textColor="?attr/colorOnPrimary" />
-
-                                <TextView
-                                    style="@style/TextHeadline2"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/catalog_store_stats"
-                                    android:textColor="?attr/colorOnPrimary" />
-                            </LinearLayout>
-
-                            <View
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:alpha="0.15"
-                                android:background="@drawable/stats_accent_bg" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="@dimen/spacing_lg"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/text_total_products_count"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginEnd="@dimen/spacing_md"
-                                android:text="--"
-                                android:textColor="?attr/colorOnPrimary"
-                                android:textSize="36sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                style="@style/TextBody2"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:alpha="0.9"
-                                android:text="@string/catalog_products_listed"
-                                android:textColor="?attr/colorOnPrimary" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btn_preview_catalogue"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="52dp"
-                                android:layout_marginEnd="8dp"
-                                android:layout_weight="1"
-                                android:text="@string/catalog_preview"
-                                android:textColor="?attr/colorOnPrimary"
-                                app:cornerRadius="8dp"
-                                app:icon="@drawable/ic_visibility"
-                                app:iconTint="?attr/colorOnPrimary"
-                                app:strokeColor="?attr/colorOnPrimary"
-                                app:strokeWidth="1dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btn_share_catalogue"
-                                style="@style/Widget.Material3.Button"
-                                android:layout_width="0dp"
-                                android:layout_height="52dp"
-                                android:layout_marginStart="8dp"
-                                android:layout_weight="1.2"
-                                android:text="@string/catalog_share_link"
-                                android:textColor="?attr/colorPrimary"
-                                android:textStyle="bold"
-                                app:backgroundTint="?attr/colorOnPrimary"
-                                app:cornerRadius="8dp"
-                                app:icon="@drawable/ic_share"
-                                app:iconTint="?attr/colorPrimary" />
-                        </LinearLayout>
-
+                            android:text="@string/catalog_products_listed"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                            android:textColor="@color/brand_header_on_surface_muted" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_preview_catalogue"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/spacing_sm"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="@string/catalog_preview"
+                            android:textAppearance="@style/TextAppearance.EasySell.LabelLarge"
+                            android:textColor="@color/brand_header_on_surface"
+                            app:cornerRadius="@dimen/radius_lg"
+                            app:icon="@drawable/ic_visibility"
+                            app:iconTint="@color/brand_header_on_surface"
+                            app:strokeColor="@color/brand_header_on_surface_muted"
+                            app:strokeWidth="1dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_share_catalogue"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_sm"
+                            android:layout_weight="1.15"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="@string/catalog_share_link"
+                            android:textAppearance="@style/TextAppearance.EasySell.LabelLarge"
+                            android:textColor="@color/brand_gradient_end"
+                            app:backgroundTint="@color/brand_header_on_surface"
+                            app:cornerRadius="@dimen/radius_lg"
+                            app:icon="@drawable/ic_share"
+                            app:iconTint="@color/brand_gradient_end" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <View
                 android:layout_width="match_parent"
@@ -169,50 +138,88 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_lg">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/spacing_lg"
+                android:paddingTop="@dimen/spacing_lg"
+                android:paddingEnd="@dimen/spacing_sm"
+                android:paddingBottom="@dimen/spacing_sm">
 
-                <TextView
-                    style="@style/TextHeadline2"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/spacing_sm"
-                    android:text="@string/catalog_your_products" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    style="@style/TextBody2"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/catalog_manage_inventory" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_xs"
+                        android:text="@string/catalog_your_products"
+                        android:textAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/catalog_manage_inventory"
+                        android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_toggle_view_mode"
+                    style="@style/ButtonIcon"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:contentDescription="@string/catalog_cd_toggle_view"
+                    app:icon="@drawable/ic_view_list"
+                    app:iconSize="@dimen/icon_md"
+                    app:iconTint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/products_recycler_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?attr/colorSurface"
-                android:clipToPadding="false"
-                android:paddingHorizontal="@dimen/spacing_md"
-                android:paddingVertical="@dimen/spacing_md" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/products_recycler_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/colorSurface"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/spacing_md"
+            android:paddingTop="@dimen/spacing_sm"
+            android:paddingBottom="96dp" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/empty_state_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:visibility="gone"
+            tools:visibility="visible">
 
             <LinearLayout
-                android:id="@+id/empty_state_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="@dimen/spacing_3xl"
-                android:visibility="gone">
+                android:padding="@dimen/spacing_3xl">
 
                 <FrameLayout
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
-                    android:layout_marginBottom="@dimen/spacing_2xl"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_marginBottom="@dimen/spacing_xl"
                     android:background="@drawable/empty_state_circle_bg">
 
                     <ImageView
-                        android:layout_width="50dp"
-                        android:layout_height="50dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_empty_products"
@@ -220,29 +227,42 @@
                 </FrameLayout>
 
                 <TextView
-                    style="@style/TextHeadline2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/catalog_no_products" />
+                    android:layout_marginBottom="@dimen/spacing_sm"
+                    android:text="@string/catalog_no_products"
+                    android:textAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_xl"
+                    android:gravity="center"
+                    android:text="@string/catalog_no_products_subtitle"
+                    android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/button_add_first_product"
                     style="@style/ButtonPrimary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/catalog_add_first_product" />
+                    android:text="@string/catalog_add_first_product"
+                    app:icon="@drawable/ic_add"
+                    app:iconTint="?attr/colorOnPrimary" />
             </LinearLayout>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+        </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_add_product"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/spacing_2xl"
+        android:layout_margin="@dimen/spacing_lg"
         android:text="@string/catalog_add_product"
+        android:textAppearance="@style/TextAppearance.EasySell.LabelLarge"
         android:textColor="?attr/colorOnPrimary"
         app:backgroundTint="?attr/colorPrimary"
         app:icon="@drawable/ic_add"

@@ -3,8 +3,8 @@
     <!-- Background track -->
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
-            <solid android:color="@color/border" />
-            <corners android:radius="4dp" />
+            <solid android:color="@color/md_theme_surfaceContainerHigh" />
+            <corners android:radius="@dimen/radius_sm" />
         </shape>
     </item>
 
@@ -12,8 +12,8 @@
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
-                <solid android:color="@color/success" />
-                <corners android:radius="4dp" />
+                <solid android:color="@color/md_theme_tertiary" />
+                <corners android:radius="@dimen/radius_sm" />
             </shape>
         </clip>
     </item>

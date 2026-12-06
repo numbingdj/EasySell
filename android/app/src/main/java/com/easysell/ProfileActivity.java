@@ -1,26 +1,46 @@
 package com.easysell;
 
-import android.app.Dialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
-import android.view.Window;
-import android.view.WindowManager;
+import android.view.ViewGroup;
 import android.widget.CompoundButton;
-import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.transition.AutoTransition;
+import androidx.transition.TransitionManager;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.easysell.databinding.ActivityProfileBinding;
 import com.easysell.paymentadmin.PaymentAdminRepository;
 import com.easysell.paymentadmin.model.StoreClaimSyncResult;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
+import com.easysell.utils.ProfileHelper;
+import com.easysell.utils.ProfileSnapshotCache;
+import com.easysell.utils.ThemeHelper;
+import com.easysell.viewmodel.ProfileViewModel;
+import com.google.android.material.color.MaterialColors;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -28,23 +48,46 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
 
+import org.json.JSONObject;
+
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class ProfileActivity extends AppCompatActivity {
 
     private static final String TAG = "ProfileActivity";
-    private ActivityProfileBinding binding;
-    private FirebaseFirestore db;
-    private PaymentAdminRepository paymentAdminRepository;
-    private String userId;
-    private SharedPreferences prefs;
-    private String currentStoreHandle = "";
 
-    // TOPIC NAMES (Base topics, actual topics append "_" + storeHandle)
     private static final String TOPIC_ORDERS = "admin_orders";
     private static final String TOPIC_USERS = "admin_new_users";
     private static final String TOPIC_PRODUCT_REQUESTS = "admin_product_requests";
+
+    private ActivityProfileBinding binding;
+    private FirebaseFirestore db;
+    private PaymentAdminRepository paymentAdminRepository;
+    private ProfileViewModel profileViewModel;
+    private String userId;
+    private SharedPreferences prefs;
+
+    private String currentStoreHandle = "";
+    private String currentCustomDomain = "";
+    private String loadedProfileUrl = null;
+    private String loadedSignatureUrl = null;
+    private boolean hasBoundProfile = false;
+    private boolean lastSwipeRefreshRequested = false;
+
+    private final ActivityResultLauncher<Intent> editProfileLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    tryHydrateFromLocalCache();
+                    if (profileViewModel != null && userId != null) {
+                        profileViewModel.invalidateCacheFlag();
+                        profileViewModel.loadProfile(userId, true);
+                    }
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,207 +98,556 @@ public class ProfileActivity extends AppCompatActivity {
 
         EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
         EdgeToEdgeHelper.applyBottomInsetPadding(binding.scrollView);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.skeletonLoading.getRoot());
 
-        // 1. Initialize Firebase
         db = FirebaseFirestore.getInstance();
         paymentAdminRepository = new PaymentAdminRepository();
+        prefs = getSharedPreferences(ThemeHelper.PREFS_NAME, MODE_PRIVATE);
+        profileViewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
 
-        // 2. Identify User
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user != null) {
             userId = user.getUid();
         } else {
-            Toast.makeText(this, "User not identified. Please login.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.profile_user_not_identified, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
 
-        // 3. Setup UI
         setupToolbar();
-        setupEditButton();
+        setupHeroActions();
+        setupThemeSelector();
+        setupSwipeRefresh();
         setupStoreSettingsSwitches();
         setupNotificationSwitches();
+        bindVersionFooter();
+
+        MotionHelper.applyPressFeedback(
+                binding.rewardsSection,
+                binding.imgProfileView,
+                binding.btnHeroEditProfile,
+                binding.btnShareStorefront,
+                binding.btnCopyStoreUrl,
+                binding.rowSignature
+        );
+
+        observeProfileViewModel();
+
+        if (!tryHydrateFromLocalCache() && !profileViewModel.hasSnapshot()) {
+            binding.scrollView.setVisibility(View.GONE);
+            MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
+        }
+        profileViewModel.loadProfile(userId, false);
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        // Always reload data when returning to this screen
-        loadProfileData();
-    }
+    private void observeProfileViewModel() {
+        profileViewModel.getUiState().observe(this, state -> {
+            if (state == null || isFinishing() || isDestroyed()) {
+                return;
+            }
+            if (state.loading && state.snapshot == null) {
+                return;
+            }
+            binding.swipeRefresh.setRefreshing(false);
+            MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+            MotionHelper.crossfade(binding.scrollView, null);
 
-    // --- TOOLBAR & NAVIGATION ---
+            if (state.snapshot != null) {
+                if (state.snapshot.exists()) {
+                    persistLocalCache(state.snapshot);
+                    populateUI(state.snapshot);
+                } else if (!hasBoundProfile) {
+                    applyEmptyProfilePrompt();
+                }
+            } else if (state.errorMessage != null) {
+                Log.e(TAG, "Error loading profile: " + state.errorMessage);
+                if (!hasBoundProfile || lastSwipeRefreshRequested) {
+                    Toast.makeText(this, R.string.profile_load_error, Toast.LENGTH_SHORT).show();
+                }
+            }
+            lastSwipeRefreshRequested = false;
+        });
+    }
 
     private void setupToolbar() {
         binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
     }
 
-    private void setupEditButton() {
-        binding.btnEditProfile.setOnClickListener(v -> {
-            Intent intent = new Intent(ProfileActivity.this, EditProfileActivity.class);
-            startActivity(intent);
+    private void setupHeroActions() {
+        View.OnClickListener openEditListener = v -> openEditProfile();
+        binding.btnEditProfile.setOnClickListener(openEditListener);
+        binding.btnHeroEditProfile.setOnClickListener(openEditListener);
+        binding.btnCompleteProfile.setOnClickListener(openEditListener);
+
+        View.OnClickListener copyStoreListener = v -> copyStorefrontUrl();
+        binding.btnCopyStoreUrl.setOnClickListener(copyStoreListener);
+        binding.storefrontUrlBar.setOnClickListener(copyStoreListener);
+
+        binding.btnShareStorefront.setOnClickListener(v -> shareStorefrontUrl());
+
+        binding.rewardsSection.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileActivity.this, RewardsConfigActivity.class);
+            MotionHelper.startActivityTransition(ProfileActivity.this, intent);
         });
     }
 
-    // --- DATA LOADING ---
-
-    private void loadProfileData() {
-        db.collection("users").document(userId).get()
-                .addOnSuccessListener(document -> {
-                    if (document.exists()) {
-                        populateUI(document);
-                    } else {
-                        binding.tvBusinessNameHeader.setText("Business Name Not Set");
-                        binding.tvOwnerNameHeader.setText("Tap Edit to setup profile");
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    Log.e(TAG, "Error loading profile", e);
-                    Toast.makeText(this, "Failed to load profile.", Toast.LENGTH_SHORT).show();
-                });
+    private void setupSwipeRefresh() {
+        int primary = MaterialColors.getColor(
+                binding.swipeRefresh,
+                androidx.appcompat.R.attr.colorPrimary
+        );
+        int surfaceLow = MaterialColors.getColor(
+                binding.swipeRefresh,
+                com.google.android.material.R.attr.colorSurfaceContainerLowest
+        );
+        binding.swipeRefresh.setColorSchemeColors(primary);
+        binding.swipeRefresh.setProgressBackgroundColorSchemeColor(surfaceLow);
+        binding.swipeRefresh.setOnRefreshListener(() -> loadProfileData(true));
     }
 
-    private void populateUI(DocumentSnapshot doc) {
-        // 1. Text Fields
-        String businessName = doc.getString("businessName");
-        String ownerName = doc.getString("ownerName");
-        String phone = doc.getString("phone");
-        String gst = doc.getString("gstin");
-        String address = doc.getString("address");
-        String handle = doc.getString("storeHandle");
+    private void setupThemeSelector() {
+        String currentMode = ThemeHelper.getSavedThemeMode(this);
+        int checkedId = R.id.btn_theme_auto;
+        if (ThemeHelper.MODE_LIGHT.equals(currentMode)) {
+            checkedId = R.id.btn_theme_light;
+        } else if (ThemeHelper.MODE_DARK.equals(currentMode)) {
+            checkedId = R.id.btn_theme_dark;
+        }
+        binding.toggleThemeMode.check(checkedId);
 
-        if (handle != null && !handle.isEmpty()) {
-            currentStoreHandle = handle;
-            binding.tvStoreHandleHeader.setText("@" + handle);
+        binding.toggleThemeMode.addOnButtonCheckedListener((group, btnId, isChecked) -> {
+            if (!isChecked) {
+                return;
+            }
+            group.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            String selectedMode = ThemeHelper.MODE_SYSTEM;
+            if (btnId == R.id.btn_theme_light) {
+                selectedMode = ThemeHelper.MODE_LIGHT;
+            } else if (btnId == R.id.btn_theme_dark) {
+                selectedMode = ThemeHelper.MODE_DARK;
+            }
+            if (!selectedMode.equals(ThemeHelper.getSavedThemeMode(this))) {
+                ThemeHelper.saveAndApplyThemeMode(this, selectedMode);
+            }
+        });
+    }
+
+    private void bindVersionFooter() {
+        binding.tvVersionFooter.setText(getString(
+                R.string.profile_version_footer,
+                getString(R.string.app_name),
+                BuildConfig.VERSION_NAME
+        ));
+    }
+
+    private void openEditProfile() {
+        Intent intent = new Intent(ProfileActivity.this, EditProfileActivity.class);
+        if (MotionHelper.areAnimationsEnabled(this)) {
+            editProfileLauncher.launch(intent);
+            overridePendingTransition(R.anim.easysell_activity_open_enter, R.anim.easysell_activity_open_exit);
+        } else {
+            editProfileLauncher.launch(intent);
+        }
+    }
+
+    // --- CACHE & DATA LOADING ---
+
+    private boolean tryHydrateFromLocalCache() {
+        JSONObject cached = ProfileSnapshotCache.read(prefs, userId);
+        if (cached == null) {
+            return false;
+        }
+        applyProfileData(
+                cached.optString("businessName", ""),
+                cached.optString("ownerName", ""),
+                cached.optString("phone", ""),
+                cached.optString("gstin", ""),
+                cached.optString("address", ""),
+                cached.optString("storeHandle", ""),
+                cached.optString("customDomain", ""),
+                cached.optString("profileImageUrl", ""),
+                cached.optString("signatureImageUrl", ""),
+                cached.optString("storeMode", "public"),
+                cached.optBoolean("inventoryTracking", true),
+                cached.optBoolean("requestProductEnabled", false),
+                cached.optString("contactEmail", ""),
+                cached.optString("contactPhone", ""),
+                cached.optString("contactWhatsapp", ""),
+                cached.optString("contactAddress", ""),
+                cached.optBoolean("rewardsEnabled", false),
+                cached.optDouble("rewardsPointsPerRupee", 1.0),
+                false
+        );
+        hasBoundProfile = true;
+        return true;
+    }
+
+    private void persistLocalCache(@NonNull DocumentSnapshot doc) {
+        ProfileSnapshotCache.writeFromDocument(prefs, userId, doc);
+    }
+
+    private void loadProfileData(boolean userInitiated) {
+        lastSwipeRefreshRequested = userInitiated;
+        profileViewModel.loadProfile(userId, userInitiated);
+    }
+
+    private void applyEmptyProfilePrompt() {
+        applyProfileData(
+                "", "", "", "", "", "", "", "", "",
+                "public", true, false,
+                "", "", "", "",
+                false, 1.0, hasBoundProfile
+        );
+    }
+
+    private void populateUI(@NonNull DocumentSnapshot doc) {
+        Boolean inventoryTracking = doc.getBoolean("inventoryTracking");
+        Boolean requestProductEnabled = doc.getBoolean("requestProductEnabled");
+        Boolean rewardsEnabled = doc.getBoolean("rewardsEnabled");
+        Double ppr = doc.getDouble("rewardsPointsPerRupee");
+
+        applyProfileData(
+                doc.getString("businessName"),
+                doc.getString("ownerName"),
+                doc.getString("phone"),
+                doc.getString("gstin"),
+                doc.getString("address"),
+                doc.getString("storeHandle"),
+                doc.getString("customDomain"),
+                doc.getString("profileImageUrl"),
+                doc.getString("signatureImageUrl"),
+                doc.getString("storeMode"),
+                inventoryTracking == null || inventoryTracking,
+                requestProductEnabled != null && requestProductEnabled,
+                doc.getString("contactEmail"),
+                doc.getString("contactPhone"),
+                doc.getString("contactWhatsapp"),
+                doc.getString("contactAddress"),
+                rewardsEnabled != null && rewardsEnabled,
+                ppr != null ? ppr : 1.0,
+                hasBoundProfile
+        );
+        hasBoundProfile = true;
+    }
+
+    private void applyProfileData(
+            @Nullable String businessName,
+            @Nullable String ownerName,
+            @Nullable String phone,
+            @Nullable String gstin,
+            @Nullable String address,
+            @Nullable String storeHandle,
+            @Nullable String customDomain,
+            @Nullable String profileUrl,
+            @Nullable String signatureUrl,
+            @Nullable String storeMode,
+            boolean isInventoryOn,
+            boolean isRequestOn,
+            @Nullable String contactEmail,
+            @Nullable String contactPhone,
+            @Nullable String contactWhatsapp,
+            @Nullable String contactAddress,
+            boolean isRewardsOn,
+            double rewardsPpr,
+            boolean animateChanges
+    ) {
+        currentStoreHandle = ProfileHelper.trimOrEmpty(storeHandle);
+        currentCustomDomain = ProfileHelper.trimOrEmpty(customDomain);
+
+        if (!currentStoreHandle.isEmpty()) {
+            binding.tvStoreHandleHeader.setText("@" + currentStoreHandle);
             binding.tvStoreHandleHeader.setVisibility(View.VISIBLE);
         } else {
-            currentStoreHandle = "";
             binding.tvStoreHandleHeader.setVisibility(View.GONE);
         }
 
-        // Persist customDomain if present and set default preference
-        String customDomain = doc.getString("customDomain");
-        if (customDomain != null && !customDomain.isEmpty()) {
-            if (prefs == null) prefs = getSharedPreferences("AdminPrefs", MODE_PRIVATE);
-            prefs.edit().putString("customDomain", customDomain).apply();
-            if (!prefs.contains("prefer_custom_domain")) {
-                prefs.edit().putBoolean("prefer_custom_domain", true).apply();
-            }
+        boolean hasBusinessName = ProfileHelper.isConfigured(businessName);
+        boolean hasOwnerName = ProfileHelper.isConfigured(ownerName);
+
+        binding.tvBusinessNameHeader.setText(
+                hasBusinessName
+                        ? businessName.trim()
+                        : getString(R.string.profile_unset_business)
+        );
+        if (hasOwnerName) {
+            binding.tvOwnerNameHeader.setText(ownerName.trim());
+            binding.tvOwnerNameHeader.setVisibility(View.VISIBLE);
+        } else if (!hasBusinessName) {
+            binding.tvOwnerNameHeader.setText(R.string.profile_unset_owner_prompt);
+            binding.tvOwnerNameHeader.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvOwnerNameHeader.setVisibility(View.GONE);
         }
 
-        binding.tvBusinessNameHeader
-                .setText(businessName != null && !businessName.isEmpty() ? businessName : "Business Name");
-        binding.tvOwnerNameHeader.setText(ownerName != null && !ownerName.isEmpty() ? ownerName : "Owner Name");
+        boolean isPublic = !ProfileHelper.isConfigured(storeMode)
+                || "public".equalsIgnoreCase(storeMode.trim());
+        updateStoreStatusBadge(isPublic);
 
-        binding.tvPhoneView.setText(phone != null && !phone.isEmpty() ? phone : "Phone Not Set");
-        binding.tvGstView.setText(gst != null && !gst.isEmpty() ? gst : "GSTIN Not Set");
-        binding.tvAddressView.setText(address != null && !address.isEmpty() ? address : "Address Not Set");
+        boolean preferCustom = prefs.getBoolean("prefer_custom_domain", false);
+        String storefrontHost = ProfileHelper.resolveStorefrontHost(
+                currentStoreHandle,
+                BuildConfig.STOREFRONT_BASE_DOMAIN,
+                currentCustomDomain,
+                preferCustom
+        );
+        if (!storefrontHost.isEmpty()) {
+            binding.tvStorefrontUrl.setText(storefrontHost);
+            binding.btnCopyStoreUrl.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvStorefrontUrl.setText(R.string.profile_hero_url_placeholder);
+            binding.btnCopyStoreUrl.setVisibility(View.GONE);
+        }
 
-        // 2. Profile Image (With Full Screen Click Listener)
-        String profileUrl = doc.getString("profileImageUrl");
-        if (profileUrl != null && !profileUrl.isEmpty()) {
+        // Readiness card
+        ProfileHelper.CompletenessResult completeness = ProfileHelper.calculateCompleteness(
+                businessName, storeHandle, phone, address,
+                contactEmail, contactPhone, contactWhatsapp, signatureUrl
+        );
+        updateReadinessCard(completeness, animateChanges);
+
+        // Business details rows (tap-to-copy when filled, tap-to-edit when empty)
+        bindDetailRow(binding.rowBusinessPhone, binding.tvPhoneView, phone, R.string.profile_label_phone);
+        bindDetailRow(binding.rowGstin, binding.tvGstView, gstin, R.string.profile_label_gstin);
+        bindDetailRow(binding.rowBusinessAddress, binding.tvAddressView, address, R.string.profile_label_business_address);
+
+        // Contact details rows
+        bindDetailRow(binding.rowContactEmail, binding.tvContactEmail, contactEmail, R.string.profile_label_email);
+        bindDetailRow(binding.rowContactPhone, binding.tvContactPhone, contactPhone, R.string.profile_label_support_phone);
+        bindDetailRow(binding.rowContactWhatsapp, binding.tvContactWhatsapp, contactWhatsapp, R.string.profile_label_whatsapp);
+        bindDetailRow(binding.rowContactAddress, binding.tvContactAddress, contactAddress, R.string.profile_label_support_address);
+
+        // Images (deduplicated)
+        bindProfileAvatar(profileUrl);
+        bindSignaturePreview(signatureUrl);
+
+        // Switches
+        setSwitchCheckedSilently(binding.switchStoreMode, isPublic, this::onStoreModeToggle);
+        setSwitchCheckedSilently(binding.switchInventoryTracking, isInventoryOn, this::onInventoryTrackingToggle);
+        setSwitchCheckedSilently(binding.switchRequestProduct, isRequestOn, this::onRequestProductToggle);
+        setSwitchCheckedSilently(binding.switchRewardsEnabled, isRewardsOn, this::onRewardsToggle);
+
+        String pprStr = String.valueOf((int) Math.max(0, Math.round(rewardsPpr)));
+        binding.tvRewardsSummary.setText(isRewardsOn
+                ? getString(R.string.profile_rewards_enabled_rate, pprStr)
+                : getString(R.string.profile_rewards_disabled_default));
+    }
+
+    private void updateStoreStatusBadge(boolean isPublic) {
+        if (isPublic) {
+            binding.tvStoreStatusBadge.setText(R.string.profile_status_public);
+            binding.tvStoreStatusBadge.setBackgroundResource(R.drawable.bg_chip_green);
+            binding.tvStoreStatusBadge.setTextColor(
+                    ContextCompat.getColor(this, R.color.md_theme_onTertiaryContainer)
+            );
+        } else {
+            binding.tvStoreStatusBadge.setText(R.string.profile_status_private);
+            binding.tvStoreStatusBadge.setBackgroundResource(R.drawable.bg_chip_orange);
+            binding.tvStoreStatusBadge.setTextColor(
+                    ContextCompat.getColor(this, R.color.md_theme_onWarningContainer)
+            );
+        }
+    }
+
+    private void updateReadinessCard(
+            @NonNull ProfileHelper.CompletenessResult completeness,
+            boolean animateChanges
+    ) {
+        if (animateChanges && binding.cardReadiness.getParent() instanceof ViewGroup) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(180);
+            TransitionManager.beginDelayedTransition((ViewGroup) binding.cardReadiness.getParent(), transition);
+        }
+        if (completeness.isComplete()) {
+            binding.cardReadiness.setVisibility(View.GONE);
+            return;
+        }
+        binding.cardReadiness.setVisibility(View.VISIBLE);
+        binding.tvReadinessSubtitle.setText(getString(
+                R.string.profile_readiness_progress_format,
+                completeness.completedSteps,
+                completeness.totalSteps
+        ));
+        MotionHelper.animateProgress(binding.progressReadiness, completeness.percent);
+    }
+
+    private void bindDetailRow(
+            @NonNull View rowView,
+            @NonNull TextView valueView,
+            @Nullable String rawValue,
+            @StringRes int labelRes
+    ) {
+        if (ProfileHelper.isConfigured(rawValue)) {
+            String trimmed = rawValue.trim();
+            valueView.setText(trimmed);
+            valueView.setTextColor(MaterialColors.getColor(valueView, com.google.android.material.R.attr.colorOnSurface));
+            String label = getString(labelRes);
+            rowView.setContentDescription(getString(R.string.profile_cd_copy_field, label));
+            rowView.setOnClickListener(v -> copyTextToClipboard(label, trimmed));
+        } else {
+            valueView.setText(R.string.profile_not_added);
+            valueView.setTextColor(MaterialColors.getColor(valueView, com.google.android.material.R.attr.colorOnSurfaceVariant));
+            rowView.setContentDescription(getString(labelRes));
+            rowView.setOnClickListener(v -> openEditProfile());
+        }
+    }
+
+    private void bindProfileAvatar(@Nullable String profileUrl) {
+        String cleanUrl = ProfileHelper.trimOrEmpty(profileUrl);
+        if (cleanUrl.isEmpty()) {
+            loadedProfileUrl = null;
+            resetAvatarPlaceholder();
+            return;
+        }
+        if (Objects.equals(cleanUrl, loadedProfileUrl)) {
+            return;
+        }
+        loadedProfileUrl = cleanUrl;
+        int avatarPx = dpToPx(72);
+        binding.imgProfileView.setPadding(0, 0, 0, 0);
+        binding.imgProfileView.setImageTintList(null);
+
+        if (MotionHelper.areAnimationsEnabled(this)) {
             Glide.with(this)
-                    .load(profileUrl)
+                    .load(cleanUrl)
+                    .override(avatarPx, avatarPx)
+                    .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                    .placeholder(R.drawable.bg_circle_gray)
+                    .transition(DrawableTransitionOptions.withCrossFade(180))
+                    .circleCrop()
+                    .into(binding.imgProfileView);
+        } else {
+            Glide.with(this)
+                    .load(cleanUrl)
+                    .override(avatarPx, avatarPx)
+                    .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
                     .placeholder(R.drawable.bg_circle_gray)
                     .circleCrop()
                     .into(binding.imgProfileView);
+        }
+        binding.imgProfileView.setOnClickListener(v -> showFullScreenImage(cleanUrl, false));
+    }
 
-            // NEW: Add click listener to open full screen
-            binding.imgProfileView.setOnClickListener(v -> showFullScreenImage(profileUrl));
+    private void resetAvatarPlaceholder() {
+        int pad = getResources().getDimensionPixelSize(R.dimen.spacing_lg);
+        Glide.with(this).clear(binding.imgProfileView);
+        binding.imgProfileView.setPadding(pad, pad, pad, pad);
+        binding.imgProfileView.setImageResource(R.drawable.ic_person);
+        binding.imgProfileView.setImageTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant)));
+        binding.imgProfileView.setOnClickListener(null);
+    }
+
+    private void bindSignaturePreview(@Nullable String signatureUrl) {
+        String cleanUrl = ProfileHelper.trimOrEmpty(signatureUrl);
+
+        if (cleanUrl.isEmpty()) {
+            loadedSignatureUrl = null;
+            Glide.with(this).clear(binding.imgSignatureView);
+            binding.signaturePreviewFrame.setBackgroundResource(R.drawable.bg_icon_well_tonal);
+            binding.imgSignatureView.setAlpha(0.45f);
+            binding.imgSignatureView.setImageResource(R.drawable.ic_image_placeholder);
+            binding.tvSignatureStatus.setText(R.string.profile_signature_missing);
+            binding.tvSignatureStatus.setTextColor(
+                    MaterialColors.getColor(binding.tvSignatureStatus, com.google.android.material.R.attr.colorOnSurfaceVariant)
+            );
+            binding.rowSignature.setOnClickListener(v -> openEditProfile());
+            return;
         }
 
-        // 3. Signature Image
-        String signatureUrl = doc.getString("signatureImageUrl");
-        if (signatureUrl != null && !signatureUrl.isEmpty()) {
-            binding.imgSignatureView.setAlpha(1.0f);
+        binding.signaturePreviewFrame.setBackgroundResource(R.drawable.bg_signature_paper);
+        binding.imgSignatureView.setAlpha(1.0f);
+        binding.tvSignatureStatus.setText(R.string.profile_signature_ready);
+        binding.tvSignatureStatus.setTextColor(
+                MaterialColors.getColor(binding.tvSignatureStatus, androidx.appcompat.R.attr.colorPrimary)
+        );
+        binding.rowSignature.setOnClickListener(v -> showFullScreenImage(cleanUrl, true));
+
+        if (!Objects.equals(cleanUrl, loadedSignatureUrl)) {
+            loadedSignatureUrl = cleanUrl;
             Glide.with(this)
-                    .load(signatureUrl)
+                    .load(cleanUrl)
+                    .override(dpToPx(96), dpToPx(44))
+                    .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
                     .fitCenter()
                     .into(binding.imgSignatureView);
-        } else {
-            binding.imgSignatureView.setAlpha(0.3f);
-            binding.imgSignatureView.setImageResource(R.drawable.ic_image_placeholder);
         }
-
-        // 4. Store Mode (defaults to public if unset, matching backend store projection)
-        String storeMode = doc.getString("storeMode");
-        boolean isPublic = storeMode == null || storeMode.trim().isEmpty()
-                || "public".equalsIgnoreCase(storeMode.trim());
-        setSwitchCheckedSilently(binding.switchStoreMode, isPublic, this::onStoreModeToggle);
-
-        // 5. Inventory Tracking (default: true)
-        Boolean inventoryTracking = doc.getBoolean("inventoryTracking");
-        boolean isInventoryOn = (inventoryTracking == null || inventoryTracking);
-        setSwitchCheckedSilently(binding.switchInventoryTracking, isInventoryOn, this::onInventoryTrackingToggle);
-
-        // 6. Request Product toggle
-        Boolean requestProductEnabled = doc.getBoolean("requestProductEnabled");
-        boolean isRequestOn = (requestProductEnabled != null && requestProductEnabled);
-        setSwitchCheckedSilently(binding.switchRequestProduct, isRequestOn, this::onRequestProductToggle);
-
-        // 7. Contact Info
-        String contactEmail = doc.getString("contactEmail");
-        String contactPhone = doc.getString("contactPhone");
-        String contactWhatsapp = doc.getString("contactWhatsapp");
-        String contactAddress = doc.getString("contactAddress");
-
-        binding.tvContactEmail.setText(contactEmail != null && !contactEmail.isEmpty() ? contactEmail : "Contact Email Not Set");
-        binding.tvContactPhone.setText(contactPhone != null && !contactPhone.isEmpty() ? contactPhone : "Contact Phone Not Set");
-        binding.tvContactWhatsapp.setText(contactWhatsapp != null && !contactWhatsapp.isEmpty() ? contactWhatsapp : "WhatsApp Not Set");
-        binding.tvContactAddress.setText(contactAddress != null && !contactAddress.isEmpty() ? contactAddress : "Contact Address Not Set");
-
-        // 8. Rewards toggle
-        Boolean rewardsEnabled = doc.getBoolean("rewardsEnabled");
-        boolean isRewardsOn = (rewardsEnabled != null && rewardsEnabled);
-        binding.switchRewardsEnabled.setOnCheckedChangeListener(null);
-        binding.switchRewardsEnabled.setChecked(isRewardsOn);
-        binding.switchRewardsEnabled.setOnCheckedChangeListener(this::onRewardsToggle);
-
-        // Update rewards summary
-        Double ppr = doc.getDouble("rewardsPointsPerRupee");
-        String pprStr = ppr != null ? String.valueOf(ppr.intValue()) : "1";
-        binding.tvRewardsSummary.setText(isRewardsOn
-                ? "Enabled · " + pprStr + " pt/₹ · Tap to configure"
-                : "Disabled · Tap to configure");
-
-        // Tap on rewards section to open config
-        binding.rewardsSection.setOnClickListener(v -> {
-            Intent intent = new Intent(ProfileActivity.this, RewardsConfigActivity.class);
-            startActivity(intent);
-        });
     }
 
-    // --- NEW: FULL SCREEN IMAGE DIALOG ---
-
-    private void showFullScreenImage(String imageUrl) {
-        if (imageUrl == null || imageUrl.isEmpty())
+    private void copyStorefrontUrl() {
+        boolean preferCustom = prefs.getBoolean("prefer_custom_domain", false);
+        String url = ProfileHelper.resolveStorefrontUrl(
+                currentStoreHandle,
+                BuildConfig.STOREFRONT_BASE_DOMAIN,
+                currentCustomDomain,
+                preferCustom
+        );
+        if (url.isEmpty()) {
+            Toast.makeText(this, R.string.profile_handle_required_sync, Toast.LENGTH_SHORT).show();
+            openEditProfile();
             return;
-
-        Dialog dialog = new Dialog(this, R.style.Theme_EasySell_MediaViewer);
-        dialog.setContentView(R.layout.dialog_fullscreen_image);
-
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
-            WindowCompat.setDecorFitsSystemWindows(window, false);
-            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
-            controller.setAppearanceLightStatusBars(false);
-            controller.setAppearanceLightNavigationBars(false);
         }
-
-        ImageView fullScreenView = dialog.findViewById(R.id.fullscreen_image);
-        View closeBtn = dialog.findViewById(R.id.btn_close_fullscreen);
-        EdgeToEdgeHelper.applyTopInsetMargin(closeBtn);
-
-        // Load image without cropping
-        Glide.with(this).load(imageUrl).into(fullScreenView);
-
-        closeBtn.setOnClickListener(v -> dialog.dismiss());
-
-        dialog.show();
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("storefront_url", url));
+        }
+        binding.btnCopyStoreUrl.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        Toast.makeText(this, R.string.profile_toast_url_copied, Toast.LENGTH_SHORT).show();
     }
 
-    // --- NOTIFICATIONS & SETTINGS (PRESERVED & EXTENDED) ---
+    private void shareStorefrontUrl() {
+        boolean preferCustom = prefs.getBoolean("prefer_custom_domain", false);
+        String url = ProfileHelper.resolveStorefrontUrl(
+                currentStoreHandle,
+                BuildConfig.STOREFRONT_BASE_DOMAIN,
+                currentCustomDomain,
+                preferCustom
+        );
+        if (url.isEmpty()) {
+            Toast.makeText(this, R.string.profile_handle_required_sync, Toast.LENGTH_SHORT).show();
+            openEditProfile();
+            return;
+        }
+        binding.btnShareStorefront.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("text/plain");
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.profile_share_subject, getString(R.string.app_name)));
+        shareIntent.putExtra(Intent.EXTRA_TEXT, getString(R.string.profile_share_message, getString(R.string.app_name), url));
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.profile_action_share_store)));
+    }
+
+    private void copyTextToClipboard(@NonNull String label, @NonNull String value) {
+        if (TextUtils.isEmpty(value)) {
+            return;
+        }
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText(label, value));
+        }
+        binding.scrollView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        Toast.makeText(this, getString(R.string.profile_toast_field_copied, label), Toast.LENGTH_SHORT).show();
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                dp,
+                getResources().getDisplayMetrics()
+        ));
+    }
+
+    // --- FULL SCREEN IMAGE VIEWER ---
+
+    private void showFullScreenImage(String imageUrl, boolean lightBacking) {
+        if (imageUrl == null || imageUrl.isEmpty()) {
+            return;
+        }
+        Intent intent = new Intent(this, FullScreenImageActivity.class);
+        intent.putExtra(FullScreenImageActivity.EXTRA_IMAGE_URL, imageUrl);
+        intent.putExtra(FullScreenImageActivity.EXTRA_LIGHT_BACKING, lightBacking);
+        MotionHelper.startActivityTransition(this, intent);
+    }
+
+    // --- STORE SETTINGS & NOTIFICATIONS ---
 
     private void setupStoreSettingsSwitches() {
         setSwitchCheckedSilently(binding.switchStoreMode, true, this::onStoreModeToggle);
@@ -267,7 +659,8 @@ public class ProfileActivity extends AppCompatActivity {
     private void setSwitchCheckedSilently(
             CompoundButton switchButton,
             boolean checked,
-            CompoundButton.OnCheckedChangeListener listener) {
+            CompoundButton.OnCheckedChangeListener listener
+    ) {
         switchButton.setOnCheckedChangeListener(null);
         switchButton.setChecked(checked);
         switchButton.setOnCheckedChangeListener(listener);
@@ -281,7 +674,9 @@ public class ProfileActivity extends AppCompatActivity {
             boolean newCheckedState,
             String successMessage,
             String failurePrefix,
-            Runnable onSuccessUi) {
+            @Nullable Runnable onSuccessUi
+    ) {
+        switchButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
         Map<String, Object> userPatch = new HashMap<>();
         userPatch.put(fieldKey, value);
         userPatch.put("userType", "seller");
@@ -300,6 +695,7 @@ public class ProfileActivity extends AppCompatActivity {
                                 @Override
                                 public void onSuccess(StoreClaimSyncResult data) {
                                     runOnUiThread(() -> {
+                                        if (isFinishing() || isDestroyed()) return;
                                         switchButton.setEnabled(true);
                                         if (onSuccessUi != null) {
                                             onSuccessUi.run();
@@ -312,14 +708,15 @@ public class ProfileActivity extends AppCompatActivity {
                                 public void onError(String message, String code) {
                                     Log.e(TAG, "Storefront sync failed for " + fieldKey + " [" + code + "]: " + message);
                                     runOnUiThread(() -> {
+                                        if (isFinishing() || isDestroyed()) return;
                                         switchButton.setEnabled(true);
                                         setSwitchCheckedSilently(switchButton, !newCheckedState, listener);
                                         String detail = "STORE_SCOPE_REQUIRED".equals(code)
-                                                ? "Set your Store Handle in Edit Profile first."
+                                                ? getString(R.string.profile_handle_required_sync)
                                                 : message;
                                         Toast.makeText(
                                                 ProfileActivity.this,
-                                                failurePrefix + ": " + detail,
+                                                getString(R.string.profile_setting_error_format, failurePrefix, detail),
                                                 Toast.LENGTH_LONG
                                         ).show();
                                     });
@@ -327,10 +724,15 @@ public class ProfileActivity extends AppCompatActivity {
                             });
                 })
                 .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
                     Log.e(TAG, "Failed to save " + fieldKey + " to Firestore", e);
                     switchButton.setEnabled(true);
                     setSwitchCheckedSilently(switchButton, !newCheckedState, listener);
-                    Toast.makeText(this, failurePrefix + ": " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(
+                            this,
+                            getString(R.string.profile_setting_error_format, failurePrefix, e.getMessage()),
+                            Toast.LENGTH_LONG
+                    ).show();
                 });
     }
 
@@ -342,9 +744,9 @@ public class ProfileActivity extends AppCompatActivity {
                 buttonView,
                 this::onStoreModeToggle,
                 isChecked,
-                "Store set to " + newMode,
-                "Failed to update store mode",
-                null
+                getString(R.string.profile_store_mode_updated, newMode),
+                getString(R.string.profile_store_mode_error),
+                () -> updateStoreStatusBadge(isChecked)
         );
     }
 
@@ -355,43 +757,34 @@ public class ProfileActivity extends AppCompatActivity {
                 buttonView,
                 this::onInventoryTrackingToggle,
                 isChecked,
-                "Inventory tracking " + (isChecked ? "enabled" : "disabled"),
-                "Failed to update inventory setting",
+                getString(isChecked ? R.string.profile_inventory_enabled : R.string.profile_inventory_disabled),
+                getString(R.string.profile_inventory_error),
                 null
         );
     }
 
     private void setupNotificationSwitches() {
-        prefs = getSharedPreferences("AdminPrefs", MODE_PRIVATE);
-
         boolean isOrdersEnabled = prefs.getBoolean(TOPIC_ORDERS, true);
         boolean isUsersEnabled = prefs.getBoolean(TOPIC_USERS, true);
-
-        binding.switchNotifyOrders.setChecked(isOrdersEnabled);
-        binding.switchNotifyUsers.setChecked(isUsersEnabled);
-
-        binding.switchNotifyOrders.setOnCheckedChangeListener(this::onOrdersToggle);
-        binding.switchNotifyUsers.setOnCheckedChangeListener(this::onUsersToggle);
-
-        // Request Alerts switch
         boolean isRequestAlertsEnabled = prefs.getBoolean(TOPIC_PRODUCT_REQUESTS, true);
-        binding.switchNotifyRequests.setChecked(isRequestAlertsEnabled);
-        binding.switchNotifyRequests.setOnCheckedChangeListener(this::onRequestAlertsToggle);
+
+        setSwitchCheckedSilently(binding.switchNotifyOrders, isOrdersEnabled, this::onOrdersToggle);
+        setSwitchCheckedSilently(binding.switchNotifyUsers, isUsersEnabled, this::onUsersToggle);
+        setSwitchCheckedSilently(binding.switchNotifyRequests, isRequestAlertsEnabled, this::onRequestAlertsToggle);
     }
 
     private void onOrdersToggle(CompoundButton buttonView, boolean isChecked) {
-        toggleSubscription(TOPIC_ORDERS, isChecked, binding.switchNotifyOrders);
+        toggleSubscription(TOPIC_ORDERS, isChecked, binding.switchNotifyOrders, this::onOrdersToggle);
     }
 
     private void onUsersToggle(CompoundButton buttonView, boolean isChecked) {
-        toggleSubscription(TOPIC_USERS, isChecked, binding.switchNotifyUsers);
+        toggleSubscription(TOPIC_USERS, isChecked, binding.switchNotifyUsers, this::onUsersToggle);
     }
 
     private void onRequestAlertsToggle(CompoundButton buttonView, boolean isChecked) {
-        toggleSubscription(TOPIC_PRODUCT_REQUESTS, isChecked, binding.switchNotifyRequests);
+        toggleSubscription(TOPIC_PRODUCT_REQUESTS, isChecked, binding.switchNotifyRequests, this::onRequestAlertsToggle);
     }
 
-    // --- Request Product Toggle ---
     private void onRequestProductToggle(CompoundButton buttonView, boolean isChecked) {
         persistStoreSetting(
                 "requestProductEnabled",
@@ -399,13 +792,12 @@ public class ProfileActivity extends AppCompatActivity {
                 buttonView,
                 this::onRequestProductToggle,
                 isChecked,
-                isChecked ? "Product requests enabled" : "Product requests disabled",
-                "Failed to update product request setting",
+                getString(isChecked ? R.string.profile_requests_enabled : R.string.profile_requests_disabled),
+                getString(R.string.profile_requests_error),
                 null
         );
     }
 
-    // --- Rewards Toggle ---
     private void onRewardsToggle(CompoundButton buttonView, boolean isChecked) {
         persistStoreSetting(
                 "rewardsEnabled",
@@ -413,36 +805,42 @@ public class ProfileActivity extends AppCompatActivity {
                 buttonView,
                 this::onRewardsToggle,
                 isChecked,
-                isChecked ? "Rewards enabled" : "Rewards disabled",
-                "Failed to update rewards setting",
-                () -> binding.tvRewardsSummary.setText(isChecked
-                        ? "Enabled · Tap to configure"
-                        : "Disabled · Tap to configure")
+                getString(isChecked ? R.string.profile_rewards_enabled_toast : R.string.profile_rewards_disabled_toast),
+                getString(R.string.profile_rewards_error),
+                () -> binding.tvRewardsSummary.setText(getString(
+                        isChecked ? R.string.profile_rewards_enabled_default : R.string.profile_rewards_disabled_default))
         );
     }
 
-    private void toggleSubscription(String baseTopic, boolean enable, CompoundButton switchButton) {
+    private void toggleSubscription(
+            String baseTopic,
+            boolean enable,
+            CompoundButton switchButton,
+            CompoundButton.OnCheckedChangeListener listener
+    ) {
+        switchButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
         if (currentStoreHandle.isEmpty()) {
-            Toast.makeText(this, "Store Handle not configured.", Toast.LENGTH_SHORT).show();
-            switchButton.setChecked(!enable); // Revert switch
+            Toast.makeText(this, R.string.profile_handle_missing, Toast.LENGTH_SHORT).show();
+            setSwitchCheckedSilently(switchButton, !enable, listener);
             return;
         }
 
         String fullTopic = baseTopic + "_" + currentStoreHandle;
-
         if (enable) {
             FirebaseMessaging.getInstance().subscribeToTopic(fullTopic)
                     .addOnCompleteListener(task -> {
+                        if (isFinishing() || isDestroyed()) return;
                         if (task.isSuccessful()) {
                             prefs.edit().putBoolean(baseTopic, true).apply();
                         } else {
-                            switchButton.setChecked(false);
-                            Toast.makeText(this, "Failed to subscribe", Toast.LENGTH_SHORT).show();
+                            setSwitchCheckedSilently(switchButton, false, listener);
+                            Toast.makeText(this, R.string.profile_topic_subscribe_failed, Toast.LENGTH_SHORT).show();
                         }
                     });
         } else {
             FirebaseMessaging.getInstance().unsubscribeFromTopic(fullTopic)
                     .addOnCompleteListener(task -> {
+                        if (isFinishing() || isDestroyed()) return;
                         prefs.edit().putBoolean(baseTopic, false).apply();
                     });
         }

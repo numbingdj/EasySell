@@ -14,30 +14,47 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
+        android:paddingHorizontal="@dimen/spacing_2xl"
         android:paddingTop="@dimen/spacing_xl"
         android:paddingBottom="@dimen/spacing_xl"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
-            android:id="@+id/logo_placeholder"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:contentDescription="@string/auth_cd_store_logo"
-            android:src="@drawable/ic_store"
-            app:tint="@color/md_theme_onPrimary" />
+        <FrameLayout
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/icon_button_bg">
+
+            <ImageView
+                android:id="@+id/logo_placeholder"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/auth_cd_store_logo"
+                android:src="@drawable/ic_store"
+                app:tint="?attr/colorBrandHeaderOnSurface" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/brand_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_sm"
-            android:letterSpacing="0.05"
             android:text="@string/auth_create_account_title"
             android:textAppearance="@style/TextAppearance.EasySell.HeadlineMedium"
-            android:textColor="@color/md_theme_onPrimary"
+            android:textColor="?attr/colorBrandHeaderOnSurface"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/brand_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:gravity="center"
+            android:text="@string/auth_brand_tagline"
+            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+            android:textColor="?attr/colorBrandHeaderOnSurfaceMuted" />
     </LinearLayout>
 
     <!-- Bottom Action Sheet -->
@@ -58,7 +75,7 @@
             android:clipToPadding="false"
             android:fillViewport="true"
             android:paddingHorizontal="@dimen/spacing_2xl"
-            android:paddingTop="@dimen/spacing_3xl"
+            android:paddingTop="@dimen/spacing_2xl"
             android:paddingBottom="@dimen/spacing_2xl">
 
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -76,6 +93,45 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/auth_error_banner"
+                    style="@style/CardFilled"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_md"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="?attr/colorErrorContainer"
+                    app:cardCornerRadius="@dimen/radius_lg"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/welcome_subtitle">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/spacing_md"
+                        android:paddingVertical="@dimen/spacing_md">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_info"
+                            app:tint="?attr/colorOnErrorContainer" />
+
+                        <TextView
+                            android:id="@+id/tv_auth_error"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_sm"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                            android:textColor="?attr/colorOnErrorContainer" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- Name Field -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/til_name"
@@ -86,13 +142,16 @@
                     android:hint="@string/auth_hint_full_name"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/welcome_subtitle">
+                    app:layout_constraintTop_toBottomOf="@id/auth_error_banner"
+                    app:startIconDrawable="@drawable/ic_person"
+                    app:startIconTint="?attr/colorOnSurfaceVariant">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_name"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:autofillHints="name"
+                        android:imeOptions="actionNext"
                         android:inputType="textPersonName" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -106,13 +165,16 @@
                     android:hint="@string/auth_hint_email"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/til_name">
+                    app:layout_constraintTop_toBottomOf="@id/til_name"
+                    app:startIconDrawable="@drawable/ic_mail"
+                    app:startIconTint="?attr/colorOnSurfaceVariant">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_email"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:autofillHints="emailAddress"
+                        android:imeOptions="actionNext"
                         android:inputType="textEmailAddress" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -134,6 +196,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:autofillHints="newPassword"
+                        android:imeOptions="actionNext"
                         android:inputType="textPassword" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -155,6 +218,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:autofillHints="newPassword"
+                        android:imeOptions="actionDone"
                         android:inputType="textPassword" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -225,12 +289,38 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ProgressBar
-            android:id="@+id/progress_bar"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/CardOutlined"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:indeterminateTint="?attr/colorPrimary" />
+            android:layout_margin="@dimen/spacing_2xl"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+            app:cardCornerRadius="@dimen/radius_xl">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/spacing_2xl"
+                android:paddingVertical="@dimen/spacing_lg">
+
+                <ProgressBar
+                    android:id="@+id/progress_bar"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:indeterminateTint="?attr/colorPrimary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_md"
+                    android:text="@string/auth_loading_creating_account"
+                    android:textAppearance="@style/TextAppearance.EasySell.TitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

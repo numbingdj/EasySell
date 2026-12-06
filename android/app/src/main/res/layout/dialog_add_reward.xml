@@ -28,6 +28,7 @@
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_reward_title"
             style="@style/TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -67,6 +68,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_reward_points"
             style="@style/TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -79,6 +81,7 @@
                 android:id="@+id/et_reward_points"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
                 android:imeOptions="actionDone"
                 android:inputType="number"
                 android:maxLines="1"
@@ -159,6 +162,7 @@
                 android:id="@+id/et_reward_value"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
                 android:imeOptions="actionDone"
                 android:inputType="numberDecimal"
                 android:maxLines="1"

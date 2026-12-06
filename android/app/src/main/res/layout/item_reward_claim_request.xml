@@ -4,7 +4,7 @@
     style="@style/CardOutlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/spacing_lg"
+    android:layout_marginHorizontal="@dimen/spacing_xs"
     android:layout_marginVertical="@dimen/spacing_sm">
 
     <LinearLayout
@@ -22,6 +22,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/spacing_sm"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -29,6 +30,8 @@
                     android:id="@+id/text_buyer_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.EasySell.TitleMedium"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold" />
@@ -38,6 +41,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
@@ -46,7 +51,7 @@
                 android:id="@+id/text_request_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                android:textAppearance="@style/TextAppearance.EasySell.Numeric.Small"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
         </LinearLayout>
@@ -85,7 +90,7 @@
                 android:background="@drawable/bg_chip_orange"
                 android:paddingHorizontal="@dimen/spacing_sm"
                 android:paddingVertical="3dp"
-                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                android:textAppearance="@style/TextAppearance.EasySell.Numeric.Small"
                 android:textColor="?attr/colorOnWarningContainer" />
 
             <TextView
@@ -105,7 +110,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="@dimen/spacing_md"
             android:gravity="end"
             android:orientation="horizontal">
 
@@ -116,6 +121,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/spacing_sm"
                 android:layout_weight="1"
+                android:minHeight="@dimen/touch_target_min"
                 android:text="@string/claim_requests_action_reject"
                 android:textColor="?attr/colorError"
                 app:strokeColor="?attr/colorError" />
@@ -126,6 +132,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:minHeight="@dimen/touch_target_min"
                 android:text="@string/claim_requests_action_approve" />
 
         </LinearLayout>

@@ -2,6 +2,7 @@ package com.easysell;
 
 import android.app.Application;
 import com.cloudinary.android.MediaManager;
+import com.easysell.utils.ThemeHelper;
 import com.google.firebase.FirebaseApp;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,9 +13,8 @@ public class EasySellApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
-        // Keep light-first production default while res/values-night/colors.xml stays dark-mode ready.
-        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
+        // Apply user-selected appearance preference (System default, Light, or Dark).
+        ThemeHelper.applySavedTheme(this);
 
         FirebaseApp.initializeApp(this);
         initCloudinary();

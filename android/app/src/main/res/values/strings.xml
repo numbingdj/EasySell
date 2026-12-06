@@ -9,6 +9,10 @@
     <string name="action_delete">Delete</string>
     <string name="action_save">Save</string>
     <string name="action_retry">Retry</string>
+    <string name="common_dash">-</string>
+    <string name="common_double_dash">--</string>
+    <string name="common_zero">0</string>
+    <string name="common_currency_zero">₹0.00</string>
 
     <string-array name="price_units_array">
         <item>per piece</item>

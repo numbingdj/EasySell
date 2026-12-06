@@ -2,17 +2,21 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="@dimen/touch_target_min"
-    android:gravity="center_vertical"
     android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/touch_target_min"
     android:orientation="horizontal"
-    android:padding="@dimen/spacing_md">
+    android:paddingHorizontal="@dimen/spacing_lg"
+    android:paddingVertical="@dimen/spacing_md">
 
     <TextView
         android:id="@+id/tvItemTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/spacing_md"
         android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
         android:text="@string/analytics_item_title_sample"
         android:textAppearance="@style/TextAppearance.EasySell.TitleSmall"
         android:textColor="?attr/colorOnSurface" />
@@ -22,7 +26,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/analytics_zero_currency"
-        android:textAppearance="@style/TextAppearance.EasySell.TitleSmall"
+        android:textAppearance="@style/TextAppearance.EasySell.Numeric.Medium"
         android:textColor="?attr/colorPrimary"
         android:textStyle="bold" />
 

@@ -2,10 +2,10 @@
 <resources>
     <!-- Payment Admin -->
     <string name="payment_admin_title">Collection Accounts</string>
-    <string name="payment_nav_pending">Pending Payments</string>
-    <string name="payment_nav_review">Under Review</string>
+    <string name="payment_nav_pending">Pending</string>
+    <string name="payment_nav_review">Review</string>
     <string name="payment_nav_history">History</string>
-    <string name="payment_nav_buckets">Collection Accounts</string>
+    <string name="payment_nav_buckets">Accounts</string>
 
     <string name="payment_chip_pending_default">Pending 0</string>
     <string name="payment_chip_review_default">Review 0</string>
@@ -21,7 +21,11 @@
     <string name="payment_empty_default_hint">Pull down to refresh.</string>
 
     <!-- Payment Order Item -->
-    <string name="payment_order_tap_hint">Tap to open order details</string>
+    <string name="payment_order_tap_hint">Tap to open payment details</string>
+    <string name="payment_label_order_amount">Order amount</string>
+    <string name="payment_label_collect_amount">Collect amount</string>
+    <string name="payment_label_utr">Payment reference</string>
+    <string name="payment_label_created">Created</string>
     <string name="payment_action_reconcile">Reconcile</string>
     <string name="payment_action_dispute">Dispute</string>
     <string name="payment_action_reopen">Reopen</string>
@@ -29,8 +33,31 @@
 
     <!-- Collection Account Ledger Item -->
     <string name="payment_bucket_tap_hint">Tap to view matched orders</string>
+    <string name="payment_bucket_label_handle">Payment handle</string>
+    <string name="payment_bucket_label_priority">Priority</string>
+    <string name="payment_bucket_label_limit">Limit</string>
+    <string name="payment_bucket_label_reserved">Reserved</string>
+    <string name="payment_bucket_label_collected">Collected</string>
+    <string name="payment_bucket_label_status">Status</string>
     <string name="payment_bucket_health_default">Health: -</string>
     <string name="payment_action_edit">Edit</string>
+    <string name="payment_action_pause">Pause</string>
+    <string name="payment_action_activate">Activate</string>
+
+    <!-- Collection Account Dialog -->
+    <string name="dialog_bucket_add_title">Add Collection Account</string>
+    <string name="dialog_bucket_edit_title">Edit Collection Account</string>
+    <string name="dialog_bucket_create_action">Create</string>
+    <string name="dialog_bucket_vendor_hint">Vendor name</string>
+    <string name="dialog_bucket_upi_hint">Vendor UPI ID</string>
+    <string name="dialog_bucket_select_qr">Select QR image</string>
+    <string name="dialog_bucket_replace_qr">Replace QR image (optional)</string>
+    <string name="dialog_bucket_remove_qr">Remove selected QR</string>
+    <string name="dialog_bucket_remove_new_qr">Remove new QR selection</string>
+    <string name="dialog_bucket_qr_type_hint">Payment type</string>
+    <string name="dialog_bucket_priority_hint">Priority (e.g. 1)</string>
+    <string name="dialog_bucket_limit_hint">Limit amount (₹)</string>
+    <string name="dialog_bucket_cd_qr_preview">Collection account QR preview</string>
 
     <!-- Payment Detail -->
     <string name="payment_detail_title">Payment Details</string>
@@ -38,13 +65,14 @@
     <string name="payment_detail_amount_default">Amount: ₹0.00 | Collect: ₹0.00</string>
     <string name="payment_detail_utr_default">Payment Reference: -</string>
     <string name="payment_detail_created_default">Created: -</string>
-    <string name="payment_detail_screenshot_label">Payment Screenshot</string>
+    <string name="payment_detail_screenshot_label">Payment screenshot</string>
+    <string name="payment_detail_tap_to_zoom">Tap image to view full screen</string>
     <string name="payment_detail_cd_proof">Payment proof screenshot</string>
     <string name="payment_detail_bucket_title">Collection Account</string>
     <string name="payment_detail_bucket_upi_default">UPI: -</string>
     <string name="payment_detail_bucket_id_default">ID: -</string>
     <string name="payment_detail_bucket_limits_default">Limit: ₹0.00 | Reserved: ₹0.00 | Collected: ₹0.00</string>
-    <string name="payment_detail_bucket_health_default">Health: 50% used • 50% free</string>
+    <string name="payment_detail_bucket_health_default" formatted="false">Health: 50% used &#8226; 50% free</string>
     <string name="payment_detail_bucket_unavailable">Collection account details unavailable</string>
     <string name="payment_detail_view_order">View Order Details</string>
     <string name="payment_detail_view_bucket">View Collection Account Orders</string>
@@ -60,4 +88,16 @@
     <string name="bucket_orders_title">Collection Account Orders</string>
     <string name="bucket_orders_empty_title">No orders found</string>
     <string name="bucket_orders_empty_hint">Orders paid into this collection account will appear here.</string>
+    <string name="bucket_orders_search_hint">Search order ID, buyer, or phone…</string>
+    <string name="bucket_orders_search_empty">No collection orders matching \"%1$s\"</string>
+    <string name="payment_chip_pending_format">Pending %1$d</string>
+    <string name="payment_chip_review_format">Review %1$d</string>
+    <string name="payment_chip_history_format">History %1$d</string>
+    <string name="bucket_orders_subtitle_format">%1$s • %2$s</string>
+    <string name="bucket_orders_meta_format">%1$s %2$s • %3$s %4$s • %5$s %6$s</string>
+    <string name="payment_detail_amount_format">%1$s: %2$s • %3$s: %4$s</string>
+    <string name="payment_detail_utr_format">%1$s: %2$s</string>
+    <string name="payment_detail_created_format">%1$s: %2$s</string>
+    <string name="payment_detail_bucket_id_format">ID: %1$s</string>
+    <string name="payment_detail_bucket_limits_format">%1$s: %2$s • %3$s: %4$s • %5$s: %6$s</string>
 </resources>

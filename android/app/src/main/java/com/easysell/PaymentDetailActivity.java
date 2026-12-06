@@ -2,31 +2,34 @@ package com.easysell;
 
 import android.app.Dialog;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.bumptech.glide.Glide;
 import com.easysell.databinding.ActivityPaymentDetailBinding;
+import com.easysell.databinding.DialogFullscreenPaymentProofBinding;
 import com.easysell.paymentadmin.PaymentAdminRepository;
 import com.easysell.paymentadmin.model.BucketDto;
 import com.easysell.paymentadmin.model.PaymentOrderItem;
 import com.easysell.paymentadmin.model.ReopenResult;
 import com.easysell.utils.EdgeToEdgeHelper;
 import com.easysell.utils.ImageDownloadHelper;
-import com.google.android.material.button.MaterialButton;
+import com.easysell.utils.MotionHelper;
 
 import java.io.File;
+import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -45,7 +48,6 @@ public class PaymentDetailActivity extends AppCompatActivity {
     private PaymentOrderItem currentPayment;
     private BucketDto currentBucket;
     private boolean isActionInProgress = false;
-    
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,7 +62,7 @@ public class PaymentDetailActivity extends AppCompatActivity {
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Payment Details");
+            getSupportActionBar().setTitle(R.string.payment_detail_title);
         }
 
         orderId = getIntent().getStringExtra(EXTRA_ORDER_ID);
@@ -83,6 +85,16 @@ public class PaymentDetailActivity extends AppCompatActivity {
     }
 
     private void setupClickListeners() {
+        MotionHelper.applyPressFeedback(
+                binding.buttonReconcile,
+                binding.buttonDispute,
+                binding.buttonReopen,
+                binding.buttonUnresolve,
+                binding.buttonViewOrder,
+                binding.buttonViewBucket,
+                binding.imagePaymentProof
+        );
+
         binding.buttonReconcile.setOnClickListener(v -> performAction("RECONCILE"));
         binding.buttonDispute.setOnClickListener(v -> performAction("DISPUTE"));
         binding.buttonReopen.setOnClickListener(v -> performReopen());
@@ -98,26 +110,26 @@ public class PaymentDetailActivity extends AppCompatActivity {
             return;
         }
 
-        binding.progressBar.setVisibility(View.VISIBLE);
-        binding.contentScroll.setVisibility(View.GONE);
-        binding.errorState.setVisibility(View.GONE);
+        MotionHelper.crossfade(binding.progressBar, binding.contentScroll);
+        MotionHelper.crossfade(null, binding.errorState);
 
         repository.getOrderById(orderId, new PaymentAdminRepository.ResultCallback<PaymentOrderItem>() {
             @Override
             public void onSuccess(PaymentOrderItem payment) {
+                if (isFinishing() || isDestroyed()) return;
                 currentPayment = payment;
                 renderPaymentDetails();
                 if (payment.bucketId != null && !payment.bucketId.isEmpty()) {
                     loadBucketDetails(payment.bucketId);
                 } else {
-                    binding.progressBar.setVisibility(View.GONE);
-                    binding.contentScroll.setVisibility(View.VISIBLE);
+                    MotionHelper.crossfade(binding.contentScroll, binding.progressBar);
                     updateActionButtonsVisibility();
                 }
             }
 
             @Override
             public void onError(String message, String code) {
+                if (isFinishing() || isDestroyed()) return;
                 showError(message != null ? message : "Failed to load payment details.", false);
             }
         });
@@ -127,17 +139,17 @@ public class PaymentDetailActivity extends AppCompatActivity {
         repository.getBucketById(bucketId, new PaymentAdminRepository.ResultCallback<BucketDto>() {
             @Override
             public void onSuccess(BucketDto bucket) {
+                if (isFinishing() || isDestroyed()) return;
                 currentBucket = bucket;
                 renderBucketDetails();
-                binding.progressBar.setVisibility(View.GONE);
-                binding.contentScroll.setVisibility(View.VISIBLE);
+                MotionHelper.crossfade(binding.contentScroll, binding.progressBar);
                 updateActionButtonsVisibility();
             }
 
             @Override
             public void onError(String message, String code) {
-                binding.progressBar.setVisibility(View.GONE);
-                binding.contentScroll.setVisibility(View.VISIBLE);
+                if (isFinishing() || isDestroyed()) return;
+                MotionHelper.crossfade(binding.contentScroll, binding.progressBar);
                 binding.bucketCard.setVisibility(View.GONE);
                 binding.bucketUnavailable.setVisibility(View.VISIBLE);
                 updateActionButtonsVisibility();
@@ -151,39 +163,54 @@ public class PaymentDetailActivity extends AppCompatActivity {
         binding.textOrderId.setText(currentPayment.orderId);
         updateStatusBadge();
 
-        binding.textAmount.setText(String.format(Locale.US, "Amount: ₹%.2f | Collect: ₹%.2f",
-                currentPayment.orderAmount,
-                currentPayment.uniquePayableAmount));
+        NumberFormat currency = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+        binding.textAmount.setText(getString(
+                R.string.payment_detail_amount_format,
+                getString(R.string.payment_label_order_amount),
+                currency.format(currentPayment.orderAmount),
+                getString(R.string.payment_label_collect_amount),
+                currency.format(currentPayment.uniquePayableAmount)
+        ));
 
         if (currentPayment.utrNumber != null && !currentPayment.utrNumber.isEmpty()) {
-            binding.textUtr.setText("Payment Reference: " + currentPayment.utrNumber);
+            binding.textUtr.setText(getString(
+                    R.string.payment_detail_utr_format,
+                    getString(R.string.payment_label_utr),
+                    currentPayment.utrNumber
+            ));
         } else {
-            binding.textUtr.setText("Payment Reference: -");
+            binding.textUtr.setText(R.string.payment_detail_utr_default);
         }
 
         if (currentPayment.createdAt != null) {
             String dateStr = new SimpleDateFormat("MMM dd, yyyy hh:mm a", Locale.US)
                     .format(new Date(currentPayment.createdAt));
-            binding.textCreatedAt.setText("Created: " + dateStr);
+            binding.textCreatedAt.setText(getString(
+                    R.string.payment_detail_created_format,
+                    getString(R.string.payment_label_created),
+                    dateStr
+            ));
         } else {
-            binding.textCreatedAt.setText("Created: -");
+            binding.textCreatedAt.setText(R.string.payment_detail_created_default);
         }
 
         String proofUrl = currentPayment.paymentProofUrl != null ? currentPayment.paymentProofUrl.trim() : "";
         if (!proofUrl.isEmpty()) {
             binding.textProofLabel.setVisibility(View.VISIBLE);
             binding.imagePaymentProof.setVisibility(View.VISIBLE);
+            binding.textProofHint.setVisibility(View.VISIBLE);
             Glide.with(this)
                     .load(proofUrl)
+                    .centerCrop()
                     .placeholder(R.drawable.ic_image_placeholder)
                     .error(R.drawable.ic_image_placeholder)
                     .into(binding.imagePaymentProof);
-            
-            // Add click listener to show fullscreen viewer
+
             binding.imagePaymentProof.setOnClickListener(v -> showFullscreenImageDialog(proofUrl));
         } else {
             binding.textProofLabel.setVisibility(View.GONE);
             binding.imagePaymentProof.setVisibility(View.GONE);
+            binding.textProofHint.setVisibility(View.GONE);
         }
     }
 
@@ -196,23 +223,33 @@ public class PaymentDetailActivity extends AppCompatActivity {
         binding.bucketCard.setVisibility(View.VISIBLE);
         binding.bucketUnavailable.setVisibility(View.GONE);
 
-        binding.textBucketName.setText(currentBucket.vendorName != null ? currentBucket.vendorName : "Collection Account");
-        binding.textBucketUpi.setText(currentBucket.vendorUpiId != null ? currentBucket.vendorUpiId : "-");
-        binding.textBucketId.setText("ID: " + currentBucket.bucketId);
+        binding.textBucketName.setText(currentBucket.vendorName != null ? currentBucket.vendorName : getString(R.string.payment_detail_bucket_title));
+        binding.textBucketUpi.setText(currentBucket.vendorUpiId != null ? currentBucket.vendorUpiId : getString(R.string.common_dash));
+        binding.textBucketId.setText(getString(R.string.payment_detail_bucket_id_format, currentBucket.bucketId));
 
-        String limitsText = String.format(Locale.US,
-                "Limit: ₹%.2f | Reserved: ₹%.2f | Collected: ₹%.2f",
-                currentBucket.limitAmount,
-                currentBucket.reservedAmount,
-                currentBucket.collectedAmount);
-        binding.textBucketLimits.setText(limitsText);
+        NumberFormat currency = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+        binding.textBucketLimits.setText(getString(
+                R.string.payment_detail_bucket_limits_format,
+                getString(R.string.payment_bucket_label_limit),
+                currency.format(currentBucket.limitAmount),
+                getString(R.string.payment_bucket_label_reserved),
+                currency.format(currentBucket.reservedAmount),
+                getString(R.string.payment_bucket_label_collected),
+                currency.format(currentBucket.collectedAmount)
+        ));
 
         double usagePercent = currentBucket.limitAmount > 0
                 ? ((currentBucket.reservedAmount + currentBucket.collectedAmount) / currentBucket.limitAmount) * 100
                 : 0;
         double clampedUsed = Math.max(0, Math.min(100, usagePercent));
         double remainingPercent = Math.max(0, 100 - clampedUsed);
-        binding.progressBucketHealth.setProgress((int) clampedUsed);
+        MotionHelper.animateProgress(binding.progressBucketHealth, (int) Math.round(clampedUsed));
+
+        int tintRes = clampedUsed >= 90 ? R.color.md_theme_error
+                : (clampedUsed >= 70 ? R.color.md_theme_warning : R.color.md_theme_tertiary);
+        binding.progressBucketHealth.setProgressTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(this, tintRes)
+        ));
 
         String healthText = String.format(Locale.US, "Health: %.0f%% used • %.0f%% free",
                 clampedUsed, remainingPercent);
@@ -221,30 +258,31 @@ public class PaymentDetailActivity extends AppCompatActivity {
 
     private void updateStatusBadge() {
         if (currentPayment == null) return;
-        String statusText = currentPayment.paymentStatus != null ? currentPayment.paymentStatus.replace('_', ' ') : "UNKNOWN";
+        String status = currentPayment.paymentStatus;
+        String statusText = status != null ? status.replace('_', ' ') : "UNKNOWN";
         binding.chipStatus.setText(statusText);
-        int bgColor = getStatusColor(currentPayment.paymentStatus);
-        binding.chipStatus.setChipBackgroundColor(android.content.res.ColorStateList.valueOf(bgColor));
-    }
 
-    private int getStatusColor(String status) {
-        if (status == null) return getColor(R.color.md_theme_onSurfaceVariant);
-
-        switch (status) {
-            case "UTR_SUBMITTED":
-                return getColor(R.color.md_theme_warning);
-            case "PAYMENT_UNDER_REVIEW":
-                return getColor(R.color.md_theme_info);
-            case "RECONCILED":
-                return getColor(R.color.md_theme_tertiary);
-            case "DISPUTED":
-                return getColor(R.color.md_theme_error);
-            case "CANCELLED_BY_BUYER":
-            case "EXPIRED":
-                return getColor(R.color.md_theme_onSurfaceVariant);
-            default:
-                return getColor(R.color.md_theme_onSurfaceVariant);
+        int bgColorRes;
+        int textColorRes;
+        if ("UTR_SUBMITTED".equals(status)) {
+            bgColorRes = R.color.md_theme_warningContainer;
+            textColorRes = R.color.md_theme_onWarningContainer;
+        } else if ("PAYMENT_UNDER_REVIEW".equals(status)) {
+            bgColorRes = R.color.md_theme_infoContainer;
+            textColorRes = R.color.md_theme_onInfoContainer;
+        } else if ("RECONCILED".equals(status)) {
+            bgColorRes = R.color.md_theme_tertiaryContainer;
+            textColorRes = R.color.md_theme_onTertiaryContainer;
+        } else if ("DISPUTED".equals(status)) {
+            bgColorRes = R.color.md_theme_errorContainer;
+            textColorRes = R.color.md_theme_onErrorContainer;
+        } else {
+            bgColorRes = R.color.md_theme_surfaceContainer;
+            textColorRes = R.color.md_theme_onSurfaceVariant;
         }
+
+        binding.chipStatus.setChipBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(this, bgColorRes)));
+        binding.chipStatus.setTextColor(ContextCompat.getColor(this, textColorRes));
     }
 
     private void updateActionButtonsVisibility() {
@@ -361,7 +399,7 @@ public class PaymentDetailActivity extends AppCompatActivity {
         Intent intent = new Intent(this, OrderDetailActivity.class);
         intent.putExtra("ORDER_ID", currentPayment.orderId);
         intent.putExtra("IS_PAYMENT_ORDER", true);
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
     }
 
     private void openBucketOrders() {
@@ -378,23 +416,25 @@ public class PaymentDetailActivity extends AppCompatActivity {
         intent.putExtra(BucketOrdersActivity.EXTRA_BUCKET_LIMIT_AMOUNT, currentBucket.limitAmount);
         intent.putExtra(BucketOrdersActivity.EXTRA_BUCKET_RESERVED_AMOUNT, currentBucket.reservedAmount);
         intent.putExtra(BucketOrdersActivity.EXTRA_BUCKET_COLLECTED_AMOUNT, currentBucket.collectedAmount);
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
     }
 
     private void showError(String message, boolean isFatal) {
-        binding.progressBar.setVisibility(View.GONE);
-        binding.contentScroll.setVisibility(View.GONE);
-        binding.errorState.setVisibility(View.VISIBLE);
         binding.errorTitle.setText(message);
         if (isFatal) {
             binding.buttonRetry.setVisibility(View.GONE);
+        } else {
+            binding.buttonRetry.setVisibility(View.VISIBLE);
         }
+        MotionHelper.crossfade(binding.errorState, binding.progressBar);
+        MotionHelper.crossfade(null, binding.contentScroll);
     }
 
     private void showFullscreenImageDialog(String imageUrl) {
-        // Create dialog with Material 3 dark media viewer theme
         Dialog dialog = new Dialog(this, R.style.Theme_EasySell_MediaViewer);
-        dialog.setContentView(R.layout.dialog_fullscreen_payment_proof);
+        DialogFullscreenPaymentProofBinding dialogBinding =
+                DialogFullscreenPaymentProofBinding.inflate(getLayoutInflater());
+        dialog.setContentView(dialogBinding.getRoot());
         dialog.setCancelable(true);
 
         if (dialog.getWindow() != null) {
@@ -406,42 +446,30 @@ public class PaymentDetailActivity extends AppCompatActivity {
             controller.setAppearanceLightNavigationBars(false);
         }
 
-        // Get views from dialog
-        ImageView imageFullscreen = dialog.findViewById(R.id.imageFullscreen);
-        MaterialButton buttonDownload = dialog.findViewById(R.id.buttonDownload);
-        MaterialButton buttonShare = dialog.findViewById(R.id.buttonShare);
-        MaterialButton buttonClose = dialog.findViewById(R.id.buttonClose);
-        MaterialButton buttonCloseIcon = dialog.findViewById(R.id.buttonCloseIcon);
-        View bottomActionBar = dialog.findViewById(R.id.bottomActionBar);
+        EdgeToEdgeHelper.applyTopInsetMargin(dialogBinding.buttonCloseIcon);
+        EdgeToEdgeHelper.applyBottomInsetPadding(dialogBinding.bottomActionBar);
 
-        EdgeToEdgeHelper.applyTopInsetMargin(buttonCloseIcon);
-        EdgeToEdgeHelper.applyBottomInsetPadding(bottomActionBar);
-
-        // Load image with Glide
         Glide.with(this)
                 .load(imageUrl)
                 .placeholder(R.drawable.ic_image_placeholder)
                 .error(R.drawable.ic_image_placeholder)
-                .into(imageFullscreen);
+                .into(dialogBinding.imageFullscreen);
 
-        // Download button handler (async)
-        buttonDownload.setOnClickListener(v -> {
-            ImageDownloadHelper.downloadImageAsync(this, imageUrl, "payment_proof", new ImageDownloadHelper.DownloadCallback() {
-                @Override
-                public void onSuccess(File file) {
-                    Toast.makeText(PaymentDetailActivity.this, "Image downloaded: " + file.getAbsolutePath(), Toast.LENGTH_SHORT).show();
-                    buttonShare.setTag(file);
-                }
+        dialogBinding.buttonDownload.setOnClickListener(v ->
+                ImageDownloadHelper.downloadImageAsync(this, imageUrl, "payment_proof", new ImageDownloadHelper.DownloadCallback() {
+                    @Override
+                    public void onSuccess(File file) {
+                        Toast.makeText(PaymentDetailActivity.this, "Image downloaded: " + file.getAbsolutePath(), Toast.LENGTH_SHORT).show();
+                        dialogBinding.buttonShare.setTag(file);
+                    }
 
-                @Override
-                public void onError(String message) {
-                    Toast.makeText(PaymentDetailActivity.this, "Download failed: " + message, Toast.LENGTH_SHORT).show();
-                }
-            });
-        });
+                    @Override
+                    public void onError(String message) {
+                        Toast.makeText(PaymentDetailActivity.this, "Download failed: " + message, Toast.LENGTH_SHORT).show();
+                    }
+                }));
 
-        // Share button handler (download first if needed)
-        buttonShare.setOnClickListener(v -> {
+        dialogBinding.buttonShare.setOnClickListener(v -> {
             File fileToShare = (File) v.getTag();
             if (fileToShare != null && fileToShare.exists()) {
                 shareImage(fileToShare);
@@ -461,14 +489,11 @@ public class PaymentDetailActivity extends AppCompatActivity {
             });
         });
 
-        // Close button handlers
-        buttonClose.setOnClickListener(v -> dialog.dismiss());
-        buttonCloseIcon.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.buttonClose.setOnClickListener(v -> dialog.dismiss());
+        dialogBinding.buttonCloseIcon.setOnClickListener(v -> dialog.dismiss());
 
         dialog.show();
     }
-
-    // Permission flow removed; downloads use app-specific external files dir and run async
 
     private void shareImage(File imageFile) {
         if (imageFile == null || !imageFile.exists()) {
@@ -477,17 +502,14 @@ public class PaymentDetailActivity extends AppCompatActivity {
         }
 
         try {
-            // Get URI using FileProvider
             Uri imageUri = FileProvider.getUriForFile(this, getPackageName() + ".provider", imageFile);
 
-            // Create share intent
             Intent shareIntent = new Intent();
             shareIntent.setAction(Intent.ACTION_SEND);
             shareIntent.putExtra(Intent.EXTRA_STREAM, imageUri);
             shareIntent.setType("image/jpeg");
             shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
-            // Launch share chooser
             startActivity(Intent.createChooser(shareIntent, "Share Payment Proof"));
         } catch (Exception e) {
             e.printStackTrace();

@@ -33,27 +33,29 @@
 
                 <TextView
                     android:id="@+id/order_id_text"
-                    style="@style/TextHeadline3"
+                    style="@style/TextAppearance.EasySell.Numeric"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    tools:text="#ORD-73892"
-                    android:fontFamily="monospace" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textStyle="bold"
+                    tools:text="#ORD-73892" />
 
                 <TextView
                     android:id="@+id/order_date_text"
-                    style="@style/TextCaption"
+                    style="@style/TextAppearance.EasySell.Numeric.Small"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    tools:text="Oct 26, 10:30 AM"
-                    android:layout_marginTop="@dimen/spacing_xs" />
+                    android:layout_marginTop="@dimen/spacing_xs"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Oct 26, 10:30 AM" />
             </LinearLayout>
 
             <ImageView
-                android:layout_width="@dimen/icon_sm"
-                android:layout_height="@dimen/icon_sm"
-                android:src="@drawable/ic_arrow_forward"
-                android:contentDescription="@null"
-                app:tint="?attr/colorOutline" />
+                android:layout_width="@dimen/icon_md"
+                android:layout_height="@dimen/icon_md"
+                android:src="@drawable/ic_chevron_right"
+                android:importantForAccessibility="no"
+                app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
         <View
@@ -84,26 +86,30 @@
                         android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_person"
-                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
                         app:tint="?attr/colorOnPrimaryContainer" />
                 </FrameLayout>
 
                 <TextView
                     android:id="@+id/customer_name_text"
                     style="@style/TextBody2"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     tools:text="Sample Customer"
                     android:layout_marginStart="@dimen/spacing_sm"
+                    android:layout_marginEnd="@dimen/spacing_sm"
                     android:maxLines="1"
                     android:ellipsize="end" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/order_total_text"
-                style="@style/TextHeadline3"
+                style="@style/TextAppearance.EasySell.Numeric"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold"
                 tools:text="₹1,02,000" />
 
         </LinearLayout>

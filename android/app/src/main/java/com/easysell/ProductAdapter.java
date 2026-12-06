@@ -1,31 +1,40 @@
 package com.easysell;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Paint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.TextView;
+
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.bumptech.glide.Glide;
+import com.easysell.databinding.ItemProductBinding;
+import com.easysell.databinding.ItemProductCompactBinding;
+import com.easysell.utils.MotionHelper;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.chip.Chip; // Import Chip
+import com.google.android.material.color.MaterialColors;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
+import java.util.Objects;
 
-public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductViewHolder> {
+public class ProductAdapter extends ListAdapter<Product, RecyclerView.ViewHolder> {
 
-    private final Context context;
-    private final List<Product> productList;
-    private final OnProductActionClickListener listener; // Listener for button clicks
+    private static final int VIEW_TYPE_CARD = 0;
+    private static final int VIEW_TYPE_COMPACT = 1;
 
-    /**
-     * Interface to handle clicks on buttons within the product card.
-     */
+    private final OnProductActionClickListener listener;
+    private boolean compactMode = false;
+
     public interface OnProductActionClickListener {
         void onEditClick(Product product);
 
@@ -33,144 +42,258 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
 
         void onDeleteClick(Product product);
 
-        void onItemClick(Product product); // For clicking the card itself
+        void onItemClick(Product product);
     }
 
-    public ProductAdapter(Context context, List<Product> productList, OnProductActionClickListener listener) {
-        this.context = context;
-        this.productList = productList;
+    private static final DiffUtil.ItemCallback<Product> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<Product>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull Product oldItem, @NonNull Product newItem) {
+                    if (oldItem.getId() == null && newItem.getId() == null) {
+                        return oldItem == newItem;
+                    }
+                    return Objects.equals(oldItem.getId(), newItem.getId());
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull Product oldItem, @NonNull Product newItem) {
+                    return Objects.equals(oldItem.getId(), newItem.getId())
+                            && Objects.equals(oldItem.getTitle(), newItem.getTitle())
+                            && Double.compare(oldItem.getPrice(), newItem.getPrice()) == 0
+                            && Double.compare(oldItem.getDiscountedPrice(), newItem.getDiscountedPrice()) == 0
+                            && oldItem.isInStock() == newItem.isInStock()
+                            && oldItem.getAvailableQuantity() == newItem.getAvailableQuantity()
+                            && oldItem.isVisibleInCatalogue() == newItem.isVisibleInCatalogue()
+                            && Objects.equals(getFirstImageUrl(oldItem), getFirstImageUrl(newItem));
+                }
+            };
+
+    public ProductAdapter(@NonNull OnProductActionClickListener listener) {
+        super(DIFF_CALLBACK);
         this.listener = listener;
+    }
+
+    public void setCompactMode(boolean compact) {
+        this.compactMode = compact;
+    }
+
+    public boolean isCompactMode() {
+        return compactMode;
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return compactMode ? VIEW_TYPE_COMPACT : VIEW_TYPE_CARD;
+    }
+
+    public void submitProducts(@Nullable List<Product> products) {
+        submitList(products == null ? Collections.emptyList() : new ArrayList<>(products));
+    }
+
+    @Nullable
+    private static String getFirstImageUrl(@NonNull Product product) {
+        if (product.getMedia() == null || product.getMedia().isEmpty()) {
+            return null;
+        }
+        for (MediaItem item : product.getMedia()) {
+            if ("image".equals(item.getType()) && item.getUrl() != null && !item.getUrl().isEmpty()) {
+                return item.getUrl();
+            }
+        }
+        return null;
     }
 
     @NonNull
     @Override
-    public ProductViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.item_product, parent, false);
-        return new ProductViewHolder(view);
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (viewType == VIEW_TYPE_COMPACT) {
+            return new CompactViewHolder(ItemProductCompactBinding.inflate(inflater, parent, false));
+        }
+        return new ProductViewHolder(ItemProductBinding.inflate(inflater, parent, false));
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
-        Product product = productList.get(position);
-        holder.bind(product, listener);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        Product product = getItem(position);
+        if (holder instanceof CompactViewHolder) {
+            ((CompactViewHolder) holder).bind(product, listener);
+        } else if (holder instanceof ProductViewHolder) {
+            ((ProductViewHolder) holder).bind(product, listener);
+        }
     }
 
-    @Override
-    public int getItemCount() {
-        return productList.size();
+    static class CompactViewHolder extends RecyclerView.ViewHolder {
+        private final ItemProductCompactBinding binding;
+
+        CompactViewHolder(@NonNull ItemProductCompactBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+            MotionHelper.applyPressFeedback(
+                    binding.getRoot(),
+                    binding.buttonEditProduct,
+                    binding.productVisibilityToggle,
+                    binding.buttonDeleteProduct
+            );
+        }
+
+        void bind(@NonNull final Product product, @NonNull final OnProductActionClickListener listener) {
+            bindCommonProductViews(
+                    itemView,
+                    product,
+                    listener,
+                    binding.productNameTextView,
+                    binding.productPriceTextView,
+                    binding.productOriginalPriceTextView,
+                    binding.saleBadgeTextView,
+                    binding.stockDot,
+                    binding.stockStatusTextView,
+                    binding.visibilityBadge,
+                    binding.productVisibilityToggle,
+                    binding.productImageView,
+                    binding.imageContainer,
+                    binding.buttonEditProduct,
+                    binding.buttonDeleteProduct,
+                    true
+            );
+        }
     }
 
     static class ProductViewHolder extends RecyclerView.ViewHolder {
-        ImageView productImageView;
-        TextView productNameTextView;
-        TextView productPriceTextView;
-        TextView productOriginalPriceTextView;
-        Chip saleBadgeChip; // Changed from TextView
-        Chip visibilityBadgeChip; // New View
-        TextView stockStatusTextView; // New View
-        MaterialButton visibilityToggleButton; // New View
-        MaterialButton editButton; // New View
-        MaterialButton deleteButton;
-        View imageContainer; // To handle clicks on the image/card area
+        private final ItemProductBinding binding;
 
-        public ProductViewHolder(@NonNull View itemView) {
-            super(itemView);
-            productImageView = itemView.findViewById(R.id.product_image_view);
-            productNameTextView = itemView.findViewById(R.id.product_name_text_view);
-            productPriceTextView = itemView.findViewById(R.id.product_price_text_view);
-            productOriginalPriceTextView = itemView.findViewById(R.id.product_original_price_text_view);
-            saleBadgeChip = itemView.findViewById(R.id.sale_badge_text_view); // Found by old ID, now a Chip
-            visibilityBadgeChip = itemView.findViewById(R.id.visibility_badge); // New ID
-            stockStatusTextView = itemView.findViewById(R.id.stock_status_text_view); // New ID
-            visibilityToggleButton = itemView.findViewById(R.id.product_visibility_toggle); // New ID
-            editButton = itemView.findViewById(R.id.button_edit_product); // New ID
-            deleteButton = itemView.findViewById(R.id.button_delete_product);
-            imageContainer = itemView.findViewById(R.id.image_container); // Container for main click
+        ProductViewHolder(@NonNull ItemProductBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+            MotionHelper.applyPressFeedback(
+                    binding.getRoot(),
+                    binding.buttonEditProduct,
+                    binding.productVisibilityToggle,
+                    binding.buttonDeleteProduct
+            );
         }
 
-        void bind(final Product product, final OnProductActionClickListener listener) {
-            // Set Product Name
-            productNameTextView.setText(product.getTitle());
-
-            // --- Price Display Logic ---
-            double originalPrice = product.getPrice();
-            double discountedPrice = product.getDiscountedPrice();
-            boolean isOnSale = discountedPrice > 0 && discountedPrice < originalPrice;
-
-            saleBadgeChip.setVisibility(isOnSale ? View.VISIBLE : View.GONE);
-            productPriceTextView
-                    .setText(String.format(Locale.getDefault(), "₹%.0f", isOnSale ? discountedPrice : originalPrice)); // Using
-                                                                                                                       // %.0f
-                                                                                                                       // for
-                                                                                                                       // cleaner
-                                                                                                                       // display
-            productOriginalPriceTextView.setVisibility(isOnSale ? View.VISIBLE : View.GONE);
-            if (isOnSale) {
-                productOriginalPriceTextView.setText(String.format(Locale.getDefault(), "₹%.0f", originalPrice));
-                productOriginalPriceTextView
-                        .setPaintFlags(productOriginalPriceTextView.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            } else {
-                productOriginalPriceTextView
-                        .setPaintFlags(productOriginalPriceTextView.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG)); // Remove
-                                                                                                                       // strikethrough
-                                                                                                                       // if
-                                                                                                                       // not
-                                                                                                                       // on
-                                                                                                                       // sale
-            }
-
-            // --- Stock Status ---
-            // TODO: Add logic here if you have variant stock vs simple stock
-            if (product.isInStock()) {
-                stockStatusTextView
-                        .setText(String.format(Locale.getDefault(), "%d in stock", product.getAvailableQuantity()));
-                // Optionally change the dot color here based on stock
-            } else {
-                stockStatusTextView.setText("Out of stock");
-                // Optionally change the dot color here
-            }
-
-            // --- Visibility Badge ---
-            boolean isVisible = product.isVisibleInCatalogue();
-            visibilityBadgeChip.setVisibility(isVisible ? View.VISIBLE : View.GONE); // Only show if visible
-            // You might want to add another badge for "Hidden" if needed
-
-            // --- Visibility Toggle Button ---
-            if (isVisible) {
-                visibilityToggleButton.setText("Hide");
-                visibilityToggleButton.setIconResource(R.drawable.ic_visibility_off);
-            } else {
-                visibilityToggleButton.setText("Show");
-                visibilityToggleButton.setIconResource(R.drawable.ic_visibility);
-            }
-
-            // --- Media Display Logic ---
-            productImageView.setImageResource(R.drawable.ic_launcher_background); // Default placeholder
-            if (product.getMedia() != null && !product.getMedia().isEmpty()) {
-                String firstImageUrl = null;
-                for (MediaItem item : product.getMedia()) {
-                    if ("image".equals(item.getType())) {
-                        firstImageUrl = item.getUrl();
-                        break;
-                    }
-                }
-                if (firstImageUrl != null) {
-                    Glide.with(itemView.getContext())
-                            .load(firstImageUrl)
-                            .placeholder(R.drawable.ic_launcher_background)
-                            .error(R.drawable.ic_launcher_foreground)
-                            .into(productImageView);
-                }
-            }
-
-            // --- Click Listeners ---
-            editButton.setOnClickListener(v -> listener.onEditClick(product));
-            visibilityToggleButton.setOnClickListener(v -> listener.onVisibilityToggleClick(product));
-            deleteButton.setOnClickListener(v -> listener.onDeleteClick(product));
-            // Allow clicking anywhere on the card/image to view details
-            itemView.setOnClickListener(v -> listener.onItemClick(product));
-            imageContainer.setOnClickListener(v -> listener.onItemClick(product)); // Also handle click on image
-                                                                                   // container
+        void bind(@NonNull final Product product, @NonNull final OnProductActionClickListener listener) {
+            bindCommonProductViews(
+                    itemView,
+                    product,
+                    listener,
+                    binding.productNameTextView,
+                    binding.productPriceTextView,
+                    binding.productOriginalPriceTextView,
+                    binding.saleBadgeTextView,
+                    binding.stockDot,
+                    binding.stockStatusTextView,
+                    binding.visibilityBadge,
+                    binding.productVisibilityToggle,
+                    binding.productImageView,
+                    binding.imageContainer,
+                    binding.buttonEditProduct,
+                    binding.buttonDeleteProduct,
+                    false
+            );
         }
+    }
+
+    private static void bindCommonProductViews(
+            @NonNull View rootView,
+            @NonNull Product product,
+            @NonNull OnProductActionClickListener listener,
+            @NonNull android.widget.TextView nameView,
+            @NonNull android.widget.TextView priceView,
+            @NonNull android.widget.TextView originalPriceView,
+            @NonNull View saleBadgeView,
+            @NonNull View stockDot,
+            @NonNull android.widget.TextView stockStatusView,
+            @NonNull View visibilityBadge,
+            @NonNull MaterialButton visibilityToggle,
+            @NonNull ImageView imageView,
+            @NonNull View imageContainer,
+            @NonNull View editButton,
+            @NonNull View deleteButton,
+            boolean isCompact
+    ) {
+        Context context = rootView.getContext();
+        nameView.setText(product.getTitle());
+
+        double originalPrice = product.getPrice();
+        double discountedPrice = product.getDiscountedPrice();
+        boolean isOnSale = discountedPrice > 0 && discountedPrice < originalPrice;
+
+        saleBadgeView.setVisibility(isOnSale ? View.VISIBLE : View.GONE);
+        priceView.setText(context.getString(
+                R.string.product_price_format,
+                isOnSale ? discountedPrice : originalPrice
+        ));
+
+        if (isOnSale) {
+            originalPriceView.setVisibility(View.VISIBLE);
+            originalPriceView.setText(context.getString(R.string.product_price_format, originalPrice));
+            originalPriceView.setPaintFlags(originalPriceView.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+        } else {
+            originalPriceView.setVisibility(View.GONE);
+            originalPriceView.setPaintFlags(originalPriceView.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
+        }
+
+        if (product.isInStock()) {
+            int qty = product.getAvailableQuantity();
+            if (qty >= 0) {
+                stockStatusView.setText(context.getString(R.string.product_in_stock_count, qty));
+            } else {
+                stockStatusView.setText(R.string.product_in_stock_unlimited);
+            }
+            stockDot.setBackgroundTintList(ColorStateList.valueOf(
+                    ContextCompat.getColor(context, R.color.md_theme_tertiary)
+            ));
+            stockStatusView.setTextColor(ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant));
+        } else {
+            stockStatusView.setText(R.string.product_out_of_stock);
+            stockDot.setBackgroundTintList(ColorStateList.valueOf(
+                    ContextCompat.getColor(context, R.color.md_theme_error)
+            ));
+            stockStatusView.setTextColor(ContextCompat.getColor(context, R.color.md_theme_error));
+        }
+
+        boolean isVisible = product.isVisibleInCatalogue();
+        visibilityBadge.setVisibility(isVisible ? View.VISIBLE : View.GONE);
+
+        if (isVisible) {
+            if (!isCompact) {
+                visibilityToggle.setText(R.string.product_hide);
+            }
+            visibilityToggle.setContentDescription(context.getString(R.string.product_hide));
+            visibilityToggle.setIconResource(R.drawable.ic_visibility_off);
+        } else {
+            if (!isCompact) {
+                visibilityToggle.setText(R.string.product_show);
+            }
+            visibilityToggle.setContentDescription(context.getString(R.string.product_show));
+            visibilityToggle.setIconResource(R.drawable.ic_visibility);
+        }
+
+        String firstImageUrl = getFirstImageUrl(product);
+        if (firstImageUrl != null) {
+            imageView.setImageTintList(null);
+            imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            Glide.with(context)
+                    .load(firstImageUrl)
+                    .centerCrop()
+                    .placeholder(R.color.md_theme_surfaceContainerHigh)
+                    .error(R.drawable.ic_image_placeholder)
+                    .into(imageView);
+        } else {
+            Glide.with(context).clear(imageView);
+            imageView.setScaleType(ImageView.ScaleType.CENTER);
+            imageView.setImageResource(R.drawable.ic_image_placeholder);
+            imageView.setImageTintList(ColorStateList.valueOf(
+                    ContextCompat.getColor(context, R.color.md_theme_onSurfaceVariant)
+            ));
+        }
+
+        editButton.setOnClickListener(v -> listener.onEditClick(product));
+        visibilityToggle.setOnClickListener(v -> listener.onVisibilityToggleClick(product));
+        deleteButton.setOnClickListener(v -> listener.onDeleteClick(product));
+        rootView.setOnClickListener(v -> listener.onItemClick(product));
+        imageContainer.setOnClickListener(v -> listener.onItemClick(product));
     }
 }

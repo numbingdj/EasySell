@@ -11,31 +11,44 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.ArrayRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 import com.cloudinary.android.MediaManager;
 import com.cloudinary.android.callback.ErrorInfo;
 import com.cloudinary.android.callback.UploadCallback;
 import com.easysell.databinding.ActivityAddProductBinding;
+import com.easysell.databinding.ItemMediaPreviewBinding;
+import com.easysell.databinding.LayoutCustomFieldRowBinding;
+import com.easysell.databinding.LayoutGeneratedVariantRowBinding;
+import com.easysell.databinding.LayoutPriceSlabRowBinding;
+import com.easysell.databinding.LayoutVariantOptionRowBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
+import com.easysell.utils.ProductFormHelper;
+import com.google.android.material.imageview.ShapeableImageView;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,26 +57,34 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class AddProductActivity extends AppCompatActivity {
 
     private static final String TAG = "AddProductActivity";
-    private static final int DEFAULT_QUANTITY = -1; // Default value when user doesn't enter quantity
+    private static final int DEFAULT_QUANTITY = -1;
 
     private ActivityAddProductBinding binding;
     private FirebaseFirestore db;
     private String catalogueId;
 
-    // Media lists
     private final List<Uri> selectedMediaUris = new ArrayList<>();
     private final List<MediaItem> existingMediaItems = new ArrayList<>();
 
-    // Variant Image Selection
-    private ImageView targetVariantImageView;
+    private ShapeableImageView targetVariantImageView;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String productIdToEdit = null;
-    private java.util.Date existingCreatedAt = null;
+    private Date existingCreatedAt = null;
     private boolean existingVisibleInCatalogue = true;
-    private final Map<ProductVariant, Uri> pendingVariantImageUris = new java.util.IdentityHashMap<>();
+    private int currentProgressStep = 0;
+    private final Map<ProductVariant, Uri> pendingVariantImageUris = new IdentityHashMap<>();
 
-    // --- LAUNCHERS ---
+    private static final class VariantRowTag {
+        final LayoutGeneratedVariantRowBinding binding;
+        final Map<String, String> options;
+
+        VariantRowTag(LayoutGeneratedVariantRowBinding binding, Map<String, String> options) {
+            this.binding = binding;
+            this.options = options;
+        }
+    }
+
     private final ActivityResultLauncher<Intent> mediaPickerLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
@@ -77,7 +98,6 @@ public class AddProductActivity extends AppCompatActivity {
                         selectedMediaUris.add(result.getData().getData());
                     }
                     updateMediaPreview();
-                    checkEssentialsCompletion();
                 }
             });
 
@@ -85,7 +105,12 @@ public class AddProductActivity extends AppCompatActivity {
             new ActivityResultContracts.GetContent(),
             uri -> {
                 if (uri != null && targetVariantImageView != null) {
-                    Glide.with(this).load(uri).into(targetVariantImageView);
+                    applyVariantPhotoStyle(targetVariantImageView);
+                    Glide.with(this)
+                            .load(uri)
+                            .centerCrop()
+                            .placeholder(R.color.md_theme_surfaceContainerHigh)
+                            .into(targetVariantImageView);
                     targetVariantImageView.setTag(uri);
                     targetVariantImageView = null;
                 }
@@ -99,54 +124,52 @@ public class AddProductActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
-        EdgeToEdgeHelper.applyImeAndBottomInsetPadding(binding.mainScrollView);
+        EdgeToEdgeHelper.applyImeAndBottomInsetPadding(binding.wizardFooter);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
+        binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         db = FirebaseFirestore.getInstance();
         catalogueId = getIntent().getStringExtra("CATALOGUE_ID");
         productIdToEdit = getIntent().getStringExtra("PRODUCT_ID");
 
         if (catalogueId == null) {
-            Toast.makeText(this, "Error: Catalogue ID missing.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.catalog_error_missing_id, Toast.LENGTH_LONG).show();
             finish();
             return;
         }
 
         setupUI();
         updateProgressSteps(1);
-
-        // Check if inventory tracking is enabled for this seller
         checkInventoryTrackingSetting();
 
         if (productIdToEdit != null && !productIdToEdit.isEmpty()) {
-            binding.toolbar.setTitle("Edit Product");
+            binding.toolbar.setTitle(R.string.product_edit_title);
             fetchAndPopulateProductData(productIdToEdit);
         } else {
-            binding.toolbar.setTitle("Add New Product");
-            // Essential sections expanded by default
+            binding.toolbar.setTitle(R.string.product_add_title);
             binding.mediaContent.setVisibility(View.VISIBLE);
-            binding.mediaArrow.setRotation(180);
+            binding.mediaArrow.setRotation(180f);
             binding.inventoryContent.setVisibility(View.VISIBLE);
-            binding.inventoryArrow.setRotation(180);
+            binding.inventoryArrow.setRotation(180f);
         }
     }
 
     private void checkInventoryTrackingSetting() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) return;
+        if (user == null) {
+            return;
+        }
 
         db.collection("users").document(user.getUid()).get()
                 .addOnSuccessListener(doc -> {
                     if (doc.exists()) {
                         Boolean inventoryTracking = doc.getBoolean("inventoryTracking");
                         if (inventoryTracking != null && !inventoryTracking) {
-                            // Hide inventory card entirely
                             binding.inventoryCard.setVisibility(View.GONE);
-                            // Set safe defaults: always in stock, unlimited quantity
                             binding.inStockSwitch.setChecked(true);
                             binding.quantityEditText.setText("");
                             binding.allowBackordersSwitch.setChecked(false);
@@ -162,9 +185,7 @@ public class AddProductActivity extends AppCompatActivity {
         return true;
     }
 
-    // --- UI SETUP ---
     private void setupUI() {
-        // Setup expandable sections
         setupExpandableCard(binding.mediaHeader, binding.mediaContent, binding.mediaArrow);
         setupExpandableCard(binding.basicInfoHeader, binding.basicInfoContent, binding.basicInfoArrow);
         setupExpandableCard(binding.pricingHeader, binding.pricingContent, binding.pricingArrow);
@@ -173,91 +194,84 @@ public class AddProductActivity extends AppCompatActivity {
         setupExpandableCard(binding.customFieldsHeader, binding.customFieldsContent, binding.customFieldsArrow);
         setupExpandableCard(binding.variantsHeader, binding.variantsContent, binding.variantsArrow);
 
-        // Set smart defaults
         binding.productMoqEditText.setText("1");
         binding.inStockSwitch.setChecked(true);
 
-        // Variant management
         binding.hasVariantsSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             toggleVariantMode(isChecked);
-            if (isChecked) {
-                updateProgressSteps(3);
-            }
         });
-        toggleVariantMode(false);
-
-        // IMPORTANT: In-stock switch does NOT disable other options anymore
-        // User can set backorders and hide settings regardless of stock status
-        binding.inStockSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            // Do NOT disable the other switches - let user configure them freely
-            // No action needed here - switches remain enabled at all times
-        });
+        binding.variantsManagementContainer.setVisibility(View.GONE);
 
         setupSpinners();
         setupClickListeners();
         setupDiscountCalculation();
         setupProgressTracking();
+
+        MotionHelper.applyPressFeedback(
+                binding.buttonSelectMedia,
+                binding.buttonGenerateVariants,
+                binding.buttonSaveProduct,
+                binding.buttonWizardNext,
+                binding.buttonWizardBack
+        );
     }
 
-    private void updateProgressSteps(int currentStep) {
-        View step1 = findViewById(R.id.progress_step_1);
-        View step2 = findViewById(R.id.progress_step_2);
-        View step3 = findViewById(R.id.progress_step_3);
+    private void updateProgressSteps(int targetStep) {
+        if (targetStep == currentProgressStep) {
+            return;
+        }
+        currentProgressStep = targetStep;
 
-        // Find the parent LinearLayouts and get the TextViews (second child)
-        TextView label1 = null, label2 = null, label3 = null;
+        binding.stepBadgeText.setText(getString(R.string.product_step_badge, targetStep, 3));
 
-        if (step1 != null && step1.getParent() instanceof ViewGroup) {
-            ViewGroup parent1 = (ViewGroup) step1.getParent();
-            if (parent1.getChildCount() > 1 && parent1.getChildAt(1) instanceof TextView) {
-                label1 = (TextView) parent1.getChildAt(1);
-            }
+        int activeColor = ContextCompat.getColor(this, R.color.md_theme_primary);
+        int inactiveColor = ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant);
+        int connectorActive = ContextCompat.getColor(this, R.color.md_theme_primary);
+        int connectorInactive = ContextCompat.getColor(this, R.color.md_theme_outlineVariant);
+
+        boolean step1Active = targetStep >= 1;
+        boolean step2Active = targetStep >= 2;
+        boolean step3Active = targetStep >= 3;
+
+        binding.progressStep1.setBackgroundResource(step1Active ? R.drawable.bg_step_active : R.drawable.bg_step_inactive);
+        binding.progressStep2.setBackgroundResource(step2Active ? R.drawable.bg_step_active : R.drawable.bg_step_inactive);
+        binding.progressStep3.setBackgroundResource(step3Active ? R.drawable.bg_step_active : R.drawable.bg_step_inactive);
+
+        binding.progressLabel1.setTextColor(step1Active ? activeColor : inactiveColor);
+        binding.progressLabel2.setTextColor(step2Active ? activeColor : inactiveColor);
+        binding.progressLabel3.setTextColor(step3Active ? activeColor : inactiveColor);
+
+        binding.progressConnector1.setBackgroundColor(step2Active ? connectorActive : connectorInactive);
+        binding.progressConnector2.setBackgroundColor(step3Active ? connectorActive : connectorInactive);
+
+        // Show only the active wizard step container with smooth crossfade
+        View targetView = targetStep == 1 ? binding.wizardStep1Container
+                : (targetStep == 2 ? binding.wizardStep2Container : binding.wizardStep3Container);
+        View otherA = targetStep == 1 ? binding.wizardStep2Container : binding.wizardStep1Container;
+        View otherB = targetStep == 3 ? binding.wizardStep2Container : binding.wizardStep3Container;
+        MotionHelper.crossfade(targetView, otherA);
+        MotionHelper.crossfade(null, otherB);
+
+        if (targetStep == 1) {
+            MotionHelper.crossfade(null, binding.buttonWizardBack);
+        } else {
+            MotionHelper.crossfade(binding.buttonWizardBack, null);
+        }
+        if (targetStep == 3) {
+            MotionHelper.crossfade(binding.saveButtonContainer, binding.buttonWizardNext);
+        } else {
+            MotionHelper.crossfade(binding.buttonWizardNext, binding.saveButtonContainer);
         }
 
-        if (step2 != null && step2.getParent() instanceof ViewGroup) {
-            ViewGroup parent2 = (ViewGroup) step2.getParent();
-            if (parent2.getChildCount() > 1 && parent2.getChildAt(1) instanceof TextView) {
-                label2 = (TextView) parent2.getChildAt(1);
-            }
-        }
+        binding.mainScrollView.post(() -> binding.mainScrollView.smoothScrollTo(0, 0));
 
-        if (step3 != null && step3.getParent() instanceof ViewGroup) {
-            ViewGroup parent3 = (ViewGroup) step3.getParent();
-            if (parent3.getChildCount() > 1 && parent3.getChildAt(1) instanceof TextView) {
-                label3 = (TextView) parent3.getChildAt(1);
-            }
-        }
-
-        // Reset all
-        if (step1 != null)
-            step1.setBackgroundResource(R.drawable.bg_step_inactive);
-        if (step2 != null)
-            step2.setBackgroundResource(R.drawable.bg_step_inactive);
-        if (step3 != null)
-            step3.setBackgroundResource(R.drawable.bg_step_inactive);
-
-        if (label1 != null)
-            label1.setTextColor(getColor(R.color.text_tertiary));
-        if (label2 != null)
-            label2.setTextColor(getColor(R.color.text_tertiary));
-        if (label3 != null)
-            label3.setTextColor(getColor(R.color.text_tertiary));
-
-        // Activate current and previous steps
-        if (currentStep >= 1 && step1 != null) {
-            step1.setBackgroundResource(R.drawable.bg_step_active);
-            if (label1 != null)
-                label1.setTextColor(getColor(R.color.primary));
-        }
-        if (currentStep >= 2 && step2 != null) {
-            step2.setBackgroundResource(R.drawable.bg_step_active);
-            if (label2 != null)
-                label2.setTextColor(getColor(R.color.primary));
-        }
-        if (currentStep >= 3 && step3 != null) {
-            step3.setBackgroundResource(R.drawable.bg_step_active);
-            if (label3 != null)
-                label3.setTextColor(getColor(R.color.primary));
+        if (MotionHelper.areAnimationsEnabled(this)) {
+            View activeDot = targetStep == 1 ? binding.progressStep1
+                    : (targetStep == 2 ? binding.progressStep2 : binding.progressStep3);
+            activeDot.animate().cancel();
+            activeDot.setScaleX(0.88f);
+            activeDot.setScaleY(0.88f);
+            activeDot.animate().scaleX(1f).scaleY(1f).setDuration(200).start();
         }
     }
 
@@ -269,11 +283,16 @@ public class AddProductActivity extends AppCompatActivity {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (binding.productTitleLayout.getError() != null) {
+                    binding.productTitleLayout.setError(null);
+                }
+                if (binding.productPriceLayout.getError() != null) {
+                    binding.productPriceLayout.setError(null);
+                }
             }
 
             @Override
             public void afterTextChanged(Editable s) {
-                checkEssentialsCompletion();
             }
         };
 
@@ -281,20 +300,105 @@ public class AddProductActivity extends AppCompatActivity {
         binding.productPriceEditText.addTextChangedListener(essentialWatcher);
     }
 
-    private void checkEssentialsCompletion() {
-        String title = binding.productTitleEditText.getText().toString().trim();
-        String price = binding.productPriceEditText.getText().toString().trim();
+    private boolean validateEssentialsStep() {
+        binding.productTitleLayout.setError(null);
+        binding.productPriceLayout.setError(null);
 
-        if (!title.isEmpty() && !price.isEmpty()) {
-            updateProgressSteps(2);
+        String title = binding.productTitleEditText.getText() != null
+                ? binding.productTitleEditText.getText().toString()
+                : "";
+        String priceStr = binding.productPriceEditText.getText() != null
+                ? binding.productPriceEditText.getText().toString()
+                : "";
+        boolean hasVariants = binding.hasVariantsSwitch.isChecked();
 
-            if (!selectedMediaUris.isEmpty() || !existingMediaItems.isEmpty()) {
-                updateProgressSteps(3);
-            }
+        ProductFormHelper.EssentialsError err = ProductFormHelper.validateEssentials(title, priceStr, hasVariants);
+        switch (err) {
+            case TITLE_REQUIRED:
+                updateProgressSteps(1);
+                binding.productTitleLayout.setError(getString(R.string.product_error_required));
+                MotionHelper.shakeError(binding.productTitleLayout);
+                binding.productTitleEditText.requestFocus();
+                scrollToView(binding.productTitleLayout);
+                showErrorToast(getString(R.string.product_error_title_required));
+                return false;
+            case PRICE_REQUIRED:
+                updateProgressSteps(1);
+                binding.productPriceLayout.setError(getString(R.string.product_error_required));
+                MotionHelper.shakeError(binding.productPriceLayout);
+                binding.productPriceEditText.requestFocus();
+                scrollToView(binding.productPriceLayout);
+                showErrorToast(getString(R.string.product_error_price_required));
+                return false;
+            case PRICE_NOT_POSITIVE:
+                updateProgressSteps(1);
+                binding.productPriceLayout.setError(getString(R.string.product_error_price_positive));
+                MotionHelper.shakeError(binding.productPriceLayout);
+                binding.productPriceEditText.requestFocus();
+                scrollToView(binding.productPriceLayout);
+                showErrorToast(getString(R.string.product_error_price_positive));
+                return false;
+            case PRICE_INVALID:
+                updateProgressSteps(1);
+                binding.productPriceLayout.setError(getString(R.string.product_error_price_invalid));
+                MotionHelper.shakeError(binding.productPriceLayout);
+                binding.productPriceEditText.requestFocus();
+                scrollToView(binding.productPriceLayout);
+                showErrorToast(getString(R.string.product_error_price_invalid));
+                return false;
+            case NONE:
+            default:
+                return true;
         }
     }
 
+    private boolean validateMediaStep() {
+        if (existingMediaItems.isEmpty() && selectedMediaUris.isEmpty()) {
+            updateProgressSteps(2);
+            if (binding.mediaContent.getVisibility() != View.VISIBLE) {
+                MotionHelper.animateExpandCollapse(binding.mediaContent, binding.mediaArrow, true);
+            }
+            MotionHelper.shakeError(binding.buttonSelectMedia);
+            scrollToView(binding.mediaPreviewContainer);
+            showErrorToast(getString(R.string.product_error_media_required));
+            return false;
+        }
+        return true;
+    }
+
     private void setupClickListeners() {
+        binding.stepNav1.setOnClickListener(v -> {
+            MotionHelper.hapticTap(v);
+            updateProgressSteps(1);
+        });
+        binding.stepNav2.setOnClickListener(v -> {
+            MotionHelper.hapticTap(v);
+            if (currentProgressStep == 1 && productIdToEdit == null && !validateEssentialsStep()) {
+                return;
+            }
+            updateProgressSteps(2);
+        });
+        binding.stepNav3.setOnClickListener(v -> {
+            MotionHelper.hapticTap(v);
+            if (productIdToEdit == null && (!validateEssentialsStep() || !validateMediaStep())) {
+                return;
+            }
+            updateProgressSteps(3);
+        });
+        binding.buttonWizardBack.setOnClickListener(v -> {
+            MotionHelper.hapticTap(v);
+            if (currentProgressStep > 1) {
+                updateProgressSteps(currentProgressStep - 1);
+            }
+        });
+        binding.buttonWizardNext.setOnClickListener(v -> {
+            MotionHelper.hapticTap(v);
+            if (currentProgressStep == 1 && validateEssentialsStep()) {
+                updateProgressSteps(2);
+            } else if (currentProgressStep == 2 && validateMediaStep()) {
+                updateProgressSteps(3);
+            }
+        });
         binding.buttonSelectMedia.setOnClickListener(v -> openMediaPicker());
         binding.buttonSaveProduct.setOnClickListener(v -> handleSaveProduct());
         binding.buttonAddPriceSlab.setOnClickListener(v -> addPriceSlabRow(null));
@@ -304,75 +408,110 @@ public class AddProductActivity extends AppCompatActivity {
     }
 
     private void setupSpinners() {
-        ArrayAdapter<CharSequence> priceAdapter = ArrayAdapter.createFromResource(this,
-                R.array.price_units_array, android.R.layout.simple_spinner_item);
-        priceAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        String[] priceUnits = getResources().getStringArray(R.array.price_units_array);
+        ArrayAdapter<String> priceAdapter = new ArrayAdapter<>(
+                this,
+                R.layout.spinner_dropdown_item,
+                priceUnits
+        );
         binding.priceUnitSpinner.setAdapter(priceAdapter);
+        if (priceUnits.length > 0) {
+            binding.priceUnitSpinner.setText(priceUnits[0], false);
+        }
 
-        ArrayAdapter<CharSequence> weightAdapter = ArrayAdapter.createFromResource(this,
-                R.array.weight_units_array, android.R.layout.simple_spinner_item);
-        weightAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        String[] weightUnits = getResources().getStringArray(R.array.weight_units_array);
+        ArrayAdapter<String> weightAdapter = new ArrayAdapter<>(
+                this,
+                R.layout.spinner_dropdown_item,
+                weightUnits
+        );
         binding.weightUnitSpinner.setAdapter(weightAdapter);
+        if (weightUnits.length > 0) {
+            binding.weightUnitSpinner.setText(weightUnits[0], false);
+        }
+    }
+
+    private String getSelectedDropdownValue(
+            @NonNull MaterialAutoCompleteTextView dropdown,
+            @ArrayRes int arrayResId
+    ) {
+        String value = dropdown.getText() != null ? dropdown.getText().toString().trim() : "";
+        if (!value.isEmpty()) {
+            return value;
+        }
+        String[] items = getResources().getStringArray(arrayResId);
+        return items.length > 0 ? items[0] : "";
     }
 
     private void setupExpandableCard(View header, View content, ImageView arrow) {
         header.setOnClickListener(v -> {
-            boolean isVisible = content.getVisibility() == View.VISIBLE;
-            content.setVisibility(isVisible ? View.GONE : View.VISIBLE);
-            arrow.animate().rotation(isVisible ? 0 : 180).start();
+            boolean shouldExpand = content.getVisibility() != View.VISIBLE;
+            MotionHelper.animateExpandCollapse(content, arrow, shouldExpand);
         });
     }
 
     private void openMediaPicker() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("*/*");
-        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/*", "video/*" });
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-        mediaPickerLauncher.launch(Intent.createChooser(intent, "Select Media"));
+        mediaPickerLauncher.launch(Intent.createChooser(intent, getString(R.string.product_select_media_chooser)));
     }
 
     private void updateMediaPreview() {
         binding.mediaPreviewContainer.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(this);
 
-        // Existing Media
         for (MediaItem item : existingMediaItems) {
-            View previewView = inflater.inflate(R.layout.item_media_preview, binding.mediaPreviewContainer, false);
-            ImageView imageView = previewView.findViewById(R.id.preview_image_view);
-            View removeButton = previewView.findViewById(R.id.button_remove_media);
+            ItemMediaPreviewBinding itemBinding = ItemMediaPreviewBinding.inflate(
+                    inflater,
+                    binding.mediaPreviewContainer,
+                    false
+            );
+            Glide.with(this)
+                    .load(item.getUrl())
+                    .centerCrop()
+                    .placeholder(R.color.md_theme_surfaceContainerHigh)
+                    .error(R.drawable.ic_image_placeholder)
+                    .into(itemBinding.previewImageView);
 
-            Glide.with(this).load(item.getUrl()).placeholder(R.color.gray_200).into(imageView);
-            removeButton.setTag(item);
-            removeButton.setOnClickListener(v -> {
+            itemBinding.buttonRemoveMedia.setTag(item);
+            itemBinding.buttonRemoveMedia.setOnClickListener(v -> {
                 existingMediaItems.remove((MediaItem) v.getTag());
                 updateMediaPreview();
-                checkEssentialsCompletion();
             });
-            binding.mediaPreviewContainer.addView(previewView);
+            binding.mediaPreviewContainer.addView(itemBinding.getRoot());
         }
 
-        // New Media
         for (Uri uri : selectedMediaUris) {
-            View previewView = inflater.inflate(R.layout.item_media_preview, binding.mediaPreviewContainer, false);
-            ImageView imageView = previewView.findViewById(R.id.preview_image_view);
-            View removeButton = previewView.findViewById(R.id.button_remove_media);
+            ItemMediaPreviewBinding itemBinding = ItemMediaPreviewBinding.inflate(
+                    inflater,
+                    binding.mediaPreviewContainer,
+                    false
+            );
+            Glide.with(this)
+                    .load(uri)
+                    .centerCrop()
+                    .placeholder(R.color.md_theme_surfaceContainerHigh)
+                    .error(R.drawable.ic_image_placeholder)
+                    .into(itemBinding.previewImageView);
 
-            Glide.with(this).load(uri).placeholder(R.color.gray_200).into(imageView);
-            removeButton.setTag(uri);
-            removeButton.setOnClickListener(v -> {
+            itemBinding.buttonRemoveMedia.setTag(uri);
+            itemBinding.buttonRemoveMedia.setOnClickListener(v -> {
                 selectedMediaUris.remove((Uri) v.getTag());
                 updateMediaPreview();
-                checkEssentialsCompletion();
             });
-            binding.mediaPreviewContainer.addView(previewView);
+            binding.mediaPreviewContainer.addView(itemBinding.getRoot());
         }
+
+        boolean hasMedia = !existingMediaItems.isEmpty() || !selectedMediaUris.isEmpty();
+        binding.mediaEmptyHint.setVisibility(hasMedia ? View.GONE : View.VISIBLE);
     }
 
     private void toggleVariantMode(boolean hasVariants) {
-        binding.variantsManagementContainer.setVisibility(hasVariants ? View.VISIBLE : View.GONE);
+        MotionHelper.animateExpandCollapse(binding.variantsManagementContainer, null, hasVariants);
     }
 
-    // --- FORM LOGIC ---
     private void setupDiscountCalculation() {
         TextWatcher discountWatcher = new TextWatcher() {
             @Override
@@ -394,8 +533,12 @@ public class AddProductActivity extends AppCompatActivity {
 
     private void calculateAndShowDiscount() {
         try {
-            String priceStr = binding.productPriceEditText.getText().toString();
-            String discountStr = binding.productDiscountPriceEditText.getText().toString();
+            String priceStr = binding.productPriceEditText.getText() != null
+                    ? binding.productPriceEditText.getText().toString().trim()
+                    : "";
+            String discountStr = binding.productDiscountPriceEditText.getText() != null
+                    ? binding.productDiscountPriceEditText.getText().toString().trim()
+                    : "";
 
             if (!priceStr.isEmpty() && !discountStr.isEmpty()) {
                 double originalPrice = Double.parseDouble(priceStr);
@@ -403,73 +546,80 @@ public class AddProductActivity extends AppCompatActivity {
 
                 if (discountedPrice > 0 && originalPrice > 0 && discountedPrice < originalPrice) {
                     double percentage = ((originalPrice - discountedPrice) / originalPrice) * 100;
-                    binding.discountPercentageText.setText(String.format(Locale.US, "%.0f%% OFF", percentage));
-
-                    // Show the CardView parent
-                    View discountCard = (View) binding.discountPercentageText.getParent();
-                    if (discountCard != null) {
-                        discountCard.setVisibility(View.VISIBLE);
-                    }
-                } else {
-                    // Hide the CardView
-                    View discountCard = (View) binding.discountPercentageText.getParent();
-                    if (discountCard != null) {
-                        discountCard.setVisibility(View.GONE);
-                    }
-                }
-            } else {
-                // Hide when fields are empty
-                View discountCard = (View) binding.discountPercentageText.getParent();
-                if (discountCard != null) {
-                    discountCard.setVisibility(View.GONE);
+                    binding.discountPercentageText.setText(
+                            getString(R.string.product_discount_off_format, percentage)
+                    );
+                    MotionHelper.crossfade(binding.discountPercentageText, null);
+                    return;
                 }
             }
+            MotionHelper.crossfade(null, binding.discountPercentageText);
         } catch (NumberFormatException e) {
-            View discountCard = (View) binding.discountPercentageText.getParent();
-            if (discountCard != null) {
-                discountCard.setVisibility(View.GONE);
-            }
+            MotionHelper.crossfade(null, binding.discountPercentageText);
         }
     }
 
-    private void addPriceSlabRow(PriceSlab slab) {
+    private void addPriceSlabRow(@Nullable PriceSlab slab) {
         LayoutInflater inflater = LayoutInflater.from(this);
-        View rowView = inflater.inflate(R.layout.layout_price_slab_row, binding.bulkPricingContainer, false);
-        EditText startQty = rowView.findViewById(R.id.start_qty_edit_text);
-        EditText endQty = rowView.findViewById(R.id.end_qty_edit_text);
-        EditText slabPrice = rowView.findViewById(R.id.slab_price_edit_text);
-        View removeButton = rowView.findViewById(R.id.button_remove_slab);
+        LayoutPriceSlabRowBinding rowBinding = LayoutPriceSlabRowBinding.inflate(
+                inflater,
+                binding.bulkPricingContainer,
+                false
+        );
+        View rowView = rowBinding.getRoot();
+        rowView.setTag(rowBinding);
 
         if (slab != null) {
-            startQty.setText(String.valueOf(slab.getStartQty()));
-            endQty.setText(String.valueOf(slab.getEndQty()));
-            slabPrice.setText(String.valueOf(slab.getPricePerUnit()));
+            rowBinding.startQtyEditText.setText(String.valueOf(slab.getStartQty()));
+            rowBinding.endQtyEditText.setText(String.valueOf(slab.getEndQty()));
+            rowBinding.slabPriceEditText.setText(String.valueOf(slab.getPricePerUnit()));
         }
-        removeButton.setOnClickListener(v -> binding.bulkPricingContainer.removeView(rowView));
+        rowBinding.buttonRemoveSlab.setOnClickListener(v -> binding.bulkPricingContainer.removeView(rowView));
         binding.bulkPricingContainer.addView(rowView);
     }
 
-    private void addCustomFieldRow(String key, String value) {
+    private void addCustomFieldRow(@Nullable String key, @Nullable String value) {
         LayoutInflater inflater = LayoutInflater.from(this);
-        View rowView = inflater.inflate(R.layout.layout_custom_field_row, binding.customFieldsContainer, false);
-        EditText fieldKey = rowView.findViewById(R.id.custom_field_key_edit_text);
-        EditText fieldValue = rowView.findViewById(R.id.custom_field_value_edit_text);
-        View removeButton = rowView.findViewById(R.id.button_remove_custom_field);
+        LayoutCustomFieldRowBinding rowBinding = LayoutCustomFieldRowBinding.inflate(
+                inflater,
+                binding.customFieldsContainer,
+                false
+        );
+        View rowView = rowBinding.getRoot();
+        rowView.setTag(rowBinding);
 
-        if (key != null)
-            fieldKey.setText(key);
-        if (value != null)
-            fieldValue.setText(value);
-        removeButton.setOnClickListener(v -> binding.customFieldsContainer.removeView(rowView));
+        if (key != null) {
+            rowBinding.customFieldKeyEditText.setText(key);
+        }
+        if (value != null) {
+            rowBinding.customFieldValueEditText.setText(value);
+        }
+        rowBinding.buttonRemoveCustomField.setOnClickListener(v -> binding.customFieldsContainer.removeView(rowView));
         binding.customFieldsContainer.addView(rowView);
     }
 
-    // --- VARIANT LOGIC ---
     private void addVariantOptionRow() {
+        addVariantOptionRowWithData(null, null);
+    }
+
+    private void addVariantOptionRowWithData(@Nullable String name, @Nullable String values) {
         LayoutInflater inflater = LayoutInflater.from(this);
-        View rowView = inflater.inflate(R.layout.layout_variant_option_row, binding.variantOptionsContainer, false);
-        View removeButton = rowView.findViewById(R.id.button_remove_option);
-        removeButton.setOnClickListener(v -> binding.variantOptionsContainer.removeView(rowView));
+        LayoutVariantOptionRowBinding rowBinding = LayoutVariantOptionRowBinding.inflate(
+                inflater,
+                binding.variantOptionsContainer,
+                false
+        );
+        View rowView = rowBinding.getRoot();
+        rowView.setTag(rowBinding);
+
+        if (name != null) {
+            rowBinding.variantOptionNameEditText.setText(name);
+        }
+        if (values != null) {
+            rowBinding.variantOptionValuesEditText.setText(values);
+        }
+
+        rowBinding.buttonRemoveOption.setOnClickListener(v -> binding.variantOptionsContainer.removeView(rowView));
         binding.variantOptionsContainer.addView(rowView);
     }
 
@@ -478,119 +628,72 @@ public class AddProductActivity extends AppCompatActivity {
         Map<String, List<String>> optionsMap = new HashMap<>();
         for (int i = 0; i < binding.variantOptionsContainer.getChildCount(); i++) {
             View rowView = binding.variantOptionsContainer.getChildAt(i);
-            EditText optionName = rowView.findViewById(R.id.variant_option_name_edit_text);
-            EditText optionValues = rowView.findViewById(R.id.variant_option_values_edit_text);
-            String name = optionName.getText().toString().trim();
-            String valuesStr = optionValues.getText().toString().trim();
+            Object tag = rowView.getTag();
+            if (!(tag instanceof LayoutVariantOptionRowBinding)) {
+                continue;
+            }
+            LayoutVariantOptionRowBinding rowBinding = (LayoutVariantOptionRowBinding) tag;
+            String name = rowBinding.variantOptionNameEditText.getText() != null
+                    ? rowBinding.variantOptionNameEditText.getText().toString().trim()
+                    : "";
+            String valuesStr = rowBinding.variantOptionValuesEditText.getText() != null
+                    ? rowBinding.variantOptionValuesEditText.getText().toString().trim()
+                    : "";
             if (!name.isEmpty() && !valuesStr.isEmpty()) {
                 optionsMap.put(name, Arrays.asList(valuesStr.split("\\s*,\\s*")));
             }
         }
         if (optionsMap.isEmpty()) {
-            Toast.makeText(this, "Please add at least one variant option and its values.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.product_error_variant_options_required, Toast.LENGTH_SHORT).show();
             return;
         }
-        List<Map<String, String>> combinations = new ArrayList<>();
-        List<String> optionKeys = new ArrayList<>(optionsMap.keySet());
-        generateCombinationsRecursive(optionsMap, optionKeys, 0, new HashMap<>(), combinations);
+        List<Map<String, String>> combinations = ProductFormHelper.generateVariantCombinations(optionsMap);
         for (Map<String, String> combo : combinations) {
             addGeneratedVariantRow(combo);
         }
     }
 
-    private void generateCombinationsRecursive(Map<String, List<String>> options, List<String> keys, int index,
-            Map<String, String> current, List<Map<String, String>> result) {
-        if (index == keys.size()) {
-            result.add(new HashMap<>(current));
-            return;
-        }
-        String key = keys.get(index);
-        List<String> values = options.get(key);
-        for (String value : values) {
-            current.put(key, value);
-            generateCombinationsRecursive(options, keys, index + 1, current, result);
-            current.remove(key);
-        }
-    }
-
     private void addGeneratedVariantRow(Map<String, String> combination) {
         LayoutInflater inflater = LayoutInflater.from(this);
-        View rowView = inflater.inflate(R.layout.layout_generated_variant_row, binding.generatedVariantsContainer,
-                false);
+        LayoutGeneratedVariantRowBinding rowBinding = LayoutGeneratedVariantRowBinding.inflate(
+                inflater,
+                binding.generatedVariantsContainer,
+                false
+        );
+        View rowView = rowBinding.getRoot();
+        rowView.setTag(new VariantRowTag(rowBinding, combination));
 
-        TextView name = rowView.findViewById(R.id.variant_name_text);
-        ImageView variantImage = rowView.findViewById(R.id.variant_image);
-        View selectImageButton = rowView.findViewById(R.id.button_select_variant_image);
-        View removeButton = rowView.findViewById(R.id.button_remove_variant);
+        rowBinding.variantNameText.setText(formatCombinationName(combination));
+        rowBinding.variantPriceModifierEditText.setText("0.0");
 
-        StringBuilder comboName = new StringBuilder();
-        for (String value : combination.values()) {
-            if (comboName.length() > 0)
-                comboName.append(" / ");
-            comboName.append(value);
-        }
-        name.setText(comboName.toString());
-        rowView.setTag(combination);
-
-        selectImageButton.setOnClickListener(v -> {
-            targetVariantImageView = variantImage;
+        rowBinding.buttonSelectVariantImage.setOnClickListener(v -> {
+            targetVariantImageView = rowBinding.variantImage;
             variantImagePickerLauncher.launch("image/*");
         });
 
-        removeButton.setOnClickListener(v -> binding.generatedVariantsContainer.removeView(rowView));
+        rowBinding.buttonRemoveVariant.setOnClickListener(v -> binding.generatedVariantsContainer.removeView(rowView));
         binding.generatedVariantsContainer.addView(rowView);
     }
 
-    // --- SAVE LOGIC ---
+    private static String formatCombinationName(@NonNull Map<String, String> combination) {
+        StringBuilder comboName = new StringBuilder();
+        for (String value : combination.values()) {
+            if (comboName.length() > 0) {
+                comboName.append(" / ");
+            }
+            comboName.append(value);
+        }
+        return comboName.toString();
+    }
+
+    private void applyVariantPhotoStyle(@NonNull ShapeableImageView imageView) {
+        imageView.setImageTintList(null);
+        imageView.setPadding(0, 0, 0, 0);
+        imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+    }
+
     private void handleSaveProduct() {
-        binding.productTitleEditText.setError(null);
-        binding.productPriceEditText.setError(null);
-
-        String title = binding.productTitleEditText.getText().toString().trim();
-
-        if (title.isEmpty()) {
-            binding.productTitleEditText.setError("Required");
-            binding.productTitleEditText.requestFocus();
-            scrollToView(binding.productTitleEditText);
-            showErrorToast("Product title is required");
-            return;
-        }
-
-        if (!binding.hasVariantsSwitch.isChecked()) {
-            String priceStr = binding.productPriceEditText.getText().toString().trim();
-            if (priceStr.isEmpty()) {
-                binding.productPriceEditText.setError("Required");
-                binding.productPriceEditText.requestFocus();
-                scrollToView(binding.productPriceEditText);
-                showErrorToast("Price is required");
-                return;
-            }
-
-            try {
-                double price = Double.parseDouble(priceStr);
-                if (price <= 0) {
-                    binding.productPriceEditText.setError("Must be greater than 0");
-                    binding.productPriceEditText.requestFocus();
-                    scrollToView(binding.productPriceEditText);
-                    showErrorToast("Price must be greater than 0");
-                    return;
-                }
-            } catch (NumberFormatException e) {
-                binding.productPriceEditText.setError("Invalid price");
-                binding.productPriceEditText.requestFocus();
-                scrollToView(binding.productPriceEditText);
-                showErrorToast("Please enter a valid price");
-                return;
-            }
-        }
-
-        if (existingMediaItems.isEmpty() && selectedMediaUris.isEmpty()) {
-            if (binding.mediaContent.getVisibility() != View.VISIBLE) {
-                binding.mediaContent.setVisibility(View.VISIBLE);
-                binding.mediaArrow.animate().rotation(180).start();
-            }
-            scrollToView(binding.mediaPreviewContainer);
-            showErrorToast("Please add at least one product image");
+        if (!validateEssentialsStep() || !validateMediaStep()) {
             return;
         }
 
@@ -599,20 +702,20 @@ public class AddProductActivity extends AppCompatActivity {
     }
 
     private void showErrorToast(String message) {
-        Toast.makeText(this, "✗ " + message, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
     private void scrollToView(View view) {
         binding.mainScrollView.post(() -> {
-            int scrollY = view.getTop() - 100;
+            int scrollY = Math.max(0, view.getTop() - 100);
             binding.mainScrollView.smoothScrollTo(0, scrollY);
         });
     }
 
     private void collectDataAndInitiateUpload() {
-        FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            showError("User session expired. Please sign in again.");
+            showError(getString(R.string.product_error_session_expired));
             return;
         }
         String userId = user.getUid();
@@ -621,32 +724,29 @@ public class AddProductActivity extends AppCompatActivity {
         product.setUserId(userId);
         product.setCatalogueId(catalogueId);
 
-        product.setTitle(binding.productTitleEditText.getText().toString().trim());
-        product.setDescription(binding.productDescriptionEditText.getText().toString().trim());
-        product.setSku(binding.productSkuEditText.getText().toString().trim());
+        product.setTitle(getTrimmedText(binding.productTitleEditText));
+        product.setDescription(getTrimmedText(binding.productDescriptionEditText));
+        product.setSku(getTrimmedText(binding.productSkuEditText));
         product.setInStock(binding.inStockSwitch.isChecked());
-        if (binding.priceUnitSpinner.getSelectedItem() != null) {
-            product.setPriceUnit(binding.priceUnitSpinner.getSelectedItem().toString());
-        }
+        product.setPriceUnit(getSelectedDropdownValue(binding.priceUnitSpinner, R.array.price_units_array));
 
         try {
-            String priceStr = binding.productPriceEditText.getText().toString().trim();
+            String priceStr = getTrimmedText(binding.productPriceEditText);
             product.setPrice(priceStr.isEmpty() ? 0.0 : Double.parseDouble(priceStr));
 
-            String discountStr = binding.productDiscountPriceEditText.getText().toString().trim();
+            String discountStr = getTrimmedText(binding.productDiscountPriceEditText);
             product.setDiscountedPrice(discountStr.isEmpty() ? 0.0 : Double.parseDouble(discountStr));
 
-            // IMPORTANT: Use -1 as default quantity if user doesn't enter anything
-            String qtyStr = binding.quantityEditText.getText().toString().trim();
+            String qtyStr = getTrimmedText(binding.quantityEditText);
             product.setAvailableQuantity(qtyStr.isEmpty() ? DEFAULT_QUANTITY : Integer.parseInt(qtyStr));
 
-            String moqStr = binding.productMoqEditText.getText().toString().trim();
+            String moqStr = getTrimmedText(binding.productMoqEditText);
             product.setMinOrderQty(moqStr.isEmpty() ? 1 : Integer.parseInt(moqStr));
         } catch (NumberFormatException e) {
             Log.e(TAG, "Number format error in basic fields");
         }
 
-        String tagsStr = binding.productTagsEditText.getText().toString().trim();
+        String tagsStr = getTrimmedText(binding.productTagsEditText);
         if (!tagsStr.isEmpty()) {
             product.setTags(Arrays.asList(tagsStr.split("\\s*,\\s*")));
         }
@@ -658,10 +758,13 @@ public class AddProductActivity extends AppCompatActivity {
             Map<String, List<String>> variantOptionsMap = new HashMap<>();
             for (int i = 0; i < binding.variantOptionsContainer.getChildCount(); i++) {
                 View row = binding.variantOptionsContainer.getChildAt(i);
-                EditText nameEt = row.findViewById(R.id.variant_option_name_edit_text);
-                EditText valuesEt = row.findViewById(R.id.variant_option_values_edit_text);
-                String name = nameEt.getText().toString().trim();
-                String values = valuesEt.getText().toString().trim();
+                Object tag = row.getTag();
+                if (!(tag instanceof LayoutVariantOptionRowBinding)) {
+                    continue;
+                }
+                LayoutVariantOptionRowBinding rowBinding = (LayoutVariantOptionRowBinding) tag;
+                String name = getTrimmedText(rowBinding.variantOptionNameEditText);
+                String values = getTrimmedText(rowBinding.variantOptionValuesEditText);
                 if (!name.isEmpty() && !values.isEmpty()) {
                     variantOptionsMap.put(name, Arrays.asList(values.split("\\s*,\\s*")));
                 }
@@ -672,15 +775,16 @@ public class AddProductActivity extends AppCompatActivity {
             List<ProductVariant> generatedVariants = new ArrayList<>();
             for (int i = 0; i < binding.generatedVariantsContainer.getChildCount(); i++) {
                 View row = binding.generatedVariantsContainer.getChildAt(i);
-                EditText priceModifierEt = row.findViewById(R.id.variant_price_modifier_edit_text);
-                EditText skuOverrideEt = row.findViewById(R.id.variant_sku_override_edit_text);
-                EditText quantityEt = row.findViewById(R.id.variant_quantity_edit_text);
-                ImageView variantImage = row.findViewById(R.id.variant_image);
+                Object tagObj = row.getTag();
+                if (!(tagObj instanceof VariantRowTag)) {
+                    continue;
+                }
+                VariantRowTag rowTag = (VariantRowTag) tagObj;
 
                 ProductVariant variant = new ProductVariant();
-                variant.setOptions((Map<String, String>) row.getTag());
+                variant.setOptions(rowTag.options);
 
-                Object imageTag = variantImage.getTag();
+                Object imageTag = rowTag.binding.variantImage.getTag();
                 if (imageTag instanceof Uri) {
                     pendingVariantImageUris.put(variant, (Uri) imageTag);
                 } else if (imageTag instanceof String) {
@@ -688,12 +792,12 @@ public class AddProductActivity extends AppCompatActivity {
                 }
 
                 try {
-                    String pmStr = priceModifierEt.getText().toString().trim();
+                    String pmStr = getTrimmedText(rowTag.binding.variantPriceModifierEditText);
                     variant.setPriceModifier(pmStr.isEmpty() ? 0.0 : Double.parseDouble(pmStr));
 
-                    variant.setSkuOverride(skuOverrideEt.getText().toString().trim());
+                    variant.setSkuOverride(getTrimmedText(rowTag.binding.variantSkuOverrideEditText));
 
-                    String vQtyStr = quantityEt.getText().toString().trim();
+                    String vQtyStr = getTrimmedText(rowTag.binding.variantQuantityEditText);
                     int vQty = vQtyStr.isEmpty() ? DEFAULT_QUANTITY : Integer.parseInt(vQtyStr);
                     variant.setQuantity(vQty);
                     variant.setInStock(vQty == DEFAULT_QUANTITY || vQty > 0);
@@ -706,38 +810,36 @@ public class AddProductActivity extends AppCompatActivity {
             product.setVariants(generatedVariants);
         }
 
-        // IMPORTANT: These switches are now always enabled, user controls them
-        // independently
         product.setAllowBackorders(binding.allowBackordersSwitch.isChecked());
         product.setHideWhenOutOfStock(binding.hideWhenOutOfStockSwitch.isChecked());
 
         try {
-            String taxStr = binding.taxRateEditText.getText().toString().trim();
+            String taxStr = getTrimmedText(binding.taxRateEditText);
             product.setTaxRate(taxStr.isEmpty() ? 0.0 : Double.parseDouble(taxStr));
 
-            String wStr = binding.weightEditText.getText().toString().trim();
+            String wStr = getTrimmedText(binding.weightEditText);
             product.setWeight(wStr.isEmpty() ? 0.0 : Double.parseDouble(wStr));
-        } catch (Exception e) {
+        } catch (Exception ignored) {
         }
 
-        if (binding.weightUnitSpinner.getSelectedItem() != null) {
-            product.setWeightUnit(binding.weightUnitSpinner.getSelectedItem().toString());
-        }
+        product.setWeightUnit(getSelectedDropdownValue(binding.weightUnitSpinner, R.array.weight_units_array));
 
         List<PriceSlab> bulkDiscounts = new ArrayList<>();
         for (int i = 0; i < binding.bulkPricingContainer.getChildCount(); i++) {
             View rowView = binding.bulkPricingContainer.getChildAt(i);
-            EditText startQty = rowView.findViewById(R.id.start_qty_edit_text);
-            EditText endQty = rowView.findViewById(R.id.end_qty_edit_text);
-            EditText slabPrice = rowView.findViewById(R.id.slab_price_edit_text);
+            Object tag = rowView.getTag();
+            if (!(tag instanceof LayoutPriceSlabRowBinding)) {
+                continue;
+            }
+            LayoutPriceSlabRowBinding rowBinding = (LayoutPriceSlabRowBinding) tag;
             try {
-                int start = Integer.parseInt(startQty.getText().toString());
-                int end = Integer.parseInt(endQty.getText().toString());
-                double price = Double.parseDouble(slabPrice.getText().toString());
+                int start = Integer.parseInt(getTrimmedText(rowBinding.startQtyEditText));
+                int end = Integer.parseInt(getTrimmedText(rowBinding.endQtyEditText));
+                double price = Double.parseDouble(getTrimmedText(rowBinding.slabPriceEditText));
                 if (start > 0 && end > 0 && price > 0) {
                     bulkDiscounts.add(new PriceSlab(start, end, price));
                 }
-            } catch (Exception e) {
+            } catch (Exception ignored) {
             }
         }
         product.setBulkDiscounts(bulkDiscounts);
@@ -745,16 +847,24 @@ public class AddProductActivity extends AppCompatActivity {
         Map<String, String> customFields = new HashMap<>();
         for (int i = 0; i < binding.customFieldsContainer.getChildCount(); i++) {
             View rowView = binding.customFieldsContainer.getChildAt(i);
-            EditText fieldKey = rowView.findViewById(R.id.custom_field_key_edit_text);
-            EditText fieldValue = rowView.findViewById(R.id.custom_field_value_edit_text);
-            String key = fieldKey.getText().toString().trim();
-            String value = fieldValue.getText().toString().trim();
-            if (!key.isEmpty())
+            Object tag = rowView.getTag();
+            if (!(tag instanceof LayoutCustomFieldRowBinding)) {
+                continue;
+            }
+            LayoutCustomFieldRowBinding rowBinding = (LayoutCustomFieldRowBinding) tag;
+            String key = getTrimmedText(rowBinding.customFieldKeyEditText);
+            String value = getTrimmedText(rowBinding.customFieldValueEditText);
+            if (!key.isEmpty()) {
                 customFields.put(key, value);
+            }
         }
         product.setCustomFields(customFields);
 
         uploadAllMediaAndSaveProduct(product);
+    }
+
+    private static String getTrimmedText(@NonNull android.widget.TextView view) {
+        return view.getText() != null ? view.getText().toString().trim() : "";
     }
 
     private static final class UploadSlot {
@@ -793,7 +903,7 @@ public class AddProductActivity extends AppCompatActivity {
 
         List<MediaItem> newlyUploadedMedia = Collections.synchronizedList(new ArrayList<>());
         AtomicInteger uploadCounter = new AtomicInteger(uploadsToPerform.size());
-        final boolean[] errorOccurred = { false };
+        final boolean[] errorOccurred = {false};
 
         for (UploadSlot slot : uploadsToPerform) {
             uploadSingleFile(slot.uri, new MediaUploadCallback() {
@@ -811,7 +921,7 @@ public class AddProductActivity extends AppCompatActivity {
                 public void onFailure(String message) {
                     if (!errorOccurred[0]) {
                         errorOccurred[0] = true;
-                        showError("Upload failed: " + message);
+                        showError(getString(R.string.product_error_upload_failed, message));
                     }
                 }
 
@@ -867,19 +977,19 @@ public class AddProductActivity extends AppCompatActivity {
             }
             product.setVisibleInCatalogue(existingVisibleInCatalogue);
             db.collection("products").document(productIdToEdit)
-                    .set(product, com.google.firebase.firestore.SetOptions.merge())
+                    .set(product, SetOptions.merge())
                     .addOnSuccessListener(aVoid -> handler.post(() -> {
-                        Toast.makeText(this, "Product updated successfully!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.product_updated_success, Toast.LENGTH_SHORT).show();
                         finish();
                     }))
-                    .addOnFailureListener(e -> showError("Failed to update: " + e.getMessage()));
+                    .addOnFailureListener(e -> showError(getString(R.string.product_error_update, e.getMessage())));
         } else {
             db.collection("products").add(product)
                     .addOnSuccessListener(doc -> handler.post(() -> {
-                        Toast.makeText(this, "✓ Product saved successfully!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.product_saved_success, Toast.LENGTH_SHORT).show();
                         finish();
                     }))
-                    .addOnFailureListener(e -> showError("Failed to save: " + e.getMessage()));
+                    .addOnFailureListener(e -> showError(getString(R.string.product_error_save, e.getMessage())));
         }
     }
 
@@ -899,15 +1009,15 @@ public class AddProductActivity extends AppCompatActivity {
     private void setLoading(boolean isLoading) {
         handler.post(() -> {
             if (isLoading) {
-                binding.progressBar.setVisibility(View.VISIBLE);
+                MotionHelper.crossfade(binding.progressBar, null);
                 binding.buttonSaveProduct.setEnabled(false);
                 binding.buttonSaveProduct.setAlpha(0.6f);
-                binding.buttonSaveProduct.setText("Saving...");
+                binding.buttonSaveProduct.setText(R.string.product_saving);
             } else {
-                binding.progressBar.setVisibility(View.GONE);
+                MotionHelper.crossfade(null, binding.progressBar);
                 binding.buttonSaveProduct.setEnabled(true);
                 binding.buttonSaveProduct.setAlpha(1.0f);
-                binding.buttonSaveProduct.setText("Save Product");
+                binding.buttonSaveProduct.setText(R.string.product_save);
             }
         });
     }
@@ -926,13 +1036,13 @@ public class AddProductActivity extends AppCompatActivity {
                             populateForm(product);
                         }
                     } else {
-                        showError("Product not found.");
+                        showError(getString(R.string.product_error_not_found));
                         finish();
                     }
                 })
                 .addOnFailureListener(e -> {
                     setLoading(false);
-                    showError("Error: " + e.getMessage());
+                    showError(getString(R.string.product_error_generic, e.getMessage()));
                     finish();
                 });
     }
@@ -949,14 +1059,8 @@ public class AddProductActivity extends AppCompatActivity {
         binding.productPriceEditText.setText(String.format(Locale.US, "%.2f", product.getPrice()));
         binding.productDiscountPriceEditText.setText(String.format(Locale.US, "%.2f", product.getDiscountedPrice()));
 
-        if (product.getPriceUnit() != null) {
-            ArrayAdapter<CharSequence> adapter = (ArrayAdapter<CharSequence>) binding.priceUnitSpinner.getAdapter();
-            for (int i = 0; i < adapter.getCount(); i++) {
-                if (product.getPriceUnit().equals(adapter.getItem(i).toString())) {
-                    binding.priceUnitSpinner.setSelection(i);
-                    break;
-                }
-            }
+        if (product.getPriceUnit() != null && !product.getPriceUnit().isEmpty()) {
+            binding.priceUnitSpinner.setText(product.getPriceUnit(), false);
         }
 
         binding.bulkPricingContainer.removeAllViews();
@@ -968,33 +1072,23 @@ public class AddProductActivity extends AppCompatActivity {
 
         binding.inStockSwitch.setChecked(product.isInStock());
 
-        // Handle -1 quantity: show empty field instead of "-1"
         int availableQty = product.getAvailableQuantity();
         if (availableQty == DEFAULT_QUANTITY) {
-            binding.quantityEditText.setText(""); // Show empty for -1
+            binding.quantityEditText.setText("");
         } else {
             binding.quantityEditText.setText(String.valueOf(availableQty));
         }
 
         binding.allowBackordersSwitch.setChecked(product.isAllowBackorders());
         binding.hideWhenOutOfStockSwitch.setChecked(product.isHideWhenOutOfStock());
-
-        // IMPORTANT: Switches are ALWAYS enabled now - no disabling based on stock
-        // status
         binding.allowBackordersSwitch.setEnabled(true);
         binding.hideWhenOutOfStockSwitch.setEnabled(true);
 
         binding.taxRateEditText.setText(String.format(Locale.US, "%.1f", product.getTaxRate()));
         binding.weightEditText.setText(String.format(Locale.US, "%.2f", product.getWeight()));
 
-        if (product.getWeightUnit() != null) {
-            ArrayAdapter<CharSequence> adapter = (ArrayAdapter<CharSequence>) binding.weightUnitSpinner.getAdapter();
-            for (int i = 0; i < adapter.getCount(); i++) {
-                if (product.getWeightUnit().equals(adapter.getItem(i).toString())) {
-                    binding.weightUnitSpinner.setSelection(i);
-                    break;
-                }
-            }
+        if (product.getWeightUnit() != null && !product.getWeightUnit().isEmpty()) {
+            binding.weightUnitSpinner.setText(product.getWeightUnit(), false);
         }
 
         binding.customFieldsContainer.removeAllViews();
@@ -1025,72 +1119,56 @@ public class AddProductActivity extends AppCompatActivity {
         updateMediaPreview();
     }
 
-    private void addVariantOptionRowWithData(String name, String values) {
-        LayoutInflater inflater = LayoutInflater.from(this);
-        View rowView = inflater.inflate(R.layout.layout_variant_option_row, binding.variantOptionsContainer, false);
-        EditText nameEt = rowView.findViewById(R.id.variant_option_name_edit_text);
-        EditText valuesEt = rowView.findViewById(R.id.variant_option_values_edit_text);
-        View removeButton = rowView.findViewById(R.id.button_remove_option);
-
-        nameEt.setText(name);
-        valuesEt.setText(values);
-
-        removeButton.setOnClickListener(v -> binding.variantOptionsContainer.removeView(rowView));
-        binding.variantOptionsContainer.addView(rowView);
-    }
-
-    private void generateAndDisplayVariantsForEdit(List<ProductVariant> existingVariants) {
+    private void generateAndDisplayVariantsForEdit(@Nullable List<ProductVariant> existingVariants) {
         binding.generatedVariantsContainer.removeAllViews();
-        if (existingVariants == null)
+        if (existingVariants == null) {
             return;
+        }
 
+        LayoutInflater inflater = LayoutInflater.from(this);
         for (ProductVariant variant : existingVariants) {
             Map<String, String> combination = variant.getOptions();
-            if (combination == null)
+            if (combination == null) {
                 continue;
-
-            LayoutInflater inflater = LayoutInflater.from(this);
-            View rowView = inflater.inflate(R.layout.layout_generated_variant_row, binding.generatedVariantsContainer,
-                    false);
-
-            TextView name = rowView.findViewById(R.id.variant_name_text);
-            ImageView variantImage = rowView.findViewById(R.id.variant_image);
-            View selectImageButton = rowView.findViewById(R.id.button_select_variant_image);
-            View removeButton = rowView.findViewById(R.id.button_remove_variant);
-            EditText priceModifierEt = rowView.findViewById(R.id.variant_price_modifier_edit_text);
-            EditText skuOverrideEt = rowView.findViewById(R.id.variant_sku_override_edit_text);
-            EditText quantityEt = rowView.findViewById(R.id.variant_quantity_edit_text);
-
-            StringBuilder comboName = new StringBuilder();
-            for (String value : combination.values()) {
-                if (comboName.length() > 0)
-                    comboName.append(" / ");
-                comboName.append(value);
             }
-            name.setText(comboName.toString());
 
-            priceModifierEt.setText(String.format(Locale.US, "%.2f", variant.getPriceModifier()));
-            skuOverrideEt.setText(variant.getSkuOverride());
+            LayoutGeneratedVariantRowBinding rowBinding = LayoutGeneratedVariantRowBinding.inflate(
+                    inflater,
+                    binding.generatedVariantsContainer,
+                    false
+            );
+            View rowView = rowBinding.getRoot();
+            rowView.setTag(new VariantRowTag(rowBinding, combination));
 
-            // Handle -1 quantity: show empty field instead of "-1"
+            rowBinding.variantNameText.setText(formatCombinationName(combination));
+            rowBinding.variantPriceModifierEditText.setText(String.format(Locale.US, "%.2f", variant.getPriceModifier()));
+            rowBinding.variantSkuOverrideEditText.setText(variant.getSkuOverride());
+
             int variantQty = variant.getQuantity();
             if (variantQty == DEFAULT_QUANTITY) {
-                quantityEt.setText(""); // Show empty for -1
+                rowBinding.variantQuantityEditText.setText("");
             } else {
-                quantityEt.setText(String.valueOf(variantQty));
+                rowBinding.variantQuantityEditText.setText(String.valueOf(variantQty));
             }
 
             if (variant.getImageUrl() != null && !variant.getImageUrl().isEmpty()) {
-                Glide.with(this).load(variant.getImageUrl()).placeholder(R.drawable.ic_add_photo).into(variantImage);
-                variantImage.setTag(variant.getImageUrl());
+                applyVariantPhotoStyle(rowBinding.variantImage);
+                Glide.with(this)
+                        .load(variant.getImageUrl())
+                        .centerCrop()
+                        .placeholder(R.color.md_theme_surfaceContainerHigh)
+                        .error(R.drawable.ic_add_photo)
+                        .into(rowBinding.variantImage);
+                rowBinding.variantImage.setTag(variant.getImageUrl());
             }
 
-            rowView.setTag(combination);
-            selectImageButton.setOnClickListener(v -> {
-                targetVariantImageView = variantImage;
+            rowBinding.buttonSelectVariantImage.setOnClickListener(v -> {
+                targetVariantImageView = rowBinding.variantImage;
                 variantImagePickerLauncher.launch("image/*");
             });
-            removeButton.setOnClickListener(v -> binding.generatedVariantsContainer.removeView(rowView));
+            rowBinding.buttonRemoveVariant.setOnClickListener(
+                    v -> binding.generatedVariantsContainer.removeView(rowView)
+            );
             binding.generatedVariantsContainer.addView(rowView);
         }
     }

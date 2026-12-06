@@ -5,18 +5,13 @@
     style="@style/CardOutlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="?attr/colorOutlineVariant"
-    app:strokeWidth="1dp">
+    android:layout_marginBottom="@dimen/spacing_md">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/spacing_lg">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -24,29 +19,22 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <ImageView
-                    android:id="@+id/variant_image"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/product_cd_variant_image"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_add_photo"
-                    app:tint="?attr/colorOutline" />
-
-            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/variant_image"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:background="?attr/colorSurfaceContainerLow"
+                android:contentDescription="@string/product_cd_variant_image"
+                android:padding="18dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_add_photo"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.EasySell.Medium"
+                app:tint="?attr/colorOnSurfaceVariant" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="@dimen/spacing_md"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -54,48 +42,39 @@
                     android:id="@+id/variant_name_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.EasySell.TitleMedium"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
                     tools:text="Red / Large" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/button_select_variant_image"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/ButtonTertiary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="0dp"
-                    android:minHeight="@dimen/touch_target_min"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="8dp"
-                    android:text="Change Image"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="13sp"
+                    android:paddingHorizontal="0dp"
+                    android:text="@string/product_variant_change_image"
                     app:icon="@drawable/ic_image"
                     app:iconGravity="textStart"
-                    app:iconPadding="4dp"
+                    app:iconPadding="@dimen/spacing_xs"
                     app:iconSize="18dp"
                     app:iconTint="?attr/colorPrimary" />
-
             </LinearLayout>
 
-            <ImageButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_remove_variant"
+                style="@style/ButtonIcon"
                 android:layout_width="@dimen/touch_target_min"
                 android:layout_height="@dimen/touch_target_min"
-                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/product_cd_remove_variant"
-                android:src="@drawable/ic_remove_circle"
-                app:tint="?attr/colorError" />
-
+                app:icon="@drawable/ic_remove_circle"
+                app:iconTint="?attr/colorError" />
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginVertical="@dimen/spacing_lg"
             android:background="?attr/colorOutlineVariant" />
 
         <LinearLayout
@@ -105,89 +84,63 @@
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                style="@style/TextInputLayout"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="@dimen/spacing_sm"
                 android:layout_weight="1"
-                android:hint="Price Adjustment"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="?attr/colorPrimary"
-                app:helperText="Extra cost or discount"
-                app:helperTextTextColor="?attr/colorOutline"
-                app:hintTextColor="?attr/colorPrimary"
-                app:prefixText="+/- ₹ ">
+                android:hint="@string/product_variant_price_adj"
+                app:helperText="@string/product_variant_price_adj_helper"
+                app:helperTextTextColor="?attr/colorOnSurfaceVariant"
+                app:prefixText="@string/product_variant_price_adj_prefix">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/variant_price_modifier_edit_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="numberSigned|numberDecimal"
-                    android:padding="16dp"
-                    android:text="0.0"
+                    android:textAppearance="@style/TextAppearance.EasySell.Numeric"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="15sp" />
-
+                    tools:text="0.0" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                style="@style/TextInputLayout"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="@dimen/spacing_sm"
                 android:layout_weight="1"
-                android:hint="Quantity"
-                app:boxCornerRadiusBottomEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxStrokeColor="?attr/colorPrimary"
-                app:helperText="Stock amount"
-                app:helperTextTextColor="?attr/colorOutline"
-                app:hintTextColor="?attr/colorPrimary">
+                android:hint="@string/product_variant_qty"
+                app:helperText="@string/product_variant_qty_helper"
+                app:helperTextTextColor="?attr/colorOnSurfaceVariant">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/variant_quantity_edit_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:padding="16dp"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="15sp" />
-
+                    android:textAppearance="@style/TextAppearance.EasySell.Numeric"
+                    android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
-
         </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="SKU Override (Optional)"
-            app:boxCornerRadiusBottomEnd="12dp"
-            app:boxCornerRadiusBottomStart="12dp"
-            app:boxCornerRadiusTopEnd="12dp"
-            app:boxCornerRadiusTopStart="12dp"
-            app:boxStrokeColor="?attr/colorPrimary"
-            app:helperText="Custom SKU for this variant"
-            app:helperTextTextColor="?attr/colorOutline"
-            app:hintTextColor="?attr/colorPrimary">
+            android:layout_marginTop="@dimen/spacing_md"
+            android:hint="@string/product_variant_sku_override"
+            app:helperText="@string/product_variant_sku_override_helper"
+            app:helperTextTextColor="?attr/colorOnSurfaceVariant">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/variant_sku_override_edit_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textCapCharacters"
-                android:padding="16dp"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="15sp" />
-
+                android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                android:textColor="?attr/colorOnSurface" />
         </com.google.android.material.textfield.TextInputLayout>
 
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

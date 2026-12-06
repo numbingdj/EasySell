@@ -5,15 +5,11 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -29,6 +25,9 @@ import com.cloudinary.android.MediaManager;
 import com.cloudinary.android.callback.ErrorInfo;
 import com.cloudinary.android.callback.UploadCallback;
 import com.easysell.databinding.ActivityPaymentAdminBinding;
+import com.easysell.databinding.DialogCollectionAccountBinding;
+import com.easysell.paymentadmin.PaymentAdminHelper;
+import com.easysell.paymentadmin.PaymentAdminHelper.HistoryFilter;
 import com.easysell.paymentadmin.PaymentAdminRepository;
 import com.easysell.paymentadmin.model.AdminConfirmResult;
 import com.easysell.paymentadmin.model.BucketDto;
@@ -37,10 +36,10 @@ import com.easysell.paymentadmin.model.PaymentOrderItem;
 import com.easysell.paymentadmin.model.ReopenResult;
 import com.easysell.paymentadmin.model.UpdateBucketRequest;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.android.material.badge.BadgeDrawable;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
 import com.google.mlkit.vision.barcode.BarcodeScanning;
@@ -53,7 +52,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 public class PaymentAdminActivity extends AppCompatActivity implements PaymentAdminOrderAdapter.ActionListener, PaymentAdminBucketLedgerAdapter.ActionListener {
 
@@ -64,14 +62,6 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         COLLECTION_ACCOUNTS
     }
 
-    private enum HistoryFilter {
-        ALL,
-        RECONCILED,
-        DISPUTED,
-        CANCELLED,
-        EXPIRED
-    }
-
     private enum SyncState {
         LIVE,
         SNAPSHOT_FALLBACK,
@@ -80,7 +70,6 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
 
     private static final String EXTRA_ENABLE_READ_FALLBACK = "ENABLE_PAYMENT_READ_FALLBACK";
     public static final String EXTRA_INITIAL_MODE = "INITIAL_PAYMENT_MODE";
-    private static final Pattern UPI_ID_PATTERN = Pattern.compile("^[a-zA-Z0-9._\\-]{2,}@[a-zA-Z0-9.-]{2,}$");
 
     private static class TabPaginationState {
         boolean isLoading;
@@ -122,21 +111,13 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
 
     private Uri selectedQrImageUri;
     private AlertDialog createBucketDialog;
-    private EditText createBucketUpiInput;
-    private ImageView createBucketQrPreview;
-    private TextView createBucketQrStatus;
-    private Button createBucketSelectQrButton;
-    private Button createBucketClearQrButton;
+    private DialogCollectionAccountBinding createBucketDialogBinding;
     private boolean isCreateBucketInProgress = false;
 
     private Uri selectedEditQrImageUri;
     private String editBucketExistingQrUrl;
     private AlertDialog editBucketDialog;
-    private EditText editBucketUpiInput;
-    private ImageView editBucketQrPreview;
-    private TextView editBucketQrStatus;
-    private Button editBucketSelectQrButton;
-    private Button editBucketClearQrButton;
+    private DialogCollectionAccountBinding editBucketDialogBinding;
     private boolean isEditBucketInProgress = false;
 
     private interface QrStatusCallback {
@@ -152,20 +133,17 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
 
                 selectedQrImageUri = uri;
 
-                if (createBucketQrPreview != null) {
-                    createBucketQrPreview.setVisibility(View.VISIBLE);
+                if (createBucketDialogBinding != null) {
+                    createBucketDialogBinding.ivQrPreview.setVisibility(View.VISIBLE);
                     Glide.with(this)
                             .load(uri)
                             .centerCrop()
-                            .into(createBucketQrPreview);
-                }
+                            .into(createBucketDialogBinding.ivQrPreview);
 
-                if (createBucketClearQrButton != null) {
-                    createBucketClearQrButton.setVisibility(View.VISIBLE);
+                    createBucketDialogBinding.btnClearQr.setVisibility(View.VISIBLE);
+                    setCreateBucketStatus("QR image selected. Scanning for UPI ID...");
+                    tryExtractUpiIdFromQr(uri, createBucketDialogBinding.etUpiId, this::setCreateBucketStatus);
                 }
-
-                setCreateBucketStatus("QR image selected. Scanning for UPI ID...");
-                tryExtractUpiIdFromQr(uri, createBucketUpiInput, this::setCreateBucketStatus);
                 updateCreateBucketDialogControls();
             }
     );
@@ -179,20 +157,17 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
 
                 selectedEditQrImageUri = uri;
 
-                if (editBucketQrPreview != null) {
-                    editBucketQrPreview.setVisibility(View.VISIBLE);
+                if (editBucketDialogBinding != null) {
+                    editBucketDialogBinding.ivQrPreview.setVisibility(View.VISIBLE);
                     Glide.with(this)
                             .load(uri)
                             .centerCrop()
-                            .into(editBucketQrPreview);
-                }
+                            .into(editBucketDialogBinding.ivQrPreview);
 
-                if (editBucketClearQrButton != null) {
-                    editBucketClearQrButton.setVisibility(View.VISIBLE);
+                    editBucketDialogBinding.btnClearQr.setVisibility(View.VISIBLE);
+                    setEditBucketStatus("New QR image selected. Scanning for UPI ID...");
+                    tryExtractUpiIdFromQr(uri, editBucketDialogBinding.etUpiId, this::setEditBucketStatus);
                 }
-
-                setEditBucketStatus("New QR image selected. Scanning for UPI ID...");
-                tryExtractUpiIdFromQr(uri, editBucketUpiInput, this::setEditBucketStatus);
                 updateEditBucketDialogControls();
             }
     );
@@ -240,7 +215,8 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         binding.recyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerView.setAdapter(orderAdapter);
         binding.recyclerView.setHasFixedSize(true);
-        binding.recyclerView.setItemAnimator(null); // Prevent flicker during full data swaps
+        MotionHelper.configureRecyclerItemAnimator(binding.recyclerView);
+        MotionHelper.scheduleRecyclerEntrance(binding.recyclerView);
 
         setupHistoryFilter();
         setupBottomNavigation();
@@ -302,11 +278,11 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         historyFilterLabels.add("Cancelled");
         historyFilterLabels.add("Expired");
 
-        ArrayAdapter<String> filterAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, historyFilterLabels);
+        ArrayAdapter<String> filterAdapter = new ArrayAdapter<>(this, R.layout.spinner_dropdown_item, historyFilterLabels);
         binding.spinnerHistoryFilter.setAdapter(filterAdapter);
         binding.spinnerHistoryFilter.setText(historyFilterLabels.get(0), false);
         binding.spinnerHistoryFilter.setOnItemClickListener((parent, view, position, id) -> {
-            HistoryFilter selected = mapFilter(position);
+            HistoryFilter selected = PaymentAdminHelper.mapHistoryFilterPosition(position);
             if (selected != currentHistoryFilter) {
                 currentHistoryFilter = selected;
                 applyHistoryFilter();
@@ -353,6 +329,32 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         binding.buttonCreateBucket.setOnClickListener(v -> showCreateCollectionAccountDialog());
         binding.buttonRetrySync.setOnClickListener(v -> triggerFullRefresh());
         binding.buttonEmptyAction.setOnClickListener(v -> triggerFullRefresh());
+
+        MotionHelper.applyPressFeedback(
+                binding.chipPendingCard,
+                binding.chipReviewCard,
+                binding.chipHistoryCard,
+                binding.buttonCreateBucket
+        );
+
+        binding.chipPendingCard.setOnClickListener(v -> {
+            MotionHelper.hapticTap(v);
+            if (currentMode != QueueMode.PENDING) {
+                binding.bottomNavigation.setSelectedItemId(R.id.nav_pending);
+            }
+        });
+        binding.chipReviewCard.setOnClickListener(v -> {
+            MotionHelper.hapticTap(v);
+            if (currentMode != QueueMode.REVIEW) {
+                binding.bottomNavigation.setSelectedItemId(R.id.nav_review);
+            }
+        });
+        binding.chipHistoryCard.setOnClickListener(v -> {
+            MotionHelper.hapticTap(v);
+            if (currentMode != QueueMode.HISTORY) {
+                binding.bottomNavigation.setSelectedItemId(R.id.nav_history);
+            }
+        });
     }
 
     private void loadInitial() {
@@ -390,7 +392,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         reviewState.reset();
         historyState.reset();
 
-        binding.progressBar.setVisibility(View.VISIBLE);
+        MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
         binding.swipeRefresh.setRefreshing(true);
         updateModeUi();
 
@@ -407,7 +409,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
                 pendingState.isLoading = false;
                 reviewState.isLoading = false;
                 historyState.isLoading = false;
-                binding.progressBar.setVisibility(View.GONE);
+                MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
                 binding.swipeRefresh.setRefreshing(false);
                 renderCurrentOrderModeFromState();
                 updateRealtimeCounterChips();
@@ -578,7 +580,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         setSyncState(SyncState.LIVE, "Realtime sync active.");
         isCollectionAccountLoading = true;
         updateModeUi();
-        binding.progressBar.setVisibility(View.VISIBLE);
+        MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
 
         bucketListener = repository.subscribeBuckets(storeHandleScope, new PaymentAdminRepository.ResultCallback<List<BucketDto>>() {
             @Override
@@ -586,13 +588,13 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     isCollectionAccountLoading = false;
-                    binding.progressBar.setVisibility(View.GONE);
+                    MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
                     binding.swipeRefresh.setRefreshing(false);
 
                     List<BucketDto> safeBuckets = buckets != null ? buckets : new ArrayList<>();
                     bucketLedgerAdapter.setData(safeBuckets);
                     renderBucketEmptyState(safeBuckets);
-                    updateTabBadge(R.id.nav_buckets, countActiveBuckets(safeBuckets));
+                    updateTabBadge(R.id.nav_buckets, PaymentAdminHelper.countActiveBuckets(safeBuckets));
                 });
             }
 
@@ -601,7 +603,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     isCollectionAccountLoading = false;
-                    binding.progressBar.setVisibility(View.GONE);
+                    MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
                     binding.swipeRefresh.setRefreshing(false);
 
                     if (PaymentAdminRepository.CODE_REALTIME_FALLBACK_ACTIVE.equals(code)) {
@@ -631,7 +633,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         intent.putExtra(BucketOrdersActivity.EXTRA_BUCKET_LIMIT_AMOUNT, bucket.limitAmount);
         intent.putExtra(BucketOrdersActivity.EXTRA_BUCKET_RESERVED_AMOUNT, bucket.reservedAmount);
         intent.putExtra(BucketOrdersActivity.EXTRA_BUCKET_COLLECTED_AMOUNT, bucket.collectedAmount);
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
     }
 
     private void updateModeUi() {
@@ -643,6 +645,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         binding.buttonLoadMore.setVisibility(View.GONE);
         binding.swipeRefresh.setEnabled(true);
         hideEmptyState();
+        updateCounterChipSelection();
 
         if (isCollectionAccounts) {
             binding.recyclerView.setAdapter(bucketLedgerAdapter);
@@ -651,20 +654,39 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         }
     }
 
-    private int countActiveBuckets(List<BucketDto> buckets) {
-        int active = 0;
-        for (BucketDto bucket : buckets) {
-            if (bucket != null && bucket.status != null && "ACTIVE".equalsIgnoreCase(bucket.status)) {
-                active += 1;
-            }
-        }
-        return active;
+    private void updateCounterChipSelection() {
+        boolean allFull = currentMode == QueueMode.COLLECTION_ACCOUNTS;
+        boolean pendingActive = currentMode == QueueMode.PENDING;
+        boolean reviewActive = currentMode == QueueMode.REVIEW;
+        boolean historyActive = currentMode == QueueMode.HISTORY;
+
+        int stroke1dp = Math.round(getResources().getDisplayMetrics().density);
+        int stroke2dp = stroke1dp * 2;
+        int outlineVariant = ContextCompat.getColor(this, R.color.md_theme_outlineVariant);
+
+        binding.chipPendingCard.setStrokeWidth(pendingActive ? stroke2dp : stroke1dp);
+        binding.chipPendingCard.setStrokeColor(pendingActive
+                ? ContextCompat.getColor(this, R.color.md_theme_warning)
+                : outlineVariant);
+        binding.chipPendingCard.setAlpha((allFull || pendingActive) ? 1f : 0.72f);
+
+        binding.chipReviewCard.setStrokeWidth(reviewActive ? stroke2dp : stroke1dp);
+        binding.chipReviewCard.setStrokeColor(reviewActive
+                ? ContextCompat.getColor(this, R.color.md_theme_info)
+                : outlineVariant);
+        binding.chipReviewCard.setAlpha((allFull || reviewActive) ? 1f : 0.72f);
+
+        binding.chipHistoryCard.setStrokeWidth(historyActive ? stroke2dp : stroke1dp);
+        binding.chipHistoryCard.setStrokeColor(historyActive
+                ? ContextCompat.getColor(this, R.color.md_theme_tertiary)
+                : outlineVariant);
+        binding.chipHistoryCard.setAlpha((allFull || historyActive) ? 1f : 0.72f);
     }
 
     private void updateRealtimeCounterChips() {
-        binding.textChipPendingCount.setText("Pending " + pendingState.items.size());
-        binding.textChipReviewCount.setText("Review " + reviewState.items.size());
-        binding.textChipHistoryCount.setText("History " + historyState.items.size());
+        binding.textChipPendingCount.setText(getString(R.string.payment_chip_pending_format, pendingState.items.size()));
+        binding.textChipReviewCount.setText(getString(R.string.payment_chip_review_format, reviewState.items.size()));
+        binding.textChipHistoryCount.setText(getString(R.string.payment_chip_history_format, historyState.items.size()));
     }
 
     private void triggerFullRefresh() {
@@ -679,6 +701,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
                 handler.removeCallbacks(loadingTimeoutRunnable);
                 loadingTimeoutRunnable = null;
             }
+            MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
             binding.progressBar.setVisibility(View.GONE);
             binding.swipeRefresh.setRefreshing(false);
         }
@@ -700,7 +723,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
 
     private void renderSyncStateBanner() {
         if (syncState == SyncState.LIVE) {
-            binding.layoutSyncState.setVisibility(View.GONE);
+            MotionHelper.crossfade(null, binding.layoutSyncState);
             return;
         }
 
@@ -712,13 +735,13 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
                 : "Realtime paused";
         String actionText = syncState == SyncState.ERROR ? "Retry" : "Retry live sync";
 
-        binding.layoutSyncState.setVisibility(View.VISIBLE);
-        binding.layoutSyncState.setBackgroundColor(ContextCompat.getColor(this, bgColorRes));
+        binding.layoutSyncState.setCardBackgroundColor(ContextCompat.getColor(this, bgColorRes));
         binding.textSyncStateTitle.setText(title);
         binding.textSyncStateTitle.setTextColor(ContextCompat.getColor(this, titleColorRes));
         binding.textSyncStateSubtitle.setText(syncStateDetail);
         binding.textSyncStateSubtitle.setTextColor(ContextCompat.getColor(this, subtitleColorRes));
         binding.buttonRetrySync.setText(actionText);
+        MotionHelper.crossfade(binding.layoutSyncState, null);
     }
 
     private void renderOrderEmptyState(List<PaymentOrderItem> items, String title) {
@@ -780,7 +803,6 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
     }
 
     private void showEmptyState(String title, String subtitle, String actionLabel) {
-        binding.layoutEmptyState.setVisibility(View.VISIBLE);
         binding.textEmpty.setText(title);
         binding.textEmptyHint.setText(subtitle);
         binding.textEmptyHint.setVisibility(subtitle == null || subtitle.trim().isEmpty() ? View.GONE : View.VISIBLE);
@@ -791,49 +813,20 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
             binding.buttonEmptyAction.setVisibility(View.VISIBLE);
             binding.buttonEmptyAction.setText(actionLabel);
         }
+        MotionHelper.crossfade(binding.layoutEmptyState, binding.recyclerView);
     }
 
     private void hideEmptyState() {
-        binding.layoutEmptyState.setVisibility(View.GONE);
+        MotionHelper.crossfade(binding.recyclerView, binding.layoutEmptyState);
     }
 
     private void applyHistoryFilter() {
-        List<PaymentOrderItem> filtered = getFilteredHistoryItems();
+        List<PaymentOrderItem> filtered = PaymentAdminHelper.filterHistoryOrders(historyState.items, currentHistoryFilter);
         orderAdapter.setItems(filtered);
         String title = currentHistoryFilter == HistoryFilter.ALL
                 ? "No historical payment records yet."
                 : "No records for this history filter.";
         renderOrderEmptyState(filtered, title);
-    }
-
-    private List<PaymentOrderItem> getFilteredHistoryItems() {
-        if (historyState.items.isEmpty()) return Collections.emptyList();
-        if (currentHistoryFilter == HistoryFilter.ALL) return new ArrayList<>(historyState.items);
-
-        List<PaymentOrderItem> filtered = new ArrayList<>();
-        for (PaymentOrderItem item : historyState.items) {
-            String status = item != null && item.paymentStatus != null
-                    ? item.paymentStatus.toUpperCase(Locale.ROOT)
-                    : "";
-            if (currentHistoryFilter == HistoryFilter.RECONCILED && "RECONCILED".equals(status)) {
-                filtered.add(item);
-            } else if (currentHistoryFilter == HistoryFilter.DISPUTED && "DISPUTED".equals(status)) {
-                filtered.add(item);
-            } else if (currentHistoryFilter == HistoryFilter.CANCELLED && "CANCELLED_BY_BUYER".equals(status)) {
-                filtered.add(item);
-            } else if (currentHistoryFilter == HistoryFilter.EXPIRED && "EXPIRED".equals(status)) {
-                filtered.add(item);
-            }
-        }
-        return filtered;
-    }
-
-    private HistoryFilter mapFilter(int position) {
-        if (position == 1) return HistoryFilter.RECONCILED;
-        if (position == 2) return HistoryFilter.DISPUTED;
-        if (position == 3) return HistoryFilter.CANCELLED;
-        if (position == 4) return HistoryFilter.EXPIRED;
-        return HistoryFilter.ALL;
     }
 
     private void updateTabBadge(int itemId, int count) {
@@ -850,87 +843,38 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         if (isCollectionAccountLoading || isCreateBucketInProgress || isEditBucketInProgress) return;
 
         selectedQrImageUri = null;
+        DialogCollectionAccountBinding dialogBinding = DialogCollectionAccountBinding.inflate(getLayoutInflater());
+        createBucketDialogBinding = dialogBinding;
 
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        int padding = (int) (16 * getResources().getDisplayMetrics().density);
-        layout.setPadding(padding, padding, padding, 0);
-
-        EditText vendorName = new EditText(this);
-        vendorName.setHint("Vendor name");
-        layout.addView(vendorName);
-
-        EditText upiId = new EditText(this);
-        upiId.setHint("Vendor UPI ID");
-        layout.addView(upiId);
-        createBucketUpiInput = upiId;
-
-        Button selectQrImage = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        selectQrImage.setText("Select QR Image");
-        layout.addView(selectQrImage);
-        createBucketSelectQrButton = selectQrImage;
-
-        Button clearQrImage = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        clearQrImage.setText("Remove Selected QR Image");
-        clearQrImage.setVisibility(View.GONE);
-        layout.addView(clearQrImage);
-        createBucketClearQrButton = clearQrImage;
-
-        ImageView qrPreview = new ImageView(this);
-        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            (int) (180 * getResources().getDisplayMetrics().density)
+        ArrayAdapter<String> qrTypeAdapter = new ArrayAdapter<>(
+                this,
+                R.layout.spinner_dropdown_item,
+                new String[]{"UPI", "BANK"}
         );
-        previewParams.topMargin = (int) (8 * getResources().getDisplayMetrics().density);
-        qrPreview.setLayoutParams(previewParams);
-        qrPreview.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        qrPreview.setVisibility(View.GONE);
-        layout.addView(qrPreview);
-        createBucketQrPreview = qrPreview;
+        dialogBinding.etQrType.setAdapter(qrTypeAdapter);
+        dialogBinding.etQrType.setText("UPI", false);
 
-        TextView qrStatus = new TextView(this);
-        qrStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-        qrStatus.setTextSize(12f);
-        qrStatus.setVisibility(View.GONE);
-        layout.addView(qrStatus);
-        createBucketQrStatus = qrStatus;
-
-        EditText qrType = new EditText(this);
-        qrType.setHint("Payment type (UPI/BANK)");
-        qrType.setText("UPI");
-        layout.addView(qrType);
-
-        EditText priority = new EditText(this);
-        priority.setHint("Priority (e.g. 1)");
-        priority.setInputType(InputType.TYPE_CLASS_NUMBER);
-        layout.addView(priority);
-
-        EditText limitAmount = new EditText(this);
-        limitAmount.setHint("Limit amount");
-        limitAmount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        layout.addView(limitAmount);
-
-        selectQrImage.setOnClickListener(v -> {
+        dialogBinding.btnSelectQr.setOnClickListener(v -> {
             if (isCreateBucketInProgress) return;
             qrImagePickerLauncher.launch("image/*");
         });
 
-        clearQrImage.setOnClickListener(v -> {
+        dialogBinding.btnClearQr.setOnClickListener(v -> {
             if (isCreateBucketInProgress) return;
             clearSelectedQrImage();
         });
 
         createBucketDialog = new MaterialAlertDialogBuilder(this)
-                .setTitle("Add Collection Account")
-                .setView(layout)
-                .setPositiveButton("Create", null)
-                .setNegativeButton("Cancel", null)
+                .setTitle(R.string.dialog_bucket_add_title)
+                .setView(dialogBinding.getRoot())
+                .setPositiveButton(R.string.dialog_bucket_create_action, null)
+                .setNegativeButton(R.string.action_cancel, null)
                 .create();
 
         createBucketDialog.setOnShowListener(dialog -> {
             Button create = createBucketDialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (create != null) {
-                create.setOnClickListener(v -> submitCreateCollectionAccount(vendorName, upiId, qrType, priority, limitAmount));
+                create.setOnClickListener(v -> submitCreateCollectionAccount(dialogBinding));
             }
             updateCreateBucketDialogControls();
         });
@@ -945,20 +889,23 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         void onFailure(String message);
     }
 
-    private void submitCreateCollectionAccount(
-            EditText vendorName,
-            EditText upiId,
-            EditText qrType,
-            EditText priority,
-            EditText limitAmount
-    ) {
-        String vendor = vendorName.getText().toString().trim();
-        String upi = upiId.getText().toString().trim();
-        String limit = limitAmount.getText().toString().trim();
-        String pri = priority.getText().toString().trim();
-        String qrTypeRaw = qrType.getText().toString().trim();
+    private void submitCreateCollectionAccount(DialogCollectionAccountBinding dialogBinding) {
+        String vendor = dialogBinding.etVendorName.getText() != null ? dialogBinding.etVendorName.getText().toString().trim() : "";
+        String upi = dialogBinding.etUpiId.getText() != null ? dialogBinding.etUpiId.getText().toString().trim() : "";
+        String limit = dialogBinding.etLimitAmount.getText() != null ? dialogBinding.etLimitAmount.getText().toString().trim() : "";
+        String pri = dialogBinding.etPriority.getText() != null ? dialogBinding.etPriority.getText().toString().trim() : "";
+        String qrTypeRaw = dialogBinding.etQrType.getText() != null ? dialogBinding.etQrType.getText().toString().trim() : "";
+
+        dialogBinding.tilVendorName.setError(null);
+        dialogBinding.tilUpiId.setError(null);
+        dialogBinding.tilPriority.setError(null);
+        dialogBinding.tilLimitAmount.setError(null);
 
         if (vendor.isEmpty() || upi.isEmpty() || limit.isEmpty() || pri.isEmpty()) {
+            if (vendor.isEmpty()) dialogBinding.tilVendorName.setError("Required");
+            if (upi.isEmpty()) dialogBinding.tilUpiId.setError("Required");
+            if (pri.isEmpty()) dialogBinding.tilPriority.setError("Required");
+            if (limit.isEmpty()) dialogBinding.tilLimitAmount.setError("Required");
             Toast.makeText(this, "Vendor, payment handle, priority and limit are required.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -1046,79 +993,39 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         selectedEditQrImageUri = null;
         editBucketExistingQrUrl = bucket.qrImageUrl != null ? bucket.qrImageUrl.trim() : "";
 
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        int padding = (int) (16 * getResources().getDisplayMetrics().density);
-        layout.setPadding(padding, padding, padding, 0);
+        DialogCollectionAccountBinding dialogBinding = DialogCollectionAccountBinding.inflate(getLayoutInflater());
+        editBucketDialogBinding = dialogBinding;
 
-        EditText vendorName = new EditText(this);
-        vendorName.setHint("Vendor name");
-        vendorName.setText(bucket.vendorName != null ? bucket.vendorName : "");
-        layout.addView(vendorName);
+        dialogBinding.etVendorName.setText(bucket.vendorName != null ? bucket.vendorName : "");
+        dialogBinding.etUpiId.setText(bucket.vendorUpiId != null ? bucket.vendorUpiId : "");
 
-        EditText upiId = new EditText(this);
-        upiId.setHint("Vendor UPI ID");
-        upiId.setText(bucket.vendorUpiId != null ? bucket.vendorUpiId : "");
-        layout.addView(upiId);
-        editBucketUpiInput = upiId;
+        dialogBinding.btnSelectQr.setText(R.string.dialog_bucket_replace_qr);
+        dialogBinding.btnClearQr.setText(R.string.dialog_bucket_remove_new_qr);
+        dialogBinding.btnClearQr.setVisibility(View.GONE);
 
-        Button selectQrImage = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        selectQrImage.setText("Replace QR Image (Optional)");
-        layout.addView(selectQrImage);
-        editBucketSelectQrButton = selectQrImage;
-
-        Button clearQrImage = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        clearQrImage.setText("Remove New QR Selection");
-        clearQrImage.setVisibility(View.GONE);
-        layout.addView(clearQrImage);
-        editBucketClearQrButton = clearQrImage;
-
-        ImageView qrPreview = new ImageView(this);
-        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                (int) (180 * getResources().getDisplayMetrics().density)
-        );
-        previewParams.topMargin = (int) (8 * getResources().getDisplayMetrics().density);
-        qrPreview.setLayoutParams(previewParams);
-        qrPreview.setScaleType(ImageView.ScaleType.CENTER_CROP);
         if (!editBucketExistingQrUrl.isEmpty()) {
-            qrPreview.setVisibility(View.VISIBLE);
+            dialogBinding.ivQrPreview.setVisibility(View.VISIBLE);
             Glide.with(this)
                     .load(editBucketExistingQrUrl)
                     .centerCrop()
-                    .into(qrPreview);
+                    .into(dialogBinding.ivQrPreview);
         } else {
-            qrPreview.setVisibility(View.GONE);
+            dialogBinding.ivQrPreview.setVisibility(View.GONE);
         }
-        layout.addView(qrPreview);
-        editBucketQrPreview = qrPreview;
 
-        TextView qrStatus = new TextView(this);
-        qrStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
-        qrStatus.setTextSize(12f);
-        qrStatus.setVisibility(View.GONE);
-        layout.addView(qrStatus);
-        editBucketQrStatus = qrStatus;
-
-        EditText qrType = new EditText(this);
-        qrType.setHint("Payment type (UPI/BANK)");
         String existingQrType = bucket.qrType != null && !bucket.qrType.trim().isEmpty()
                 ? bucket.qrType.trim().toUpperCase(Locale.ROOT)
                 : "UPI";
-        qrType.setText(existingQrType);
-        layout.addView(qrType);
+        ArrayAdapter<String> qrTypeAdapter = new ArrayAdapter<>(
+                this,
+                R.layout.spinner_dropdown_item,
+                new String[]{"UPI", "BANK"}
+        );
+        dialogBinding.etQrType.setAdapter(qrTypeAdapter);
+        dialogBinding.etQrType.setText(existingQrType, false);
 
-        EditText priority = new EditText(this);
-        priority.setHint("Priority (e.g. 1)");
-        priority.setInputType(InputType.TYPE_CLASS_NUMBER);
-        priority.setText(String.valueOf(bucket.priority));
-        layout.addView(priority);
-
-        EditText limitAmount = new EditText(this);
-        limitAmount.setHint("Limit amount");
-        limitAmount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        limitAmount.setText(String.format(Locale.US, "%.2f", bucket.limitAmount));
-        layout.addView(limitAmount);
+        dialogBinding.etPriority.setText(String.valueOf(bucket.priority));
+        dialogBinding.etLimitAmount.setText(String.format(Locale.US, "%.2f", bucket.limitAmount));
 
         if (editBucketExistingQrUrl.isEmpty()) {
             setEditBucketStatus("No existing QR image. Select one before saving.");
@@ -1126,27 +1033,27 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
             setEditBucketStatus("Using current QR image. Select a new one to replace it.");
         }
 
-        selectQrImage.setOnClickListener(v -> {
+        dialogBinding.btnSelectQr.setOnClickListener(v -> {
             if (isEditBucketInProgress) return;
             editQrImagePickerLauncher.launch("image/*");
         });
 
-        clearQrImage.setOnClickListener(v -> {
+        dialogBinding.btnClearQr.setOnClickListener(v -> {
             if (isEditBucketInProgress) return;
             clearSelectedEditQrImage();
         });
 
         editBucketDialog = new MaterialAlertDialogBuilder(this)
-                .setTitle("Edit Collection Account")
-                .setView(layout)
-                .setPositiveButton("Save", null)
-                .setNegativeButton("Cancel", null)
+                .setTitle(R.string.dialog_bucket_edit_title)
+                .setView(dialogBinding.getRoot())
+                .setPositiveButton(R.string.action_save, null)
+                .setNegativeButton(R.string.action_cancel, null)
                 .create();
 
         editBucketDialog.setOnShowListener(dialog -> {
             Button save = editBucketDialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (save != null) {
-                save.setOnClickListener(v -> submitEditCollectionAccount(bucket, vendorName, upiId, qrType, priority, limitAmount));
+                save.setOnClickListener(v -> submitEditCollectionAccount(bucket, dialogBinding));
             }
             updateEditBucketDialogControls();
         });
@@ -1155,27 +1062,29 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         editBucketDialog.show();
     }
 
-    private void submitEditCollectionAccount(
-            BucketDto bucket,
-            EditText vendorName,
-            EditText upiId,
-            EditText qrType,
-            EditText priority,
-            EditText limitAmount
-    ) {
+    private void submitEditCollectionAccount(BucketDto bucket, DialogCollectionAccountBinding dialogBinding) {
         String bucketId = bucket != null && bucket.bucketId != null ? bucket.bucketId.trim() : "";
         if (bucketId.isEmpty()) {
             Toast.makeText(this, "Invalid collection account selected.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String vendor = vendorName.getText().toString().trim();
-        String upi = upiId.getText().toString().trim();
-        String limit = limitAmount.getText().toString().trim();
-        String pri = priority.getText().toString().trim();
-        String qrTypeRaw = qrType.getText().toString().trim();
+        String vendor = dialogBinding.etVendorName.getText() != null ? dialogBinding.etVendorName.getText().toString().trim() : "";
+        String upi = dialogBinding.etUpiId.getText() != null ? dialogBinding.etUpiId.getText().toString().trim() : "";
+        String limit = dialogBinding.etLimitAmount.getText() != null ? dialogBinding.etLimitAmount.getText().toString().trim() : "";
+        String pri = dialogBinding.etPriority.getText() != null ? dialogBinding.etPriority.getText().toString().trim() : "";
+        String qrTypeRaw = dialogBinding.etQrType.getText() != null ? dialogBinding.etQrType.getText().toString().trim() : "";
+
+        dialogBinding.tilVendorName.setError(null);
+        dialogBinding.tilUpiId.setError(null);
+        dialogBinding.tilPriority.setError(null);
+        dialogBinding.tilLimitAmount.setError(null);
 
         if (vendor.isEmpty() || upi.isEmpty() || limit.isEmpty() || pri.isEmpty()) {
+            if (vendor.isEmpty()) dialogBinding.tilVendorName.setError("Required");
+            if (upi.isEmpty()) dialogBinding.tilUpiId.setError("Required");
+            if (pri.isEmpty()) dialogBinding.tilPriority.setError("Required");
+            if (limit.isEmpty()) dialogBinding.tilLimitAmount.setError("Required");
             Toast.makeText(this, "Vendor, payment handle, priority and limit are required.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -1386,7 +1295,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
 
         if (text.startsWith("upi://pay")) {
             String pa = Uri.parse(text).getQueryParameter("pa");
-            if (isValidUpiId(pa)) {
+            if (PaymentAdminHelper.isValidUpiId(pa)) {
                 return pa.trim();
             }
         }
@@ -1395,47 +1304,39 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         for (String token : queryTokens) {
             if (token == null || !token.startsWith("pa=")) continue;
             String candidate = Uri.decode(token.substring(3));
-            if (isValidUpiId(candidate)) {
+            if (PaymentAdminHelper.isValidUpiId(candidate)) {
                 return candidate.trim();
             }
         }
 
-        if (isValidUpiId(text)) {
+        if (PaymentAdminHelper.isValidUpiId(text)) {
             return text;
         }
 
         return null;
     }
 
-    private boolean isValidUpiId(String value) {
-        if (value == null) return false;
-        String candidate = value.trim();
-        return !candidate.isEmpty() && UPI_ID_PATTERN.matcher(candidate).matches();
-    }
-
     private void clearSelectedQrImage() {
         selectedQrImageUri = null;
-        if (createBucketQrPreview != null) {
-            createBucketQrPreview.setImageDrawable(null);
-            createBucketQrPreview.setVisibility(View.GONE);
-        }
-        if (createBucketClearQrButton != null) {
-            createBucketClearQrButton.setVisibility(View.GONE);
+        if (createBucketDialogBinding != null) {
+            createBucketDialogBinding.ivQrPreview.setImageDrawable(null);
+            createBucketDialogBinding.ivQrPreview.setVisibility(View.GONE);
+            createBucketDialogBinding.btnClearQr.setVisibility(View.GONE);
         }
         setCreateBucketStatus("No QR image selected.");
         updateCreateBucketDialogControls();
     }
 
     private void setCreateBucketStatus(String message) {
-        if (createBucketQrStatus == null) return;
+        if (createBucketDialogBinding == null) return;
         String text = message != null ? message.trim() : "";
         if (text.isEmpty()) {
-            createBucketQrStatus.setVisibility(View.GONE);
-            createBucketQrStatus.setText("");
+            createBucketDialogBinding.tvQrStatus.setVisibility(View.GONE);
+            createBucketDialogBinding.tvQrStatus.setText("");
             return;
         }
-        createBucketQrStatus.setVisibility(View.VISIBLE);
-        createBucketQrStatus.setText(text);
+        createBucketDialogBinding.tvQrStatus.setVisibility(View.VISIBLE);
+        createBucketDialogBinding.tvQrStatus.setText(text);
     }
 
     private void setCreateBucketBusy(boolean busy) {
@@ -1459,27 +1360,22 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
             createBucketDialog.setCanceledOnTouchOutside(!isCreateBucketInProgress);
         }
 
-        if (createBucketSelectQrButton != null) {
-            createBucketSelectQrButton.setEnabled(!isCreateBucketInProgress);
-        }
-
-        if (createBucketClearQrButton != null) {
-            createBucketClearQrButton.setEnabled(!isCreateBucketInProgress);
-            createBucketClearQrButton.setVisibility(selectedQrImageUri == null ? View.GONE : View.VISIBLE);
-        }
-
-        if (createBucketUpiInput != null) {
-            createBucketUpiInput.setEnabled(!isCreateBucketInProgress);
+        if (createBucketDialogBinding != null) {
+            boolean enabled = !isCreateBucketInProgress;
+            createBucketDialogBinding.btnSelectQr.setEnabled(enabled);
+            createBucketDialogBinding.btnClearQr.setEnabled(enabled);
+            createBucketDialogBinding.btnClearQr.setVisibility(selectedQrImageUri == null ? View.GONE : View.VISIBLE);
+            createBucketDialogBinding.etVendorName.setEnabled(enabled);
+            createBucketDialogBinding.etUpiId.setEnabled(enabled);
+            createBucketDialogBinding.etQrType.setEnabled(enabled);
+            createBucketDialogBinding.etPriority.setEnabled(enabled);
+            createBucketDialogBinding.etLimitAmount.setEnabled(enabled);
         }
     }
 
     private void clearCreateBucketDialogReferences() {
         createBucketDialog = null;
-        createBucketUpiInput = null;
-        createBucketQrPreview = null;
-        createBucketQrStatus = null;
-        createBucketSelectQrButton = null;
-        createBucketClearQrButton = null;
+        createBucketDialogBinding = null;
         selectedQrImageUri = null;
         isCreateBucketInProgress = false;
     }
@@ -1487,21 +1383,18 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
     private void clearSelectedEditQrImage() {
         selectedEditQrImageUri = null;
 
-        if (editBucketQrPreview != null) {
+        if (editBucketDialogBinding != null) {
             if (editBucketExistingQrUrl != null && !editBucketExistingQrUrl.trim().isEmpty()) {
-                editBucketQrPreview.setVisibility(View.VISIBLE);
+                editBucketDialogBinding.ivQrPreview.setVisibility(View.VISIBLE);
                 Glide.with(this)
                         .load(editBucketExistingQrUrl)
                         .centerCrop()
-                        .into(editBucketQrPreview);
+                        .into(editBucketDialogBinding.ivQrPreview);
             } else {
-                editBucketQrPreview.setImageDrawable(null);
-                editBucketQrPreview.setVisibility(View.GONE);
+                editBucketDialogBinding.ivQrPreview.setImageDrawable(null);
+                editBucketDialogBinding.ivQrPreview.setVisibility(View.GONE);
             }
-        }
-
-        if (editBucketClearQrButton != null) {
-            editBucketClearQrButton.setVisibility(View.GONE);
+            editBucketDialogBinding.btnClearQr.setVisibility(View.GONE);
         }
 
         if (editBucketExistingQrUrl != null && !editBucketExistingQrUrl.trim().isEmpty()) {
@@ -1514,15 +1407,15 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
     }
 
     private void setEditBucketStatus(String message) {
-        if (editBucketQrStatus == null) return;
+        if (editBucketDialogBinding == null) return;
         String text = message != null ? message.trim() : "";
         if (text.isEmpty()) {
-            editBucketQrStatus.setVisibility(View.GONE);
-            editBucketQrStatus.setText("");
+            editBucketDialogBinding.tvQrStatus.setVisibility(View.GONE);
+            editBucketDialogBinding.tvQrStatus.setText("");
             return;
         }
-        editBucketQrStatus.setVisibility(View.VISIBLE);
-        editBucketQrStatus.setText(text);
+        editBucketDialogBinding.tvQrStatus.setVisibility(View.VISIBLE);
+        editBucketDialogBinding.tvQrStatus.setText(text);
     }
 
     private void setEditBucketBusy(boolean busy) {
@@ -1546,27 +1439,22 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
             editBucketDialog.setCanceledOnTouchOutside(!isEditBucketInProgress);
         }
 
-        if (editBucketSelectQrButton != null) {
-            editBucketSelectQrButton.setEnabled(!isEditBucketInProgress);
-        }
-
-        if (editBucketClearQrButton != null) {
-            editBucketClearQrButton.setEnabled(!isEditBucketInProgress);
-            editBucketClearQrButton.setVisibility(selectedEditQrImageUri == null ? View.GONE : View.VISIBLE);
-        }
-
-        if (editBucketUpiInput != null) {
-            editBucketUpiInput.setEnabled(!isEditBucketInProgress);
+        if (editBucketDialogBinding != null) {
+            boolean enabled = !isEditBucketInProgress;
+            editBucketDialogBinding.btnSelectQr.setEnabled(enabled);
+            editBucketDialogBinding.btnClearQr.setEnabled(enabled);
+            editBucketDialogBinding.btnClearQr.setVisibility(selectedEditQrImageUri == null ? View.GONE : View.VISIBLE);
+            editBucketDialogBinding.etVendorName.setEnabled(enabled);
+            editBucketDialogBinding.etUpiId.setEnabled(enabled);
+            editBucketDialogBinding.etQrType.setEnabled(enabled);
+            editBucketDialogBinding.etPriority.setEnabled(enabled);
+            editBucketDialogBinding.etLimitAmount.setEnabled(enabled);
         }
     }
 
     private void clearEditBucketDialogReferences() {
         editBucketDialog = null;
-        editBucketUpiInput = null;
-        editBucketQrPreview = null;
-        editBucketQrStatus = null;
-        editBucketSelectQrButton = null;
-        editBucketClearQrButton = null;
+        editBucketDialogBinding = null;
         selectedEditQrImageUri = null;
         editBucketExistingQrUrl = null;
         isEditBucketInProgress = false;
@@ -1667,7 +1555,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         if (item.bucketId != null && !item.bucketId.trim().isEmpty()) {
             intent.putExtra(PaymentDetailActivity.EXTRA_BUCKET_ID, item.bucketId);
         }
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
     }
 
     private void confirm(PaymentOrderItem item, String action) {
@@ -1690,7 +1578,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
     }
 
     private void handleApiError(String code, String fallbackMessage) {
-        String friendly = mapErrorCode(code, fallbackMessage);
+        String friendly = PaymentAdminHelper.mapErrorCode(code, fallbackMessage);
         Toast.makeText(this, friendly, Toast.LENGTH_LONG).show();
 
         if ("UNAUTHORIZED".equals(code) || "FORBIDDEN".equals(code)) {
@@ -1700,67 +1588,6 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
             startActivity(intent);
             finish();
         }
-    }
-
-    private String mapErrorCode(String code, String fallbackMessage) {
-        if (code == null || code.trim().isEmpty()) {
-            return fallbackMessage != null ? fallbackMessage : "Request failed.";
-        }
-
-        if ("UTR_CORRECTION_ALREADY_USED".equals(code)) {
-            return "UTR was already corrected once. No further correction is allowed.";
-        }
-        if ("REOPEN_REQUIRED".equals(code)) {
-            return "Order must be reopened before this action.";
-        }
-        if ("ORDER_NOT_CONFIRMABLE".equals(code)) {
-            return "Order is not in a confirmable state.";
-        }
-        if ("ORDER_NOT_RECONCILED".equals(code)) {
-            return "Only reconciled orders can be moved back to review.";
-        }
-        if ("ORDER_EXPIRED".equals(code)) {
-            return "Order has expired and cannot be processed.";
-        }
-        if ("INSUFFICIENT_BUCKET_BALANCE".equals(code)) {
-            return "Unable to rollback this order because bucket totals are out of sync.";
-        }
-        if ("SUFFIX_RESERVATION_CONFLICT".equals(code)) {
-            return "This payment suffix is already reserved by another order. Please check recent payments.";
-        }
-        if ("VENDOR_ACTIVE_BUCKET_EXISTS".equals(code)) {
-            return "An active collection account already exists for this payment handle.";
-        }
-        if ("BUCKET_NOT_FOUND".equals(code)) {
-            return "Collection account not found. Refresh and try again.";
-        }
-        if ("INVALID_INPUT".equals(code)) {
-            return (fallbackMessage != null && !fallbackMessage.trim().isEmpty())
-                    ? fallbackMessage
-                    : "Submitted details are invalid.";
-        }
-        if ("UNAUTHORIZED".equals(code)) {
-            return "Session expired. Please sign in again.";
-        }
-        if ("FORBIDDEN".equals(code)) {
-            return "You do not have admin access for this operation.";
-        }
-        if ("STORE_SCOPE_REQUIRED".equals(code)) {
-            return "Your store scope is missing. Update profile store handle and try again.";
-        }
-        if ("STORE_SCOPE_MISMATCH".equals(code)) {
-            return "You can only access payment setup for your own store.";
-        }
-        if (PaymentAdminRepository.CODE_FIRESTORE_READ_FAILED.equals(code)) {
-            return "Realtime feed is unavailable right now. Please retry.";
-        }
-        if (PaymentAdminRepository.CODE_REALTIME_FALLBACK_FAILED.equals(code)) {
-            return "Realtime feed failed and snapshot fallback also failed. Check network and retry.";
-        }
-
-        return (fallbackMessage != null && !fallbackMessage.trim().isEmpty())
-                ? fallbackMessage
-                : (code + ": Request failed.");
     }
 
     @Override

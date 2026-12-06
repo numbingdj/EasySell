@@ -31,6 +31,9 @@ import com.easysell.databinding.BottomSheetCatalogueActionsBinding;
 import com.easysell.databinding.BottomSheetHomeFilterBinding;
 import com.easysell.databinding.BottomSheetHomeOverflowBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.HomeStoreHelper;
+import com.easysell.utils.MotionHelper;
+import com.easysell.utils.ThemeHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -136,10 +139,10 @@ public class HomeActivity extends AppCompatActivity implements
                     if (catalogueId != null && !catalogueId.isEmpty()) {
                         orderIntent.putExtra("CATALOGUE_ID", catalogueId);
                     }
-                    startActivity(orderIntent);
+                    MotionHelper.startActivityTransition(this, orderIntent);
                 }
             } else if ("user".equals(type)) {
-                startActivity(new Intent(this, UserRequestsActivity.class));
+                MotionHelper.startActivityTransition(this, new Intent(this, UserRequestsActivity.class));
             }
         }
     }
@@ -166,8 +169,11 @@ public class HomeActivity extends AppCompatActivity implements
         }
         subscribedNotificationsHandle = currentStoreHandle;
 
-        String ordersTopic = "admin_orders_" + currentStoreHandle;
-        String usersTopic = "admin_new_users_" + currentStoreHandle;
+        String ordersTopic = HomeStoreHelper.buildOrdersTopic(currentStoreHandle);
+        String usersTopic = HomeStoreHelper.buildNewUsersTopic(currentStoreHandle);
+        if (ordersTopic.isEmpty() || usersTopic.isEmpty()) {
+            return;
+        }
 
         FirebaseMessaging.getInstance().subscribeToTopic(ordersTopic)
                 .addOnCompleteListener(task -> {
@@ -204,6 +210,8 @@ public class HomeActivity extends AppCompatActivity implements
         ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, catalogueAdapter, emptyAdapter);
         binding.homeRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.homeRecyclerView.setAdapter(concatAdapter);
+        MotionHelper.configureRecyclerItemAnimator(binding.homeRecyclerView);
+        MotionHelper.scheduleRecyclerEntrance(binding.homeRecyclerView);
 
         binding.homeRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
@@ -259,11 +267,12 @@ public class HomeActivity extends AppCompatActivity implements
     }
 
     private void setupClickListeners() {
+        MotionHelper.applyPressFeedback(binding.fabAddCategory);
         binding.fabAddCategory.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, AddCatalogueActivity.class)));
+                MotionHelper.startActivityTransition(this, new Intent(HomeActivity.this, AddCatalogueActivity.class)));
 
         binding.profileIcon.setOnClickListener(v ->
-                startActivity(new Intent(HomeActivity.this, ProfileActivity.class)));
+                MotionHelper.startActivityTransition(this, new Intent(HomeActivity.this, ProfileActivity.class)));
 
         binding.previewIcon.setOnClickListener(v -> openStorefrontPreview());
         binding.moreActionsButton.setOnClickListener(v -> showOverflowBottomSheet());
@@ -280,9 +289,11 @@ public class HomeActivity extends AppCompatActivity implements
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 currentQuery = s == null ? "" : s.toString();
-                binding.clearSearchButton.setVisibility(
-                        currentQuery.trim().isEmpty() ? View.GONE : View.VISIBLE
-                );
+                if (currentQuery.trim().isEmpty()) {
+                    MotionHelper.crossfade(null, binding.clearSearchButton);
+                } else {
+                    MotionHelper.crossfade(binding.clearSearchButton, null);
+                }
                 applyCatalogueFilterAndSort();
             }
 
@@ -312,6 +323,19 @@ public class HomeActivity extends AppCompatActivity implements
         boolean isEmpty = filtered.isEmpty();
         boolean isFilteredEmpty = isEmpty && !allCatalogues.isEmpty();
         emptyAdapter.updateState(isEmpty, isFilteredEmpty);
+        if (isEmpty && !isFilteredEmpty) {
+            if (binding.fabAddCategory.isLaidOut()) {
+                MotionHelper.crossfade(null, binding.fabAddCategory);
+            } else {
+                binding.fabAddCategory.setVisibility(View.GONE);
+            }
+        } else {
+            if (binding.fabAddCategory.isLaidOut()) {
+                MotionHelper.crossfade(binding.fabAddCategory, null);
+            } else {
+                binding.fabAddCategory.setVisibility(View.VISIBLE);
+            }
+        }
     }
 
     private String getSortLabel(CatalogueFilterHelper.SortOrder sortOrder) {
@@ -336,7 +360,11 @@ public class HomeActivity extends AppCompatActivity implements
             Toast.makeText(this, R.string.home_store_handle_missing_share, Toast.LENGTH_SHORT).show();
             return;
         }
-        String url = "https://" + currentStoreHandle + "." + BuildConfig.STOREFRONT_BASE_DOMAIN;
+        String url = HomeStoreHelper.buildStorefrontUrl(currentStoreHandle, BuildConfig.STOREFRONT_BASE_DOMAIN);
+        if (url.isEmpty()) {
+            Toast.makeText(this, R.string.home_store_handle_missing_share, Toast.LENGTH_SHORT).show();
+            return;
+        }
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType("text/plain");
         shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.home_share_subject));
@@ -453,7 +481,7 @@ public class HomeActivity extends AppCompatActivity implements
         Glide.with(this).clear(binding.profileIcon);
         binding.profileIcon.setImageResource(R.drawable.ic_person);
         binding.profileIcon.setImageTintList(
-                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.md_theme_onPrimary))
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.brand_header_on_surface))
         );
         int paddingPx = Math.round(12 * getResources().getDisplayMetrics().density);
         binding.profileIcon.setPadding(paddingPx, paddingPx, paddingPx, paddingPx);
@@ -607,7 +635,7 @@ public class HomeActivity extends AppCompatActivity implements
         intent.putExtra("CATALOGUE_ID", catalogue.getId());
         intent.putExtra("CATALOGUE_NAME", catalogue.getName());
         intent.putExtra("STORE_HANDLE", currentStoreHandle);
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
     }
 
     @Override
@@ -620,6 +648,7 @@ public class HomeActivity extends AppCompatActivity implements
         BottomSheetCatalogueActionsBinding sheetBinding =
                 BottomSheetCatalogueActionsBinding.inflate(getLayoutInflater());
         dialog.setContentView(sheetBinding.getRoot());
+        EdgeToEdgeHelper.applyBottomInsetPadding(sheetBinding.getRoot());
 
         String title = catalogue.getName();
         if (title != null && !title.trim().isEmpty()) {
@@ -646,6 +675,7 @@ public class HomeActivity extends AppCompatActivity implements
         BottomSheetHomeFilterBinding sheetBinding =
                 BottomSheetHomeFilterBinding.inflate(getLayoutInflater());
         dialog.setContentView(sheetBinding.getRoot());
+        EdgeToEdgeHelper.applyBottomInsetPadding(sheetBinding.getRoot());
 
         switch (currentSortOrder) {
             case OLDEST:
@@ -685,6 +715,7 @@ public class HomeActivity extends AppCompatActivity implements
         BottomSheetHomeOverflowBinding sheetBinding =
                 BottomSheetHomeOverflowBinding.inflate(getLayoutInflater());
         dialog.setContentView(sheetBinding.getRoot());
+        EdgeToEdgeHelper.applyBottomInsetPadding(sheetBinding.getRoot());
 
         sheetBinding.actionShareStore.setOnClickListener(v -> {
             dialog.dismiss();
@@ -698,7 +729,24 @@ public class HomeActivity extends AppCompatActivity implements
 
         sheetBinding.actionRewardsConfig.setOnClickListener(v -> {
             dialog.dismiss();
-            startActivity(new Intent(HomeActivity.this, RewardsConfigActivity.class));
+            MotionHelper.startActivityTransition(
+                    this,
+                    new Intent(HomeActivity.this, RewardsConfigActivity.class)
+            );
+        });
+
+        String currentThemeMode = ThemeHelper.getSavedThemeMode(this);
+        int themeLabelRes = R.string.home_overflow_theme_auto;
+        if (ThemeHelper.MODE_LIGHT.equals(currentThemeMode)) {
+            themeLabelRes = R.string.home_overflow_theme_light;
+        } else if (ThemeHelper.MODE_DARK.equals(currentThemeMode)) {
+            themeLabelRes = R.string.home_overflow_theme_dark;
+        }
+        sheetBinding.themeModeBadge.setText(themeLabelRes);
+        sheetBinding.actionThemeMode.setOnClickListener(v -> {
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+            dialog.dismiss();
+            showThemePickerDialog();
         });
 
         sheetBinding.actionSignOut.setOnClickListener(v -> {
@@ -707,6 +755,35 @@ public class HomeActivity extends AppCompatActivity implements
         });
 
         dialog.show();
+    }
+
+    private void showThemePickerDialog() {
+        final String[] modes = {
+                ThemeHelper.MODE_SYSTEM,
+                ThemeHelper.MODE_LIGHT,
+                ThemeHelper.MODE_DARK
+        };
+        final String[] labels = {
+                getString(R.string.home_overflow_theme_auto),
+                getString(R.string.home_overflow_theme_light),
+                getString(R.string.home_overflow_theme_dark)
+        };
+        String current = ThemeHelper.getSavedThemeMode(this);
+        int checkedIndex = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i].equals(current)) {
+                checkedIndex = i;
+                break;
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.home_overflow_theme)
+                .setSingleChoiceItems(labels, checkedIndex, (d, which) -> {
+                    ThemeHelper.saveAndApplyThemeMode(this, modes[which]);
+                    d.dismiss();
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void showDeleteCatalogueConfirmation(Catalogue catalogue) {
@@ -756,7 +833,7 @@ public class HomeActivity extends AppCompatActivity implements
         }
         Intent intent = new Intent(this, PaymentAdminActivity.class);
         intent.putExtra("STORE_HANDLE", currentStoreHandle.trim().toLowerCase(Locale.ROOT));
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
     }
 
     private void openStorefrontPreview() {
@@ -764,7 +841,11 @@ public class HomeActivity extends AppCompatActivity implements
             Toast.makeText(this, R.string.home_store_handle_missing_preview, Toast.LENGTH_LONG).show();
             return;
         }
-        String url = "https://" + currentStoreHandle + "." + BuildConfig.STOREFRONT_BASE_DOMAIN;
+        String url = HomeStoreHelper.buildStorefrontUrl(currentStoreHandle, BuildConfig.STOREFRONT_BASE_DOMAIN);
+        if (url.isEmpty()) {
+            Toast.makeText(this, R.string.home_store_handle_missing_preview, Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             startActivity(browserIntent);
@@ -782,13 +863,18 @@ public class HomeActivity extends AppCompatActivity implements
                 .show();
     }
 
+    @SuppressWarnings("deprecation") // Legacy GMS GoogleSignIn fallback cleanup during sign-out
     private void signOutAndGoToLogin() {
         detachCatalogueListener();
         detachRequestCountListener();
 
-        if (currentStoreHandle != null && !currentStoreHandle.isEmpty()) {
-            FirebaseMessaging.getInstance().unsubscribeFromTopic("admin_orders_" + currentStoreHandle);
-            FirebaseMessaging.getInstance().unsubscribeFromTopic("admin_new_users_" + currentStoreHandle);
+        String ordersTopic = HomeStoreHelper.buildOrdersTopic(currentStoreHandle);
+        String usersTopic = HomeStoreHelper.buildNewUsersTopic(currentStoreHandle);
+        if (!ordersTopic.isEmpty()) {
+            FirebaseMessaging.getInstance().unsubscribeFromTopic(ordersTopic);
+        }
+        if (!usersTopic.isEmpty()) {
+            FirebaseMessaging.getInstance().unsubscribeFromTopic(usersTopic);
         }
 
         try {
@@ -806,7 +892,7 @@ public class HomeActivity extends AppCompatActivity implements
 
         Intent intent = new Intent(HomeActivity.this, SignInActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
         finish();
     }
 
@@ -821,17 +907,17 @@ public class HomeActivity extends AppCompatActivity implements
 
     @Override
     public void onOrdersCardClick() {
-        startActivity(new Intent(this, OrdersActivity.class));
+        MotionHelper.startActivityTransition(this, new Intent(this, OrdersActivity.class));
     }
 
     @Override
     public void onRequestsCardClick() {
-        startActivity(new Intent(this, UserRequestsActivity.class));
+        MotionHelper.startActivityTransition(this, new Intent(this, UserRequestsActivity.class));
     }
 
     @Override
     public void onAnalyticsCardClick() {
-        startActivity(new Intent(this, AnalyticsActivity.class));
+        MotionHelper.startActivityTransition(this, new Intent(this, AnalyticsActivity.class));
     }
 
     @Override
@@ -841,13 +927,13 @@ public class HomeActivity extends AppCompatActivity implements
 
     @Override
     public void onRewardClaimsCardClick() {
-        startActivity(new Intent(this, RewardClaimRequestsActivity.class));
+        MotionHelper.startActivityTransition(this, new Intent(this, RewardClaimRequestsActivity.class));
     }
 
     @Override
     public void onShareStoreBannerClick() {
         if (currentStoreHandle == null || currentStoreHandle.isEmpty()) {
-            startActivity(new Intent(this, EditProfileActivity.class));
+            MotionHelper.startActivityTransition(this, new Intent(this, EditProfileActivity.class));
         } else {
             shareStoreUrl();
         }
@@ -856,12 +942,12 @@ public class HomeActivity extends AppCompatActivity implements
     @Override
     public void onCopyStoreLinkClick() {
         if (currentStoreHandle == null || currentStoreHandle.isEmpty()) {
-            startActivity(new Intent(this, EditProfileActivity.class));
+            MotionHelper.startActivityTransition(this, new Intent(this, EditProfileActivity.class));
             return;
         }
-        String url = "https://" + currentStoreHandle + "." + BuildConfig.STOREFRONT_BASE_DOMAIN;
+        String url = HomeStoreHelper.buildStorefrontUrl(currentStoreHandle, BuildConfig.STOREFRONT_BASE_DOMAIN);
         ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        if (clipboard != null) {
+        if (clipboard != null && !url.isEmpty()) {
             clipboard.setPrimaryClip(ClipData.newPlainText("store_url", url));
             Toast.makeText(this, R.string.home_store_link_copied, Toast.LENGTH_SHORT).show();
         }
@@ -882,6 +968,6 @@ public class HomeActivity extends AppCompatActivity implements
 
     @Override
     public void onNewCategoryClick() {
-        startActivity(new Intent(this, AddCatalogueActivity.class));
+        MotionHelper.startActivityTransition(this, new Intent(this, AddCatalogueActivity.class));
     }
 }

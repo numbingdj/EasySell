@@ -22,25 +22,19 @@
             android:gravity="center_vertical"
             android:layout_marginBottom="@dimen/spacing_md">
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                app:cardCornerRadius="@dimen/radius_md"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainer">
-                <ImageView
-                    android:id="@+id/img_product"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:contentDescription="@string/cd_product_image"
-                    android:src="@drawable/ic_image_placeholder" />
-            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/img_product"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@color/md_theme_surfaceContainer"
+                android:contentDescription="@string/cd_product_image"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_image_placeholder"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.EasySell.Medium" />
 
             <TextView
                 android:id="@+id/text_product_title"
-                style="@style/TextHeadline3"
+                style="@style/TextAppearance.EasySell.TitleMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -81,6 +75,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:gravity="end"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold"
                     tools:text="Color: Red" />
@@ -99,10 +94,11 @@
                     android:textColor="?attr/colorOnSurfaceVariant" />
                 <TextView
                     android:id="@+id/text_price_breakdown"
-                    style="@style/TextBody2"
+                    style="@style/TextAppearance.EasySell.Numeric.Medium"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:gravity="end"
                     android:textColor="?attr/colorOnSurface"
                     tools:text="₹1,000 + ₹180 (Tax)" />
             </LinearLayout>
@@ -120,10 +116,11 @@
                     android:textColor="?attr/colorOnSurfaceVariant" />
                 <TextView
                     android:id="@+id/text_quantity_value"
-                    style="@style/TextBody2"
+                    style="@style/TextAppearance.EasySell.Numeric.Medium"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:gravity="end"
                     android:textColor="?attr/colorOnSurface"
                     tools:text="40 Units" />
             </LinearLayout>
@@ -142,7 +139,7 @@
             android:gravity="center_vertical">
 
             <TextView
-                style="@style/TextHeadline3"
+                style="@style/TextAppearance.EasySell.TitleSmall"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -151,10 +148,11 @@
 
             <TextView
                 android:id="@+id/text_line_total"
-                style="@style/TextHeadline2"
+                style="@style/TextAppearance.EasySell.Numeric"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="?attr/colorPrimary"
+                android:textStyle="bold"
                 tools:text="₹47,200" />
         </LinearLayout>
 

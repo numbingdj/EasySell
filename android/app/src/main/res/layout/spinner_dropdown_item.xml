@@ -9,4 +9,6 @@
     android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
     android:textColor="?attr/colorOnSurface"
     android:gravity="center_vertical"
-    android:background="?attr/colorSurfaceContainerLowest" />
+    android:maxLines="2"
+    android:ellipsize="end"
+    android:background="?attr/selectableItemBackground" />

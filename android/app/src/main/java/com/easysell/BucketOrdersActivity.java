@@ -3,7 +3,6 @@ package com.easysell;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
-import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -15,8 +14,12 @@ import com.easysell.databinding.ActivityBucketOrdersBinding;
 import com.easysell.paymentadmin.PaymentAdminRepository;
 import com.easysell.paymentadmin.model.BucketDto;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
+import com.easysell.utils.SearchFilterHelper;
+import com.google.android.material.color.MaterialColors;
 import com.google.firebase.firestore.ListenerRegistration;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +36,7 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
 
     private ActivityBucketOrdersBinding binding;
     private final List<Order> orders = new ArrayList<>();
+    private String currentSearchQuery = "";
     private OrderAdapter adapter;
     private PaymentAdminRepository repository;
     private ListenerRegistration bucketOrdersListener;
@@ -57,7 +61,7 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Collection Account Orders");
+            getSupportActionBar().setTitle(R.string.bucket_orders_title);
         }
 
         storeHandle = normalize(getIntent().getStringExtra(EXTRA_STORE_HANDLE));
@@ -74,11 +78,27 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
         binding.recyclerBucketOrders.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerBucketOrders.setAdapter(adapter);
         binding.recyclerBucketOrders.setHasFixedSize(true);
-        binding.recyclerBucketOrders.setItemAnimator(null); // Prevent flicker during full reloads
+        MotionHelper.configureRecyclerItemAnimator(binding.recyclerBucketOrders);
+
+        binding.swipeRefresh.setColorSchemeColors(MaterialColors.getColor(
+                binding.swipeRefresh, androidx.appcompat.R.attr.colorPrimary));
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            refreshBucketSummary();
+            loadBucketOrders();
+        });
+
+        MotionHelper.bindSearchInput(
+                binding.searchBar.searchInput,
+                binding.searchBar.clearSearch,
+                getString(R.string.bucket_orders_search_hint),
+                query -> {
+                    currentSearchQuery = query;
+                    renderFilteredOrders();
+                }
+        );
 
         binding.buttonRetry.setOnClickListener(v -> loadBucketOrders());
         showBucketSummary();
-        // Don't call loadBucketOrders() here — onStart() handles the first load
     }
 
     @Override
@@ -109,13 +129,17 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
             return;
         }
 
-        binding.progressBar.setVisibility(View.VISIBLE);
+        if (!binding.swipeRefresh.isRefreshing()) {
+            MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
+        }
+        MotionHelper.crossfade(null, binding.recyclerBucketOrders);
+        MotionHelper.crossfade(null, binding.emptyState);
+
         bucketOrdersListener = repository.subscribeBucketOrders(storeHandle, bucketId, new PaymentAdminRepository.ResultCallback<List<Order>>() {
             @Override
             public void onSuccess(List<Order> data) {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    binding.progressBar.setVisibility(View.GONE);
                     orders.clear();
                     if (data != null) {
                         String filterOrderId = getIntent().getStringExtra("FILTER_ORDER_ID");
@@ -130,8 +154,7 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
                             orders.addAll(data);
                         }
                     }
-                    adapter.notifyDataSetChanged();
-                    updateEmptyState();
+                    renderFilteredOrders();
                 });
             }
 
@@ -139,24 +162,35 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
             public void onError(String message, String code) {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    binding.progressBar.setVisibility(View.GONE);
-                    binding.emptyState.setVisibility(View.VISIBLE);
-                    binding.recyclerBucketOrders.setVisibility(View.GONE);
-                    binding.emptyTitle.setText(message != null ? message : "Unable to load orders.");
+                    binding.swipeRefresh.setRefreshing(false);
+                    MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+                    binding.emptyTitle.setText(message != null ? message : getString(R.string.orders_load_error));
                     binding.emptyHint.setText(code != null ? code : "");
+                    MotionHelper.crossfade(binding.emptyState, binding.recyclerBucketOrders);
                 });
             }
         });
     }
 
     private void showBucketSummary() {
-        binding.textBucketTitle.setText(bucketVendorName.isEmpty() ? "Collection Account" : bucketVendorName);
+        binding.textBucketTitle.setText(bucketVendorName.isEmpty() ? getString(R.string.payment_detail_bucket_title) : bucketVendorName);
         if (bucketVendorUpi.isEmpty()) {
             binding.textBucketSubtitle.setText(bucketId);
         } else {
-            binding.textBucketSubtitle.setText(bucketVendorUpi + " • " + bucketId);
+            binding.textBucketSubtitle.setText(
+                    getString(R.string.bucket_orders_subtitle_format, bucketVendorUpi, bucketId)
+            );
         }
-        binding.textBucketMeta.setText(String.format(Locale.getDefault(), "Limit %.2f • Reserved %.2f • Collected %.2f", bucketLimitAmount, bucketReservedAmount, bucketCollectedAmount));
+        NumberFormat currency = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+        binding.textBucketMeta.setText(getString(
+                R.string.bucket_orders_meta_format,
+                getString(R.string.payment_bucket_label_limit),
+                currency.format(bucketLimitAmount),
+                getString(R.string.payment_bucket_label_reserved),
+                currency.format(bucketReservedAmount),
+                getString(R.string.payment_bucket_label_collected),
+                currency.format(bucketCollectedAmount)
+        ));
     }
 
     private void refreshBucketSummary() {
@@ -165,7 +199,7 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
         repository.getBucketById(bucketId, new PaymentAdminRepository.ResultCallback<BucketDto>() {
             @Override
             public void onSuccess(BucketDto bucket) {
-                if (bucket == null) return;
+                if (bucket == null || isFinishing() || isDestroyed()) return;
                 bucketVendorName = normalize(bucket.vendorName);
                 bucketVendorUpi = normalize(bucket.vendorUpiId);
                 bucketLimitAmount = bucket.limitAmount;
@@ -181,13 +215,22 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
         });
     }
 
-    private void updateEmptyState() {
-        boolean empty = orders.isEmpty();
-        binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
-        binding.recyclerBucketOrders.setVisibility(empty ? View.GONE : View.VISIBLE);
-        if (empty) {
-            binding.emptyTitle.setText("No orders found for this collection account");
-            binding.emptyHint.setText("When buyers pay into this account, the orders will appear here.");
+    private void renderFilteredOrders() {
+        List<Order> filtered = SearchFilterHelper.filterOrders(orders, currentSearchQuery);
+        adapter.submitList(filtered);
+        binding.swipeRefresh.setRefreshing(false);
+        MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+        if (filtered.isEmpty()) {
+            if (!currentSearchQuery.isEmpty()) {
+                binding.emptyTitle.setText(getString(R.string.bucket_orders_search_empty, currentSearchQuery));
+                binding.emptyHint.setText("");
+            } else {
+                binding.emptyTitle.setText(R.string.bucket_orders_empty_title);
+                binding.emptyHint.setText(R.string.bucket_orders_empty_hint);
+            }
+            MotionHelper.crossfade(binding.emptyState, binding.recyclerBucketOrders);
+        } else {
+            MotionHelper.crossfade(binding.recyclerBucketOrders, binding.emptyState);
         }
     }
 
@@ -204,7 +247,7 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
         Intent intent = new Intent(this, OrderDetailActivity.class);
         intent.putExtra("ORDER_ID", order.getId());
         intent.putExtra("IS_PAYMENT_ORDER", true);
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
     }
 
     @Override

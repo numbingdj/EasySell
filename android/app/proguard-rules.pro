@@ -20,11 +20,12 @@
 -keep class com.easysell.UserRequest { *; }
 -keep class com.easysell.RewardClaimRequest { *; }
 
-# Keep @Keep annotated members
+# Keep @Keep annotated members & ViewModels instantiated by ViewModelProvider
 -keep @androidx.annotation.Keep class * { *; }
 -keepclassmembers class * {
   @androidx.annotation.Keep *;
 }
+-keep class com.easysell.viewmodel.** { <init>(...); }
 
 # Suppress harmless warnings from third-party libraries
 -dontwarn okhttp3.**

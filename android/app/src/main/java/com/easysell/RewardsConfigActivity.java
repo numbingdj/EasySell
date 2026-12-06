@@ -10,18 +10,21 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.easysell.databinding.ActivityRewardsConfigBinding;
+import com.easysell.databinding.DialogAddRewardBinding;
 import com.easysell.databinding.ItemRewardBinding;
 import com.easysell.paymentadmin.PaymentAdminRepository;
 import com.easysell.paymentadmin.model.StoreClaimSyncResult;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.color.MaterialColors;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -31,7 +34,9 @@ import com.google.firebase.firestore.SetOptions;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 public class RewardsConfigActivity extends AppCompatActivity {
@@ -42,12 +47,11 @@ public class RewardsConfigActivity extends AppCompatActivity {
     private String userId;
     private String storeHandle = "";
 
-    private List<Map<String, Object>> rewardItems = new ArrayList<>();
+    private final List<Map<String, Object>> rewardItems = new ArrayList<>();
     private RewardAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
         EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
         binding = ActivityRewardsConfigBinding.inflate(getLayoutInflater());
@@ -59,37 +63,65 @@ public class RewardsConfigActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
         paymentAdminRepository = new PaymentAdminRepository();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) { finish(); return; }
+        if (user == null) {
+            finish();
+            return;
+        }
         userId = user.getUid();
 
-        binding.toolbar.setNavigationOnClickListener(v -> finish());
+        binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         binding.btnAddReward.setOnClickListener(v -> showAddRewardDialog());
         binding.btnSave.setOnClickListener(v -> saveConfig());
+        MotionHelper.applyPressFeedback(binding.btnAddReward, binding.btnSave);
 
         setupRecyclerView();
         setupPreviewUpdater();
+        setupSwipeRefresh();
+        MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
+        binding.scrollContent.setVisibility(View.GONE);
         loadConfig();
     }
 
+    private void setupSwipeRefresh() {
+        binding.swipeRefresh.setColorSchemeColors(MaterialColors.getColor(
+                binding.swipeRefresh, androidx.appcompat.R.attr.colorPrimary));
+        binding.swipeRefresh.setOnRefreshListener(this::loadConfig);
+    }
+
     private void setupRecyclerView() {
-        adapter = new RewardAdapter(rewardItems,
-                (position) -> { // Delete
-                    rewardItems.remove(position);
-                    adapter.notifyItemRemoved(position);
-                    updateEmptyState();
+        adapter = new RewardAdapter(
+                position -> {
+                    if (position >= 0 && position < rewardItems.size()) {
+                        rewardItems.remove(position);
+                        submitRewardSnapshot();
+                        updateEmptyState();
+                    }
                 },
-                (position, active) -> { // Toggle
-                    rewardItems.get(position).put("active", active);
+                (position, active) -> {
+                    if (position >= 0 && position < rewardItems.size()) {
+                        rewardItems.get(position).put("active", active);
+                    }
                 }
         );
         binding.rvRewards.setLayoutManager(new LinearLayoutManager(this));
         binding.rvRewards.setAdapter(adapter);
+        MotionHelper.configureRecyclerItemAnimator(binding.rvRewards);
+    }
+
+    private void submitRewardSnapshot() {
+        List<Map<String, Object>> snapshot = new ArrayList<>(rewardItems.size());
+        for (Map<String, Object> item : rewardItems) {
+            snapshot.add(new HashMap<>(item));
+        }
+        adapter.submitList(snapshot);
     }
 
     private void setupPreviewUpdater() {
         binding.etPointsPerRupee.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
-            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
+                binding.tilPointsPerRupee.setError(null);
+            }
             @Override
             public void afterTextChanged(Editable s) {
                 updatePreview();
@@ -99,21 +131,24 @@ public class RewardsConfigActivity extends AppCompatActivity {
 
     private void updatePreview() {
         try {
-            double rate = Double.parseDouble(binding.etPointsPerRupee.getText().toString());
-            int earned = (int)(1000 * rate);
-            binding.tvPreview.setText("₹1000 spent → " + earned + " points earned");
+            String raw = binding.etPointsPerRupee.getText() != null
+                    ? binding.etPointsPerRupee.getText().toString().trim() : "";
+            double rate = Double.parseDouble(raw);
+            int earned = (int) (1000 * rate);
+            binding.tvPreview.setText(getString(R.string.rewards_example_preview_format, earned));
         } catch (NumberFormatException e) {
-            binding.tvPreview.setText("₹1000 spent → ? points earned");
+            binding.tvPreview.setText(R.string.rewards_example_preview_empty);
         }
     }
 
     private void loadConfig() {
         db.collection("users").document(userId).get()
                 .addOnSuccessListener(doc -> {
+                    if (isFinishing() || isDestroyed()) return;
                     if (doc.exists()) {
                         String handle = doc.getString("storeHandle");
                         if (handle != null) {
-                            storeHandle = handle.trim().toLowerCase();
+                            storeHandle = handle.trim().toLowerCase(Locale.ROOT);
                         }
                         Double ppr = doc.getDouble("rewardsPointsPerRupee");
                         Long minR = doc.getLong("rewardsMinRedeem");
@@ -133,24 +168,41 @@ public class RewardsConfigActivity extends AppCompatActivity {
         db.collection("users").document(userId).collection("reward_items")
                 .get()
                 .addOnSuccessListener(snap -> {
+                    if (isFinishing() || isDestroyed()) return;
                     rewardItems.clear();
                     for (DocumentSnapshot d : snap.getDocuments()) {
-                        Map<String, Object> item = new HashMap<>(d.getData());
-                        item.put("id", d.getId());
-                        rewardItems.add(item);
+                        if (d.getData() != null) {
+                            Map<String, Object> item = new HashMap<>(d.getData());
+                            item.put("id", d.getId());
+                            rewardItems.add(item);
+                        }
                     }
-                    adapter.notifyDataSetChanged();
+                    submitRewardSnapshot();
                     updateEmptyState();
+                    binding.swipeRefresh.setRefreshing(false);
+                    MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+                    MotionHelper.crossfade(binding.scrollContent, null);
+                })
+                .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    binding.swipeRefresh.setRefreshing(false);
+                    MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+                    MotionHelper.crossfade(binding.scrollContent, null);
+                    Toast.makeText(this, getString(R.string.rewards_load_items_failed, e.getMessage()), Toast.LENGTH_SHORT).show();
                 });
     }
 
     private void saveConfig() {
-        String pprStr = binding.etPointsPerRupee.getText().toString().trim();
-        String minStr = binding.etMinRedeem.getText().toString().trim();
-        String wbStr = binding.etWelcomeBonus.getText().toString().trim();
+        String pprStr = binding.etPointsPerRupee.getText() != null
+                ? binding.etPointsPerRupee.getText().toString().trim() : "";
+        String minStr = binding.etMinRedeem.getText() != null
+                ? binding.etMinRedeem.getText().toString().trim() : "";
+        String wbStr = binding.etWelcomeBonus.getText() != null
+                ? binding.etWelcomeBonus.getText().toString().trim() : "";
 
         if (pprStr.isEmpty()) {
-            Toast.makeText(this, "Points per rupee is required", Toast.LENGTH_SHORT).show();
+            binding.tilPointsPerRupee.setError(getString(R.string.rewards_error_rate_required));
+            Toast.makeText(this, R.string.rewards_error_rate_required, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -160,7 +212,7 @@ public class RewardsConfigActivity extends AppCompatActivity {
             config.put("rewardsMinRedeem", minStr.isEmpty() ? 0 : Long.parseLong(minStr));
             config.put("rewardsWelcomeBonus", wbStr.isEmpty() ? 0 : Long.parseLong(wbStr));
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Please enter valid numeric values.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.rewards_error_invalid_numbers, Toast.LENGTH_SHORT).show();
             return;
         }
         config.put("rewardsAllowCheckoutRedeem", binding.switchCheckoutRedeem.isChecked());
@@ -170,13 +222,14 @@ public class RewardsConfigActivity extends AppCompatActivity {
 
         db.collection("users").document(userId).set(config, SetOptions.merge())
                 .addOnSuccessListener(v -> {
-                    // Save reward items and sync storefront rewards metadata
+                    if (isFinishing() || isDestroyed()) return;
                     saveRewardItems(config);
                 })
                 .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
                     binding.btnSave.setEnabled(true);
                     binding.btnSave.setText(getString(R.string.rewards_save_settings));
-                    Toast.makeText(this, "Failed to save: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.rewards_save_failed, e.getMessage()), Toast.LENGTH_SHORT).show();
                 });
     }
 
@@ -184,6 +237,7 @@ public class RewardsConfigActivity extends AppCompatActivity {
         db.collection("users").document(userId).collection("reward_items")
                 .get()
                 .addOnSuccessListener(snap -> {
+                    if (isFinishing() || isDestroyed()) return;
                     com.google.firebase.firestore.WriteBatch batch = db.batch();
                     for (DocumentSnapshot d : snap.getDocuments()) {
                         batch.delete(d.getReference());
@@ -215,9 +269,10 @@ public class RewardsConfigActivity extends AppCompatActivity {
                                             @Override
                                             public void onSuccess(StoreClaimSyncResult data) {
                                                 runOnUiThread(() -> {
+                                                    if (isFinishing() || isDestroyed()) return;
                                                     binding.btnSave.setEnabled(true);
                                                     binding.btnSave.setText(getString(R.string.rewards_save_settings));
-                                                    Toast.makeText(RewardsConfigActivity.this, "Rewards saved!", Toast.LENGTH_SHORT).show();
+                                                    Toast.makeText(RewardsConfigActivity.this, R.string.rewards_saved_success, Toast.LENGTH_SHORT).show();
                                                     finish();
                                                 });
                                             }
@@ -225,94 +280,121 @@ public class RewardsConfigActivity extends AppCompatActivity {
                                             @Override
                                             public void onError(String message, String code) {
                                                 runOnUiThread(() -> {
+                                                    if (isFinishing() || isDestroyed()) return;
                                                     binding.btnSave.setEnabled(true);
                                                     binding.btnSave.setText(getString(R.string.rewards_save_settings));
-                                                    Toast.makeText(RewardsConfigActivity.this, "Rewards saved locally (storefront sync pending: " + message + ")", Toast.LENGTH_LONG).show();
+                                                    Toast.makeText(
+                                                            RewardsConfigActivity.this,
+                                                            getString(R.string.rewards_saved_sync_pending, message),
+                                                            Toast.LENGTH_LONG
+                                                    ).show();
                                                     finish();
                                                 });
                                             }
                                         });
                             })
                             .addOnFailureListener(e -> {
+                                if (isFinishing() || isDestroyed()) return;
                                 binding.btnSave.setEnabled(true);
                                 binding.btnSave.setText(getString(R.string.rewards_save_settings));
-                                Toast.makeText(this, "Failed to save rewards: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(this, getString(R.string.rewards_save_items_failed, e.getMessage()), Toast.LENGTH_SHORT).show();
                             });
                 })
                 .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
                     binding.btnSave.setEnabled(true);
                     binding.btnSave.setText(getString(R.string.rewards_save_settings));
-                    Toast.makeText(this, "Failed to load rewards: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.rewards_load_items_failed, e.getMessage()), Toast.LENGTH_SHORT).show();
                 });
     }
 
     private void showAddRewardDialog() {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
-        View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_reward, null);
-        dialog.setContentView(view);
+        DialogAddRewardBinding dialogBinding = DialogAddRewardBinding.inflate(getLayoutInflater());
+        dialog.setContentView(dialogBinding.getRoot());
+        EdgeToEdgeHelper.applyImeAndBottomInsetPadding(dialogBinding.getRoot());
         try {
-            dialog.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
-        } catch (Exception e) { /* safe fallback */ }
+            dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        } catch (Exception ignored) {
+        }
 
-        TextInputEditText etTitle = view.findViewById(R.id.et_reward_title);
-        TextInputEditText etDesc = view.findViewById(R.id.et_reward_description);
-        TextInputEditText etPoints = view.findViewById(R.id.et_reward_points);
-        TextInputEditText etValue = view.findViewById(R.id.et_reward_value);
-        TextInputLayout tilValue = view.findViewById(R.id.til_reward_value);
-        ChipGroup chipGroup = view.findViewById(R.id.chip_group_type);
+        MotionHelper.applyPressFeedback(dialogBinding.btnAddReward);
 
         final String[] selectedType = {"custom"};
 
-        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+        dialogBinding.etRewardTitle.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                dialogBinding.tilRewardTitle.setError(null);
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        dialogBinding.etRewardPoints.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                dialogBinding.tilRewardPoints.setError(null);
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        dialogBinding.chipGroupType.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) return;
             int id = checkedIds.get(0);
             if (id == R.id.chip_custom) {
                 selectedType[0] = "custom";
-                tilValue.setVisibility(View.GONE);
+                MotionHelper.crossfade(null, dialogBinding.tilRewardValue);
             } else if (id == R.id.chip_percent_off) {
                 selectedType[0] = "percent_off";
-                tilValue.setVisibility(View.VISIBLE);
-                tilValue.setHint("Percentage off");
+                dialogBinding.tilRewardValue.setHint(getString(R.string.rewards_dialog_hint_percent_off));
+                MotionHelper.crossfade(dialogBinding.tilRewardValue, null);
             } else if (id == R.id.chip_flat_off) {
                 selectedType[0] = "flat_off";
-                tilValue.setVisibility(View.VISIBLE);
-                tilValue.setHint("Amount (₹)");
+                dialogBinding.tilRewardValue.setHint(getString(R.string.rewards_dialog_hint_flat_off));
+                MotionHelper.crossfade(dialogBinding.tilRewardValue, null);
             } else if (id == R.id.chip_free_shipping) {
                 selectedType[0] = "free_shipping";
-                tilValue.setVisibility(View.GONE);
+                MotionHelper.crossfade(null, dialogBinding.tilRewardValue);
             }
         });
 
-        view.findViewById(R.id.btn_add_reward).setOnClickListener(v -> {
-            String title = etTitle.getText().toString().trim();
-            String points = etPoints.getText().toString().trim();
+        dialogBinding.btnAddReward.setOnClickListener(v -> {
+            String title = dialogBinding.etRewardTitle.getText() != null
+                    ? dialogBinding.etRewardTitle.getText().toString().trim() : "";
+            String points = dialogBinding.etRewardPoints.getText() != null
+                    ? dialogBinding.etRewardPoints.getText().toString().trim() : "";
+            String desc = dialogBinding.etRewardDescription.getText() != null
+                    ? dialogBinding.etRewardDescription.getText().toString().trim() : "";
+            String valueStr = dialogBinding.etRewardValue.getText() != null
+                    ? dialogBinding.etRewardValue.getText().toString().trim() : "";
 
             if (title.isEmpty()) {
-                Toast.makeText(this, "Please enter a reward name", Toast.LENGTH_SHORT).show();
+                dialogBinding.tilRewardTitle.setError(getString(R.string.rewards_error_name_required));
+                Toast.makeText(this, R.string.rewards_error_name_required, Toast.LENGTH_SHORT).show();
                 return;
             }
             if (points.isEmpty()) {
-                Toast.makeText(this, "Please enter points required", Toast.LENGTH_SHORT).show();
+                dialogBinding.tilRewardPoints.setError(getString(R.string.rewards_error_points_required));
+                Toast.makeText(this, R.string.rewards_error_points_required, Toast.LENGTH_SHORT).show();
                 return;
             }
 
             Map<String, Object> reward = new HashMap<>();
             reward.put("id", UUID.randomUUID().toString());
             reward.put("title", title);
-            reward.put("description", etDesc.getText().toString().trim());
+            reward.put("description", desc);
             try {
                 reward.put("pointsCost", Long.parseLong(points));
-                String valueStr = etValue.getText().toString().trim();
                 reward.put("value", valueStr.isEmpty() ? 0.0 : Double.parseDouble(valueStr));
             } catch (NumberFormatException e) {
-                Toast.makeText(this, "Please enter valid numbers for points and value.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.rewards_error_invalid_points_value, Toast.LENGTH_SHORT).show();
                 return;
             }
             reward.put("type", selectedType[0]);
             reward.put("active", true);
 
             rewardItems.add(reward);
-            adapter.notifyItemInserted(rewardItems.size() - 1);
+            submitRewardSnapshot();
             updateEmptyState();
             dialog.dismiss();
         });
@@ -321,21 +403,36 @@ public class RewardsConfigActivity extends AppCompatActivity {
     }
 
     private void updateEmptyState() {
-        binding.emptyRewards.setVisibility(rewardItems.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.rvRewards.setVisibility(rewardItems.isEmpty() ? View.GONE : View.VISIBLE);
+        if (rewardItems.isEmpty()) {
+            MotionHelper.crossfade(binding.emptyRewards, binding.rvRewards);
+        } else {
+            MotionHelper.crossfade(binding.rvRewards, binding.emptyRewards);
+        }
     }
 
     // --- Inner Adapter ---
-    static class RewardAdapter extends RecyclerView.Adapter<RewardAdapter.VH> {
-        private final List<Map<String, Object>> items;
+    private static final DiffUtil.ItemCallback<Map<String, Object>> REWARD_DIFF =
+            new DiffUtil.ItemCallback<Map<String, Object>>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull Map<String, Object> oldItem, @NonNull Map<String, Object> newItem) {
+                    return Objects.equals(oldItem.get("id"), newItem.get("id"));
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull Map<String, Object> oldItem, @NonNull Map<String, Object> newItem) {
+                    return Objects.equals(oldItem, newItem);
+                }
+            };
+
+    static class RewardAdapter extends ListAdapter<Map<String, Object>, RewardAdapter.VH> {
         private final OnDeleteListener deleteListener;
         private final OnToggleListener toggleListener;
 
         interface OnDeleteListener { void onDelete(int position); }
         interface OnToggleListener { void onToggle(int position, boolean active); }
 
-        RewardAdapter(List<Map<String, Object>> items, OnDeleteListener del, OnToggleListener tog) {
-            this.items = items;
+        RewardAdapter(OnDeleteListener del, OnToggleListener tog) {
+            super(REWARD_DIFF);
             this.deleteListener = del;
             this.toggleListener = tog;
         }
@@ -350,33 +447,47 @@ public class RewardsConfigActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
-            Map<String, Object> item = items.get(position);
-            h.itemBinding.tvRewardTitle.setText((String) item.getOrDefault("title", "Untitled"));
+            Map<String, Object> item = getItem(position);
+            android.content.Context context = h.itemView.getContext();
 
-            String type = (String) item.getOrDefault("type", "custom");
-            String typeLabel;
+            Object titleObj = item.get("title");
+            h.itemBinding.tvRewardTitle.setText(titleObj != null
+                    ? String.valueOf(titleObj)
+                    : context.getString(R.string.rewards_item_untitled));
+
+            String type = item.get("type") != null ? String.valueOf(item.get("type")) : "custom";
+            int typeLabelRes;
             switch (type) {
-                case "percent_off": typeLabel = "Percentage Off"; break;
-                case "flat_off": typeLabel = "₹ Off"; break;
-                case "free_shipping": typeLabel = "Free Shipping"; break;
-                default: typeLabel = "Custom Reward"; break;
+                case "percent_off":
+                    typeLabelRes = R.string.rewards_type_percent_label;
+                    break;
+                case "flat_off":
+                    typeLabelRes = R.string.rewards_type_flat_label;
+                    break;
+                case "free_shipping":
+                    typeLabelRes = R.string.rewards_type_shipping_label;
+                    break;
+                default:
+                    typeLabelRes = R.string.rewards_type_custom_label;
+                    break;
             }
-            h.itemBinding.tvRewardType.setText(typeLabel);
+            h.itemBinding.tvRewardType.setText(typeLabelRes);
 
-            Long pts = item.get("pointsCost") instanceof Long ? (Long) item.get("pointsCost") : 0L;
-            h.itemBinding.tvPointsCost.setText(pts + " points");
+            long pts = item.get("pointsCost") instanceof Number
+                    ? ((Number) item.get("pointsCost")).longValue() : 0L;
+            h.itemBinding.tvPointsCost.setText(context.getString(R.string.rewards_item_points_format, pts));
 
-            String desc = (String) item.getOrDefault("description", "");
-            if (desc != null && !desc.isEmpty()) {
+            String desc = item.get("description") != null ? String.valueOf(item.get("description")) : "";
+            if (!desc.isEmpty()) {
                 h.itemBinding.tvRewardDescription.setText(desc);
                 h.itemBinding.tvRewardDescription.setVisibility(View.VISIBLE);
             } else {
                 h.itemBinding.tvRewardDescription.setVisibility(View.GONE);
             }
 
-            Boolean active = (Boolean) item.getOrDefault("active", true);
+            Boolean active = item.get("active") instanceof Boolean ? (Boolean) item.get("active") : Boolean.TRUE;
             h.itemBinding.switchActive.setOnCheckedChangeListener(null);
-            h.itemBinding.switchActive.setChecked(active != null && active);
+            h.itemBinding.switchActive.setChecked(Boolean.TRUE.equals(active));
             h.itemBinding.switchActive.setOnCheckedChangeListener((b, c) -> {
                 int pos = h.getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) toggleListener.onToggle(pos, c);
@@ -388,14 +499,13 @@ public class RewardsConfigActivity extends AppCompatActivity {
             });
         }
 
-        @Override public int getItemCount() { return items.size(); }
-
         static class VH extends RecyclerView.ViewHolder {
             final ItemRewardBinding itemBinding;
 
             VH(ItemRewardBinding itemBinding) {
                 super(itemBinding.getRoot());
                 this.itemBinding = itemBinding;
+                MotionHelper.applyPressFeedback(itemBinding.btnDelete);
             }
         }
     }

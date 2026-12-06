@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -12,5 +13,18 @@
         android:layout_height="match_parent"
         android:contentDescription="@string/product_cd_fullscreen_image"
         android:scaleType="fitCenter" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_close"
+        style="@style/ButtonIcon"
+        android:layout_width="@dimen/touch_target_min"
+        android:layout_height="@dimen/touch_target_min"
+        android:layout_gravity="top|end"
+        android:layout_margin="@dimen/spacing_lg"
+        android:contentDescription="@string/cd_close"
+        app:backgroundTint="@color/media_viewer_scrim"
+        app:cornerRadius="@dimen/radius_full"
+        app:icon="@drawable/ic_close"
+        app:iconTint="@color/media_viewer_onSurface" />
 
 </FrameLayout>

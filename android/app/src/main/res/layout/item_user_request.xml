@@ -21,25 +21,22 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <FrameLayout
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/img_avatar_placeholder"
                 android:layout_width="48dp"
-                android:layout_height="48dp">
-
-                <ImageView
-                    android:id="@+id/img_avatar_placeholder"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/circle_bg_light_primary"
-                    android:contentDescription="@string/requests_cd_avatar"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_person"
-                    app:tint="?attr/colorOnPrimaryContainer" />
-            </FrameLayout>
+                android:layout_height="48dp"
+                android:background="@drawable/circle_bg_light_primary"
+                android:contentDescription="@string/requests_cd_avatar"
+                android:padding="10dp"
+                android:src="@drawable/ic_person"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.EasySell.Circle"
+                app:tint="?attr/colorOnPrimaryContainer" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_lg"
+                android:layout_marginEnd="@dimen/spacing_sm"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -64,23 +61,23 @@
                     android:paddingVertical="2dp"
                     android:textAppearance="@style/TextAppearance.EasySell.LabelSmall"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    tools:text="BUYER" />
+                    tools:text="Buyer" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/text_request_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                android:textAppearance="@style/TextAppearance.EasySell.Numeric.Small"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Nov 21" />
         </LinearLayout>
 
-        <View
+        <com.google.android.material.divider.MaterialDivider
             android:layout_width="match_parent"
-            android:layout_height="1dp"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/spacing_md"
-            android:background="?attr/colorOutlineVariant" />
+            app:dividerColor="?attr/colorOutlineVariant" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -103,8 +100,9 @@
 
                 <TextView
                     android:id="@+id/text_email"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
@@ -127,8 +125,10 @@
 
                 <TextView
                     android:id="@+id/text_phone"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFeatureSettings="tnum"
                     android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                     android:textColor="?attr/colorOnSurface"
                     tools:text="+91 9000000000" />
@@ -149,9 +149,11 @@
 
                 <TextView
                     android:id="@+id/text_gst"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="tnum"
                     android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                     android:textColor="?attr/colorOnSurface"
                     tools:text="1234567890" />
@@ -174,8 +176,9 @@
 
                 <TextView
                     android:id="@+id/text_business_name"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
                     android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                     android:textColor="?attr/colorOnSurface"
@@ -199,23 +202,27 @@
 
                 <TextView
                     android:id="@+id/text_address"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:maxLines="3"
                     android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                     android:textColor="?attr/colorOnSurface"
                     tools:text="123 Main St, Mumbai" />
             </LinearLayout>
 
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/img_card_photo"
                 android:layout_width="match_parent"
                 android:layout_height="180dp"
                 android:layout_marginTop="@dimen/spacing_xs"
-                android:background="@drawable/bg_chip_gray"
+                android:background="?attr/colorSurfaceContainer"
+                android:clickable="true"
                 android:contentDescription="@string/requests_cd_card_photo"
+                android:focusable="true"
                 android:scaleType="centerCrop"
-                android:visibility="gone" />
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.EasySell.Medium" />
 
         </LinearLayout>
 
@@ -232,7 +239,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/spacing_sm"
                 android:layout_weight="1"
-                android:minHeight="@dimen/button_height"
+                android:minHeight="@dimen/touch_target_min"
                 android:text="@string/requests_action_reject"
                 android:textColor="?attr/colorError"
                 app:strokeColor="?attr/colorError"
@@ -244,7 +251,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="@dimen/button_height"
+                android:minHeight="@dimen/touch_target_min"
                 android:text="@string/requests_action_approve" />
 
         </LinearLayout>

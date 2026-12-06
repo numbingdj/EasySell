@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- User Requests Screen Extensions (prefixed with req_ to avoid collisions with strings_auth_requests.xml) -->
+    <string name="req_empty_subtitle_pending">New buyer access requests for your storefront will appear here for approval.</string>
+    <string name="req_empty_subtitle_approved">Approved buyers can view private catalog pricing and place orders.</string>
+    <string name="req_empty_subtitle_rejected">Rejected or revoked buyer requests will appear here if you need to restore access later.</string>
+    <string name="req_empty_subtitle_missing_handle">Configure your Store Handle in My Profile to receive buyer access requests.</string>
+    <string name="req_search_hint">Search buyer, business, or phone…</string>
+    <string name="req_search_empty">No requests matching \"%1$s\"</string>
+</resources>

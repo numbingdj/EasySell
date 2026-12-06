@@ -56,6 +56,12 @@
 
     </LinearLayout>
 
+    <com.google.android.material.divider.MaterialDivider
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="@dimen/spacing_xs"
+        app:dividerColor="?attr/colorOutlineVariant" />
+
     <LinearLayout
         android:id="@+id/action_delete_category"
         android:layout_width="match_parent"

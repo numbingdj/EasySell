@@ -27,13 +27,27 @@
             app:titleTextColor="?attr/colorOnSurface" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <ScrollView
-        android:id="@+id/scroll_content"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipe_refresh"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:fillViewport="true">
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <include
+                android:id="@+id/skeleton_loading"
+                layout="@layout/layout_skeleton_list"
+                android:visibility="gone" />
+
+            <ScrollView
+                android:id="@+id/scroll_content"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -79,14 +93,15 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_md"
                         android:background="@drawable/bg_card_white"
+                        android:backgroundTint="?attr/colorSurfaceContainerLowest"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:padding="@dimen/spacing_md">
 
                         <TextView
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                            android:layout_marginEnd="@dimen/spacing_sm"
                             android:text="@string/rewards_example_label"
                             android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
                             android:textColor="?attr/colorOnSurfaceVariant"
@@ -94,10 +109,12 @@
 
                         <TextView
                             android:id="@+id/tv_preview"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end"
                             android:text="@string/rewards_example_preview_default"
-                            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric.Small"
                             android:textColor="?attr/colorPrimary"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -111,9 +128,8 @@
                 android:layout_marginStart="@dimen/spacing_xs"
                 android:layout_marginBottom="@dimen/spacing_sm"
                 android:text="@string/rewards_section_points_settings"
-                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.EasySell.TitleSmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/CardOutlined"
@@ -128,6 +144,7 @@
                     android:padding="@dimen/spacing_lg">
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/til_points_per_rupee"
                         style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -140,6 +157,7 @@
                             android:id="@+id/et_points_per_rupee"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
                             android:inputType="numberDecimal"
                             android:text="@string/rewards_default_points_per_rupee"
                             android:textColor="?attr/colorOnSurface" />
@@ -158,6 +176,7 @@
                             android:id="@+id/et_min_redeem"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
                             android:inputType="number"
                             android:text="@string/rewards_default_min_redeem"
                             android:textColor="?attr/colorOnSurface" />
@@ -175,27 +194,30 @@
                             android:id="@+id/et_welcome_bonus"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
                             android:inputType="number"
                             android:text="@string/rewards_default_welcome_bonus"
                             android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <View
+                    <com.google.android.material.divider.MaterialDivider
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginVertical="@dimen/spacing_lg"
-                        android:background="?attr/colorOutlineVariant" />
+                        app:dividerColor="?attr/colorOutlineVariant" />
 
                     <!-- Checkout Redemption Toggle -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
+                        android:minHeight="@dimen/touch_target_min"
                         android:orientation="horizontal">
 
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/spacing_md"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -218,7 +240,8 @@
                             android:id="@+id/switch_checkout_redeem"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:checked="true" />
+                            android:checked="true"
+                            android:minHeight="@dimen/touch_target_min" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -238,9 +261,8 @@
                     android:layout_marginStart="@dimen/spacing_xs"
                     android:layout_weight="1"
                     android:text="@string/rewards_section_your_rewards"
-                    android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.EasySell.TitleSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_add_reward"
@@ -298,7 +320,9 @@
                 android:paddingBottom="@dimen/spacing_lg" />
 
         </LinearLayout>
-    </ScrollView>
+            </ScrollView>
+        </FrameLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <!-- Save Button -->
     <LinearLayout
@@ -306,15 +330,25 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorSurfaceContainerLowest"
-        android:elevation="8dp"
-        android:padding="@dimen/spacing_lg">
+        android:orientation="vertical">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_save"
-            style="@style/ButtonPrimary"
+        <com.google.android.material.divider.MaterialDivider
             android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height_lg"
-            android:text="@string/rewards_save_settings" />
+            android:layout_height="wrap_content"
+            app:dividerColor="?attr/colorOutlineVariant" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/spacing_lg">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_save"
+                style="@style/ButtonPrimary"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_lg"
+                android:text="@string/rewards_save_settings" />
+        </FrameLayout>
     </LinearLayout>
 
 </LinearLayout>

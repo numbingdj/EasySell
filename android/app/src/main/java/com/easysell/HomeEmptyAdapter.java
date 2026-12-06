@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.easysell.databinding.ItemHomeEmptyBinding;
+import com.easysell.utils.MotionHelper;
 
 public class HomeEmptyAdapter extends RecyclerView.Adapter<HomeEmptyAdapter.EmptyViewHolder> {
 
@@ -66,6 +67,7 @@ public class HomeEmptyAdapter extends RecyclerView.Adapter<HomeEmptyAdapter.Empt
         EmptyViewHolder(@NonNull ItemHomeEmptyBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            MotionHelper.applyPressFeedback(binding.emptyActionButton);
         }
 
         void bind(boolean isFilteredEmpty, OnEmptyActionListener listener) {

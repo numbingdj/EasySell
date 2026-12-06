@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.easysell.databinding.ItemCatalogueBinding;
+import com.easysell.utils.MotionHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -95,6 +96,7 @@ public class CatalogueAdapter extends ListAdapter<Catalogue, CatalogueAdapter.Ca
             this.subtitleTextView = binding.catalogueProductCount;
             this.coverImageView = binding.catalogueImageView;
             this.optionsIcon = binding.catalogueOptionsIcon;
+            MotionHelper.applyPressFeedback(binding.getRoot());
         }
 
         public void bind(@NonNull final Catalogue catalogue, @NonNull final OnCatalogueClickListener listener) {

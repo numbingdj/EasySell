@@ -29,26 +29,28 @@ public final class EdgeToEdgeHelper {
     }
 
     /**
-     * Enables edge-to-edge with dark status bar icons and dark navigation bar icons
-     * over transparent system bars (for light surfaces). Call before {@code setContentView}.
+     * Enables edge-to-edge with automatic light/dark status bar and navigation bar icons
+     * over transparent system bars (adapts cleanly to Light and Night modes).
+     * Call before {@code setContentView}.
      */
     public static void enableLight(@NonNull ComponentActivity activity) {
         EdgeToEdge.enable(
                 activity,
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+                SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         );
     }
 
     /**
      * Enables edge-to-edge with light (white) status bar icons over a dark/brand gradient
-     * header and dark navigation bar icons over a light bottom surface. Call before {@code setContentView}.
+     * header and automatic light/dark navigation bar icons over the bottom surface.
+     * Call before {@code setContentView}.
      */
     public static void enableBrandHeader(@NonNull ComponentActivity activity) {
         EdgeToEdge.enable(
                 activity,
                 SystemBarStyle.dark(Color.TRANSPARENT),
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         );
     }
 

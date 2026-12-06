@@ -6,12 +6,14 @@
     android:layout_height="wrap_content"
     android:layout_marginEnd="@dimen/spacing_md">
 
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/preview_image_view"
         android:layout_width="100dp"
         android:layout_height="100dp"
+        android:background="?attr/colorSurfaceContainerHigh"
         android:contentDescription="@string/product_cd_media"
         android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.EasySell.Medium"
         tools:src="@tools:sample/avatars" />
 
     <FrameLayout
@@ -27,7 +29,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="top|end"
-            android:layout_margin="4dp"
+            android:layout_margin="@dimen/spacing_xs"
             android:background="@drawable/ic_remove_circle_background"
             android:importantForAccessibility="no"
             android:padding="4dp"

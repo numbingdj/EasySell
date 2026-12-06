@@ -3,10 +3,13 @@ package com.easysell;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
@@ -16,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.easysell.databinding.ActivitySignInBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
@@ -69,25 +73,60 @@ public class SignInActivity extends AppCompatActivity {
                 .build();
         googleSignInClient = GoogleSignIn.getClient(this, gso);
 
-        // Click Listeners
+        // Click Listeners & Press Feedback
+        MotionHelper.applyPressFeedback(binding.btnEmailSignIn, binding.btnGoogleSignIn);
         binding.btnGoogleSignIn.setOnClickListener(v -> startGoogleSignIn());
         binding.btnEmailSignIn.setOnClickListener(v -> startEmailSignIn());
         binding.tvSignUp.setOnClickListener(v -> navigateToSignUp());
         binding.tvForgotPassword.setOnClickListener(v -> handleForgotPassword());
+
+        binding.etPassword.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                startEmailSignIn();
+                return true;
+            }
+            return false;
+        });
+
+        TextWatcher clearErrorsWatcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                binding.tilEmail.setError(null);
+                binding.tilPassword.setError(null);
+                hideInlineError();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        };
+        binding.etEmail.addTextChangedListener(clearErrorsWatcher);
+        binding.etPassword.addTextChangedListener(clearErrorsWatcher);
+        MotionHelper.revealView(binding.topHeaderContainer, 0);
+        MotionHelper.revealView(binding.bottomSheet, 50);
     }
 
     private void startEmailSignIn() {
+        hideInlineError();
         String email = binding.etEmail.getText() != null ? binding.etEmail.getText().toString().trim() : "";
         String password = binding.etPassword.getText() != null ? binding.etPassword.getText().toString().trim() : "";
 
         if (TextUtils.isEmpty(email)) {
             binding.tilEmail.setError(getString(R.string.auth_error_email_required));
+            shakeView(binding.tilEmail);
+            binding.etEmail.requestFocus();
             return;
         }
         binding.tilEmail.setError(null);
 
         if (TextUtils.isEmpty(password)) {
             binding.tilPassword.setError(getString(R.string.auth_error_password_required));
+            shakeView(binding.tilPassword);
+            binding.etPassword.requestFocus();
             return;
         }
         binding.tilPassword.setError(null);
@@ -101,11 +140,10 @@ public class SignInActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     setLoading(false);
                     Log.e(TAG, "Email Sign In failed", e);
-                    Toast.makeText(
-                            this,
-                            getString(R.string.auth_sign_in_failed, e.getLocalizedMessage()),
-                            Toast.LENGTH_LONG
-                    ).show();
+                    String msg = e.getLocalizedMessage() != null
+                            ? getString(R.string.auth_sign_in_failed, e.getLocalizedMessage())
+                            : getString(R.string.auth_sign_in_failed_generic);
+                    showInlineError(msg);
                 });
     }
 
@@ -123,6 +161,8 @@ public class SignInActivity extends AppCompatActivity {
                 null,
                 com.google.android.material.R.attr.textInputOutlinedStyle
         );
+        float radiusLg = getResources().getDimension(R.dimen.radius_lg);
+        inputLayout.setBoxCornerRadii(radiusLg, radiusLg, radiusLg, radiusLg);
         inputLayout.setHint(getString(R.string.auth_reset_password_hint));
 
         TextInputEditText resetMail = new TextInputEditText(inputLayout.getContext());
@@ -158,13 +198,36 @@ public class SignInActivity extends AppCompatActivity {
     }
 
     private void navigateToSignUp() {
-        startActivity(new Intent(SignInActivity.this, SignUpActivity.class));
+        MotionHelper.startActivityTransition(this, new Intent(SignInActivity.this, SignUpActivity.class));
     }
 
     private void setLoading(boolean isLoading) {
-        binding.progressOverlay.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+        if (isLoading) {
+            MotionHelper.crossfade(binding.progressOverlay, null);
+        } else {
+            MotionHelper.crossfade(null, binding.progressOverlay);
+        }
         binding.btnEmailSignIn.setEnabled(!isLoading);
         binding.btnGoogleSignIn.setEnabled(!isLoading);
+    }
+
+    private void showInlineError(String message) {
+        binding.tvAuthError.setText(message);
+        if (binding.authErrorBanner.getVisibility() != View.VISIBLE) {
+            MotionHelper.revealView(binding.authErrorBanner, 0);
+        } else {
+            shakeView(binding.authErrorBanner);
+        }
+    }
+
+    private void hideInlineError() {
+        if (binding.authErrorBanner.getVisibility() == View.VISIBLE) {
+            MotionHelper.crossfade(null, binding.authErrorBanner);
+        }
+    }
+
+    private void shakeView(View view) {
+        MotionHelper.shakeError(view);
     }
 
     @Override
@@ -179,6 +242,7 @@ public class SignInActivity extends AppCompatActivity {
     }
 
     private void startGoogleSignIn() {
+        hideInlineError();
         setLoading(true);
         Intent signInIntent = googleSignInClient.getSignInIntent();
         signInLauncher.launch(signInIntent);
@@ -191,7 +255,7 @@ public class SignInActivity extends AppCompatActivity {
         }).addOnFailureListener(e -> {
             Log.e(TAG, "Google Sign-in failed", e);
             setLoading(false);
-            Toast.makeText(this, R.string.auth_sign_in_failed_generic, Toast.LENGTH_SHORT).show();
+            showInlineError(getString(R.string.auth_sign_in_failed_generic));
         });
     }
 
@@ -203,7 +267,7 @@ public class SignInActivity extends AppCompatActivity {
         if (idToken == null) {
             Log.e(TAG, "Google ID Token is null");
             setLoading(false);
-            Toast.makeText(this, R.string.auth_google_no_token, Toast.LENGTH_SHORT).show();
+            showInlineError(getString(R.string.auth_google_no_token));
             return;
         }
 
@@ -217,7 +281,7 @@ public class SignInActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     Log.e(TAG, "Firebase Auth failed", e);
                     setLoading(false);
-                    Toast.makeText(this, R.string.auth_failed_generic, Toast.LENGTH_SHORT).show();
+                    showInlineError(getString(R.string.auth_failed_generic));
                 });
     }
 
@@ -226,7 +290,7 @@ public class SignInActivity extends AppCompatActivity {
         if (getIntent() != null && getIntent().getExtras() != null) {
             intent.putExtras(getIntent().getExtras());
         }
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
         finish();
     }
 }

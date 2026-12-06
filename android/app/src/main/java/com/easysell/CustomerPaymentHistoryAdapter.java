@@ -8,7 +8,11 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.easysell.databinding.ItemCustomerPaymentHistoryBinding;
 
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -16,8 +20,9 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
-public class CustomerPaymentHistoryAdapter extends RecyclerView.Adapter<CustomerPaymentHistoryAdapter.VH> {
+public class CustomerPaymentHistoryAdapter extends ListAdapter<CustomerPaymentHistoryAdapter.PaymentHistoryItem, CustomerPaymentHistoryAdapter.VH> {
 
     public static class PaymentHistoryItem {
         public final String orderId;
@@ -44,47 +49,62 @@ public class CustomerPaymentHistoryAdapter extends RecyclerView.Adapter<Customer
         }
     }
 
-    private final List<PaymentHistoryItem> items = new ArrayList<>();
+    private static final DiffUtil.ItemCallback<PaymentHistoryItem> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<PaymentHistoryItem>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull PaymentHistoryItem oldItem, @NonNull PaymentHistoryItem newItem) {
+                    return Objects.equals(oldItem.paymentOrderId, newItem.paymentOrderId)
+                            && Objects.equals(oldItem.orderId, newItem.orderId);
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull PaymentHistoryItem oldItem, @NonNull PaymentHistoryItem newItem) {
+                    return Objects.equals(oldItem.paymentStatus, newItem.paymentStatus)
+                            && Objects.equals(oldItem.utrNumber, newItem.utrNumber)
+                            && Double.compare(oldItem.payableAmount, newItem.payableAmount) == 0
+                            && Objects.equals(oldItem.eventTimeMs, newItem.eventTimeMs);
+                }
+            };
+
     private final NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault());
 
+    public CustomerPaymentHistoryAdapter() {
+        super(DIFF_CALLBACK);
+    }
+
     public void setItems(List<PaymentHistoryItem> data) {
-        items.clear();
-        if (data != null) {
-            items.addAll(data);
-        }
-        notifyDataSetChanged();
+        submitList(data != null ? new ArrayList<>(data) : null);
     }
 
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_customer_payment_history, parent, false);
-        return new VH(view);
+        ItemCustomerPaymentHistoryBinding binding = ItemCustomerPaymentHistoryBinding.inflate(
+                LayoutInflater.from(parent.getContext()),
+                parent,
+                false
+        );
+        return new VH(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull VH holder, int position) {
-        PaymentHistoryItem item = items.get(position);
+        PaymentHistoryItem item = getItem(position);
 
-        holder.textPaymentReference.setText(buildReference(item));
-        holder.textPaymentAmount.setText(currencyFormat.format(item.payableAmount));
-        holder.textPaymentUtr.setText("UTR: " + safeOrDash(item.utrNumber));
+        holder.binding.textPaymentHistoryReference.setText(buildReference(item));
+        holder.binding.textPaymentHistoryAmount.setText(currencyFormat.format(item.payableAmount));
+        holder.binding.textPaymentHistoryUtr.setText("UTR: " + safeOrDash(item.utrNumber));
 
         if (item.eventTimeMs != null && item.eventTimeMs > 0) {
-            holder.textPaymentDate.setText(dateFormat.format(new Date(item.eventTimeMs)));
+            holder.binding.textPaymentHistoryDate.setText(dateFormat.format(new Date(item.eventTimeMs)));
         } else {
-            holder.textPaymentDate.setText("-");
+            holder.binding.textPaymentHistoryDate.setText("-");
         }
 
         String label = normalizeStatusLabel(item.paymentStatus);
-        holder.chipPaymentStatus.setText(label);
-        applyPaymentStatusChip(holder.itemView.getContext(), holder.chipPaymentStatus, item.paymentStatus);
-    }
-
-    @Override
-    public int getItemCount() {
-        return items.size();
+        holder.binding.chipPaymentHistoryStatus.setText(label);
+        applyPaymentStatusChip(holder.itemView.getContext(), holder.binding.chipPaymentHistoryStatus, item.paymentStatus);
     }
 
     private String buildReference(PaymentHistoryItem item) {
@@ -161,19 +181,11 @@ public class CustomerPaymentHistoryAdapter extends RecyclerView.Adapter<Customer
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView textPaymentReference;
-        TextView textPaymentDate;
-        TextView chipPaymentStatus;
-        TextView textPaymentAmount;
-        TextView textPaymentUtr;
+        final ItemCustomerPaymentHistoryBinding binding;
 
-        VH(@NonNull View itemView) {
-            super(itemView);
-            textPaymentReference = itemView.findViewById(R.id.textPaymentHistoryReference);
-            textPaymentDate = itemView.findViewById(R.id.textPaymentHistoryDate);
-            chipPaymentStatus = itemView.findViewById(R.id.chipPaymentHistoryStatus);
-            textPaymentAmount = itemView.findViewById(R.id.textPaymentHistoryAmount);
-            textPaymentUtr = itemView.findViewById(R.id.textPaymentHistoryUtr);
+        VH(@NonNull ItemCustomerPaymentHistoryBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }

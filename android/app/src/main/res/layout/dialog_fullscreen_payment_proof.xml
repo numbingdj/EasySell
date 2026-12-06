@@ -22,51 +22,56 @@
         android:background="@color/media_viewer_surface"
         android:elevation="4dp"
         android:orientation="horizontal"
-        android:padding="16dp">
+        android:padding="@dimen/spacing_lg">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonDownload"
             style="@style/Widget.Material3.Button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="@dimen/spacing_sm"
             android:layout_weight="1"
+            android:minHeight="@dimen/touch_target_min"
             android:text="@string/payment_proof_action_download"
             android:textColor="?attr/colorOnTertiary"
-            app:backgroundTint="?attr/colorTertiary" />
+            app:backgroundTint="?attr/colorTertiary"
+            app:cornerRadius="@dimen/radius_lg" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonShare"
             style="@style/Widget.Material3.Button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginHorizontal="@dimen/spacing_xs"
             android:layout_weight="1"
+            android:minHeight="@dimen/touch_target_min"
             android:text="@string/payment_proof_action_share"
             android:textColor="?attr/colorOnPrimary"
-            app:backgroundTint="?attr/colorPrimary" />
+            app:backgroundTint="?attr/colorPrimary"
+            app:cornerRadius="@dimen/radius_lg" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonClose"
             style="@style/Widget.Material3.Button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/spacing_sm"
             android:layout_weight="1"
+            android:minHeight="@dimen/touch_target_min"
             android:text="@string/payment_proof_action_close"
             android:textColor="?attr/colorOnSurface"
-            app:backgroundTint="?attr/colorSurfaceContainerHigh" />
+            app:backgroundTint="?attr/colorSurfaceContainerHigh"
+            app:cornerRadius="@dimen/radius_lg" />
     </LinearLayout>
 
     <!-- Close button (top-right corner) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/buttonCloseIcon"
         style="@style/ButtonIcon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="@dimen/touch_target_min"
+        android:layout_height="@dimen/touch_target_min"
         android:layout_gravity="top|end"
-        android:layout_margin="12dp"
+        android:layout_margin="@dimen/spacing_md"
         android:contentDescription="@string/cd_close"
         app:backgroundTint="@color/header_icon_bg"
         app:icon="@drawable/ic_close"

@@ -8,7 +8,11 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.easysell.databinding.ItemCustomerOrderHistoryBinding;
 
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -16,8 +20,9 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
-public class CustomerOrderHistoryAdapter extends RecyclerView.Adapter<CustomerOrderHistoryAdapter.VH> {
+public class CustomerOrderHistoryAdapter extends ListAdapter<CustomerOrderHistoryAdapter.OrderHistoryItem, CustomerOrderHistoryAdapter.VH> {
 
     public static class OrderHistoryItem {
         public final String orderId;
@@ -44,51 +49,66 @@ public class CustomerOrderHistoryAdapter extends RecyclerView.Adapter<CustomerOr
         }
     }
 
-    private final List<OrderHistoryItem> items = new ArrayList<>();
+    private static final DiffUtil.ItemCallback<OrderHistoryItem> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<OrderHistoryItem>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull OrderHistoryItem oldItem, @NonNull OrderHistoryItem newItem) {
+                    return Objects.equals(oldItem.orderId, newItem.orderId);
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull OrderHistoryItem oldItem, @NonNull OrderHistoryItem newItem) {
+                    return Objects.equals(oldItem.orderDateMs, newItem.orderDateMs)
+                            && Objects.equals(oldItem.fulfillmentStatus, newItem.fulfillmentStatus)
+                            && Objects.equals(oldItem.paymentStatus, newItem.paymentStatus)
+                            && Double.compare(oldItem.totalAmount, newItem.totalAmount) == 0
+                            && oldItem.itemCount == newItem.itemCount;
+                }
+            };
+
     private final NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault());
 
+    public CustomerOrderHistoryAdapter() {
+        super(DIFF_CALLBACK);
+    }
+
     public void setItems(List<OrderHistoryItem> data) {
-        items.clear();
-        if (data != null) {
-            items.addAll(data);
-        }
-        notifyDataSetChanged();
+        submitList(data != null ? new ArrayList<>(data) : null);
     }
 
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_customer_order_history, parent, false);
-        return new VH(view);
+        ItemCustomerOrderHistoryBinding binding = ItemCustomerOrderHistoryBinding.inflate(
+                LayoutInflater.from(parent.getContext()),
+                parent,
+                false
+        );
+        return new VH(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull VH holder, int position) {
-        OrderHistoryItem item = items.get(position);
+        OrderHistoryItem item = getItem(position);
 
-        holder.textOrderId.setText(formatOrderRef(item.orderId));
+        holder.binding.textHistoryOrderId.setText(formatOrderRef(item.orderId));
         if (item.orderDateMs != null && item.orderDateMs > 0) {
-            holder.textOrderDate.setText(dateFormat.format(new Date(item.orderDateMs)));
+            holder.binding.textHistoryOrderDate.setText(dateFormat.format(new Date(item.orderDateMs)));
         } else {
-            holder.textOrderDate.setText("-");
+            holder.binding.textHistoryOrderDate.setText("-");
         }
 
-        holder.textOrderTotal.setText(currencyFormat.format(item.totalAmount));
-        holder.textItemCount.setText(item.itemCount + " item" + (item.itemCount == 1 ? "" : "s"));
+        holder.binding.textHistoryOrderTotal.setText(currencyFormat.format(item.totalAmount));
+        holder.binding.textHistoryItemCount.setText(item.itemCount + " item" + (item.itemCount == 1 ? "" : "s"));
 
         String fulfillmentStatusLabel = normalizeStatusLabel(item.fulfillmentStatus);
-        holder.chipFulfillmentStatus.setText(fulfillmentStatusLabel);
-        applyFulfillmentStatusChip(holder.itemView.getContext(), holder.chipFulfillmentStatus, item.fulfillmentStatus);
+        holder.binding.chipHistoryFulfillmentStatus.setText(fulfillmentStatusLabel);
+        applyFulfillmentStatusChip(holder.itemView.getContext(), holder.binding.chipHistoryFulfillmentStatus, item.fulfillmentStatus);
 
         String paymentStatusLabel = normalizeStatusLabel(item.paymentStatus);
-        holder.chipPaymentStatus.setText(paymentStatusLabel);
-        applyPaymentStatusChip(holder.itemView.getContext(), holder.chipPaymentStatus, item.paymentStatus);
-    }
-
-    @Override
-    public int getItemCount() {
-        return items.size();
+        holder.binding.chipHistoryPaymentStatus.setText(paymentStatusLabel);
+        applyPaymentStatusChip(holder.itemView.getContext(), holder.binding.chipHistoryPaymentStatus, item.paymentStatus);
     }
 
     private String formatOrderRef(String orderId) {
@@ -181,21 +201,11 @@ public class CustomerOrderHistoryAdapter extends RecyclerView.Adapter<CustomerOr
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView textOrderId;
-        TextView textOrderDate;
-        TextView chipFulfillmentStatus;
-        TextView chipPaymentStatus;
-        TextView textOrderTotal;
-        TextView textItemCount;
+        final ItemCustomerOrderHistoryBinding binding;
 
-        VH(@NonNull View itemView) {
-            super(itemView);
-            textOrderId = itemView.findViewById(R.id.textHistoryOrderId);
-            textOrderDate = itemView.findViewById(R.id.textHistoryOrderDate);
-            chipFulfillmentStatus = itemView.findViewById(R.id.chipHistoryFulfillmentStatus);
-            chipPaymentStatus = itemView.findViewById(R.id.chipHistoryPaymentStatus);
-            textOrderTotal = itemView.findViewById(R.id.textHistoryOrderTotal);
-            textItemCount = itemView.findViewById(R.id.textHistoryItemCount);
+        VH(@NonNull ItemCustomerOrderHistoryBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }

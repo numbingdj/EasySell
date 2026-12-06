@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.easysell.databinding.ActivityCustomerDetailsBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -91,10 +92,12 @@ public class CustomerDetailsActivity extends AppCompatActivity {
         binding.recyclerOrderHistory.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerOrderHistory.setAdapter(orderHistoryAdapter);
         binding.recyclerOrderHistory.setNestedScrollingEnabled(false);
+        MotionHelper.configureRecyclerItemAnimator(binding.recyclerOrderHistory);
 
         binding.recyclerPaymentHistory.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerPaymentHistory.setAdapter(paymentHistoryAdapter);
         binding.recyclerPaymentHistory.setNestedScrollingEnabled(false);
+        MotionHelper.configureRecyclerItemAnimator(binding.recyclerPaymentHistory);
     }
 
     private void loadCustomerInsights() {
@@ -247,11 +250,17 @@ public class CustomerDetailsActivity extends AppCompatActivity {
         orderHistoryAdapter.setItems(orderItems);
         paymentHistoryAdapter.setItems(paymentItems);
 
-        binding.textNoOrders.setVisibility(orderItems.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.recyclerOrderHistory.setVisibility(orderItems.isEmpty() ? View.GONE : View.VISIBLE);
+        if (orderItems.isEmpty()) {
+            MotionHelper.crossfade(binding.textNoOrders, binding.recyclerOrderHistory);
+        } else {
+            MotionHelper.crossfade(binding.recyclerOrderHistory, binding.textNoOrders);
+        }
 
-        binding.textNoPayments.setVisibility(paymentItems.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.recyclerPaymentHistory.setVisibility(paymentItems.isEmpty() ? View.GONE : View.VISIBLE);
+        if (paymentItems.isEmpty()) {
+            MotionHelper.crossfade(binding.textNoPayments, binding.recyclerPaymentHistory);
+        } else {
+            MotionHelper.crossfade(binding.recyclerPaymentHistory, binding.textNoPayments);
+        }
 
         binding.textStatTotalOrders.setText(String.valueOf(orderItems.size()));
         binding.textStatTotalSpent.setText(currencyFormat.format(totalSpent));
@@ -266,8 +275,13 @@ public class CustomerDetailsActivity extends AppCompatActivity {
     }
 
     private void setLoading(boolean loading) {
-        binding.progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
-        binding.scrollContent.setVisibility(loading ? View.GONE : View.VISIBLE);
+        if (loading) {
+            MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
+            MotionHelper.crossfade(null, binding.scrollContent);
+        } else {
+            MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+            MotionHelper.crossfade(binding.scrollContent, null);
+        }
     }
 
     private long getOrderDateMs(Order order) {

@@ -61,6 +61,24 @@
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
+    <!-- Tabular Numeral Styles (Aligned Currency, Quantities & KPIs) -->
+    <style name="TextAppearance.EasySell.Numeric" parent="TextAppearance.EasySell.TitleMedium">
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.EasySell.Numeric.Large" parent="TextAppearance.EasySell.HeadlineMedium">
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.EasySell.Numeric.Medium" parent="TextAppearance.EasySell.TitleSmall">
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="TextAppearance.EasySell.Numeric.Small" parent="TextAppearance.EasySell.LabelMedium">
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
     <!-- Material 3 Shape Scale -->
     <style name="ShapeAppearance.EasySell.ExtraSmall" parent="ShapeAppearance.Material3.Corner.ExtraSmall">
         <item name="cornerSize">4dp</item>
@@ -136,9 +154,8 @@
     </style>
 
     <style name="DetailLabel" parent="TextCaption">
-        <item name="android:textAllCaps">true</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.05</item>
+        <item name="android:textAppearance">@style/TextAppearance.EasySell.LabelMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:layout_marginBottom">@dimen/spacing_xs</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -162,6 +179,7 @@
 
     <!-- Material 3 Button Styles -->
     <style name="ButtonPrimary" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textColor">?attr/colorOnPrimary</item>
         <item name="android:textAppearance">@style/TextAppearance.EasySell.LabelLarge</item>
         <item name="cornerRadius">@dimen/radius_lg</item>
@@ -171,6 +189,7 @@
     </style>
 
     <style name="ButtonSecondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textColor">?attr/colorPrimary</item>
         <item name="android:textAppearance">@style/TextAppearance.EasySell.LabelLarge</item>
         <item name="strokeColor">?attr/colorOutlineVariant</item>
@@ -181,11 +200,13 @@
     </style>
 
     <style name="ButtonTertiary" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textColor">?attr/colorPrimary</item>
         <item name="android:textAppearance">@style/TextAppearance.EasySell.LabelLarge</item>
     </style>
 
     <style name="ButtonDanger" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textColor">?attr/colorOnError</item>
         <item name="android:textAppearance">@style/TextAppearance.EasySell.LabelLarge</item>
         <item name="cornerRadius">@dimen/radius_lg</item>
@@ -193,6 +214,7 @@
     </style>
 
     <style name="ButtonSuccess" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textColor">?attr/colorOnTertiary</item>
         <item name="android:textAppearance">@style/TextAppearance.EasySell.LabelLarge</item>
         <item name="cornerRadius">@dimen/radius_lg</item>
@@ -200,6 +222,7 @@
     </style>
 
     <style name="ButtonTonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textAppearance">@style/TextAppearance.EasySell.LabelLarge</item>
         <item name="cornerRadius">@dimen/radius_lg</item>
     </style>
@@ -207,12 +230,29 @@
     <style name="ButtonIcon" parent="Widget.Material3.Button.IconButton">
         <item name="android:minWidth">@dimen/touch_target_min</item>
         <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
     </style>
 
-    <!-- Material 3 Card Styles -->
+    <style name="Widget.EasySell.SegmentedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:textAppearance">@style/TextAppearance.EasySell.LabelLarge</item>
+        <item name="android:textColor">@color/segmented_pill_text_selector</item>
+        <item name="backgroundTint">@color/segmented_pill_bg_selector</item>
+        <item name="strokeColor">@color/segmented_pill_stroke_selector</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:paddingHorizontal">@dimen/spacing_md</item>
+    </style>
+
+    <!-- Material 3 Card Styles (Single Elevation Declaration: Shadow OR Border) -->
     <style name="CardElevated" parent="Widget.Material3.CardView.Elevated">
         <item name="cardCornerRadius">@dimen/radius_xl</item>
         <item name="cardElevation">@dimen/card_elevation</item>
+        <item name="strokeWidth">0dp</item>
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerLowest</item>
     </style>
 
@@ -227,6 +267,7 @@
     <style name="CardFilled" parent="Widget.Material3.CardView.Filled">
         <item name="cardCornerRadius">@dimen/radius_xl</item>
         <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
     </style>
 

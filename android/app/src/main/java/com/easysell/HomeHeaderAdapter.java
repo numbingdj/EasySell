@@ -1,5 +1,7 @@
 package com.easysell;
 
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
@@ -11,6 +13,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.easysell.databinding.ItemHomeHeaderBinding;
+import com.easysell.utils.MotionHelper;
 import com.google.android.material.color.MaterialColors;
 
 import java.util.Objects;
@@ -122,10 +125,31 @@ public class HomeHeaderAdapter extends RecyclerView.Adapter<HomeHeaderAdapter.He
 
     static class HeaderViewHolder extends RecyclerView.ViewHolder {
         private final ItemHomeHeaderBinding binding;
+        private Boolean lastPendingActive;
+        private ValueAnimator bgAnimator;
+        private ValueAnimator strokeAnimator;
 
         HeaderViewHolder(@NonNull ItemHomeHeaderBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            MotionHelper.applyPressFeedback(
+                    binding.categoriesCard,
+                    binding.ordersCard,
+                    binding.requestsCard,
+                    binding.analyticsCard,
+                    binding.paymentAdminCard,
+                    binding.rewardClaimsCard,
+                    binding.shareStoreBanner,
+                    binding.copyStoreLinkButton
+            );
+        }
+
+        private void setNumericOrFallback(android.widget.TextView target, String text) {
+            if (text != null && text.matches("\\d+")) {
+                MotionHelper.animateIntCount(target, Integer.parseInt(text));
+            } else {
+                target.setText(text);
+            }
         }
 
         void bind(
@@ -140,12 +164,15 @@ public class HomeHeaderAdapter extends RecyclerView.Adapter<HomeHeaderAdapter.He
         ) {
             Context context = binding.getRoot().getContext();
 
-            binding.totalCategoriesText.setText(categoriesCountText);
-            binding.totalOrdersText.setText(ordersCountText);
-            binding.totalRequestsText.setText(requestsCountText);
+            setNumericOrFallback(binding.totalCategoriesText, categoriesCountText);
+            setNumericOrFallback(binding.totalOrdersText, ordersCountText);
+            setNumericOrFallback(binding.totalRequestsText, requestsCountText);
 
-            if (pendingRequestsCount > 0) {
-                int secondaryContainer = MaterialColors.getColor(
+            boolean isPendingActive = pendingRequestsCount > 0;
+            int targetBg;
+
+            if (isPendingActive) {
+                targetBg = MaterialColors.getColor(
                         binding.requestsCard,
                         com.google.android.material.R.attr.colorSecondaryContainer,
                         ContextCompat.getColor(context, R.color.md_theme_secondaryContainer)
@@ -155,33 +182,21 @@ public class HomeHeaderAdapter extends RecyclerView.Adapter<HomeHeaderAdapter.He
                         com.google.android.material.R.attr.colorOnSecondaryContainer,
                         ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer)
                 );
-                int secondary = MaterialColors.getColor(
-                        binding.requestsCard,
-                        com.google.android.material.R.attr.colorSecondary,
-                        ContextCompat.getColor(context, R.color.md_theme_secondary)
-                );
                 int surfaceLowest = MaterialColors.getColor(
                         binding.requestsCard,
                         com.google.android.material.R.attr.colorSurfaceContainerLowest,
                         ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest)
                 );
 
-                binding.requestsCard.setCardBackgroundColor(secondaryContainer);
-                binding.requestsCard.setStrokeColor(secondary);
                 binding.totalRequestsText.setTextColor(onSecondaryContainer);
                 binding.requestsLabelText.setTextColor(onSecondaryContainer);
                 binding.requestsIcon.setImageTintList(ColorStateList.valueOf(onSecondaryContainer));
                 binding.requestsIconContainer.setBackgroundTintList(ColorStateList.valueOf(surfaceLowest));
             } else {
-                int surfaceLowest = MaterialColors.getColor(
+                targetBg = MaterialColors.getColor(
                         binding.requestsCard,
                         com.google.android.material.R.attr.colorSurfaceContainerLowest,
                         ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest)
-                );
-                int outlineVariant = MaterialColors.getColor(
-                        binding.requestsCard,
-                        com.google.android.material.R.attr.colorOutlineVariant,
-                        ContextCompat.getColor(context, R.color.md_theme_outlineVariant)
                 );
                 int onSurface = MaterialColors.getColor(
                         binding.requestsCard,
@@ -199,13 +214,36 @@ public class HomeHeaderAdapter extends RecyclerView.Adapter<HomeHeaderAdapter.He
                         ContextCompat.getColor(context, R.color.md_theme_secondary)
                 );
 
-                binding.requestsCard.setCardBackgroundColor(surfaceLowest);
-                binding.requestsCard.setStrokeColor(outlineVariant);
                 binding.totalRequestsText.setTextColor(onSurface);
                 binding.requestsLabelText.setTextColor(onSurfaceVariant);
                 binding.requestsIcon.setImageTintList(ColorStateList.valueOf(secondary));
                 binding.requestsIconContainer.setBackgroundTintList(null);
             }
+
+            if (bgAnimator != null) {
+                bgAnimator.cancel();
+                bgAnimator = null;
+            }
+            if (strokeAnimator != null) {
+                strokeAnimator.cancel();
+                strokeAnimator = null;
+            }
+
+            if (lastPendingActive != null
+                    && lastPendingActive != isPendingActive
+                    && MotionHelper.areAnimationsEnabled(context)) {
+                int currentBg = binding.requestsCard.getBackground() instanceof android.graphics.drawable.ColorDrawable
+                        ? ((android.graphics.drawable.ColorDrawable) binding.requestsCard.getBackground()).getColor()
+                        : ContextCompat.getColor(context, R.color.md_theme_surfaceContainerLowest);
+                bgAnimator = ValueAnimator.ofObject(new ArgbEvaluator(), currentBg, targetBg);
+                bgAnimator.setDuration(200);
+                bgAnimator.addUpdateListener(anim ->
+                        binding.requestsCard.setBackgroundColor((int) anim.getAnimatedValue()));
+                bgAnimator.start();
+            } else {
+                binding.requestsCard.setBackgroundColor(targetBg);
+            }
+            lastPendingActive = isPendingActive;
 
             if (storeHandle == null || storeHandle.isEmpty()) {
                 binding.shareStoreUrl.setText(R.string.home_store_url_unconfigured);
@@ -214,19 +252,55 @@ public class HomeHeaderAdapter extends RecyclerView.Adapter<HomeHeaderAdapter.He
             }
 
             binding.categoriesSubtitle.setText(categoriesSubtitle);
-            binding.resetFilterButton.setVisibility(showResetFilter ? View.VISIBLE : View.GONE);
+            if (showResetFilter) {
+                MotionHelper.crossfade(binding.resetFilterButton, null);
+            } else {
+                MotionHelper.crossfade(null, binding.resetFilterButton);
+            }
 
-            binding.categoriesCard.setOnClickListener(v -> listener.onCategoriesCardClick());
-            binding.ordersCard.setOnClickListener(v -> listener.onOrdersCardClick());
-            binding.requestsCard.setOnClickListener(v -> listener.onRequestsCardClick());
+            binding.categoriesCard.setOnClickListener(v -> {
+                MotionHelper.hapticTap(v);
+                listener.onCategoriesCardClick();
+            });
+            binding.ordersCard.setOnClickListener(v -> {
+                MotionHelper.hapticTap(v);
+                listener.onOrdersCardClick();
+            });
+            binding.requestsCard.setOnClickListener(v -> {
+                MotionHelper.hapticTap(v);
+                listener.onRequestsCardClick();
+            });
 
-            binding.analyticsCard.setOnClickListener(v -> listener.onAnalyticsCardClick());
-            binding.paymentAdminCard.setOnClickListener(v -> listener.onPaymentAdminCardClick());
-            binding.rewardClaimsCard.setOnClickListener(v -> listener.onRewardClaimsCardClick());
+            binding.analyticsCard.setOnClickListener(v -> {
+                MotionHelper.hapticTap(v);
+                listener.onAnalyticsCardClick();
+            });
+            binding.paymentAdminCard.setOnClickListener(v -> {
+                MotionHelper.hapticTap(v);
+                listener.onPaymentAdminCardClick();
+            });
+            binding.rewardClaimsCard.setOnClickListener(v -> {
+                MotionHelper.hapticTap(v);
+                listener.onRewardClaimsCardClick();
+            });
 
-            binding.shareStoreBanner.setOnClickListener(v -> listener.onShareStoreBannerClick());
-            binding.copyStoreLinkButton.setOnClickListener(v -> listener.onCopyStoreLinkClick());
-            binding.resetFilterButton.setOnClickListener(v -> listener.onResetFilterClick());
+            binding.shareStoreBanner.setOnClickListener(v -> {
+                MotionHelper.hapticTap(v);
+                listener.onShareStoreBannerClick();
+            });
+            binding.copyStoreLinkButton.setOnClickListener(v -> {
+                MotionHelper.animateConfirmPop(v);
+                if (storeHandle != null && !storeHandle.isEmpty()) {
+                    binding.copyStoreLinkButton.setIconResource(R.drawable.ic_check);
+                    binding.copyStoreLinkButton.postDelayed(() ->
+                            binding.copyStoreLinkButton.setIconResource(R.drawable.ic_content_copy), 1400);
+                }
+                listener.onCopyStoreLinkClick();
+            });
+            binding.resetFilterButton.setOnClickListener(v -> {
+                MotionHelper.hapticTap(v);
+                listener.onResetFilterClick();
+            });
         }
     }
 }

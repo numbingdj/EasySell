@@ -2,43 +2,55 @@
 <resources>
     <!-- Orders Screen -->
     <string name="orders_title">My Orders</string>
+    <string name="orders_search_hint">Search order ID or buyer…</string>
+    <string name="orders_cd_clear_search">Clear order search</string>
     <string name="orders_tab_all">All</string>
     <string name="orders_tab_placed">Placed</string>
     <string name="orders_tab_processing">Processing</string>
     <string name="orders_tab_shipped">Shipped</string>
     <string name="orders_tab_delivered">Delivered</string>
     <string name="orders_tab_cancelled">Cancelled</string>
+    <string name="orders_tab_count_format">%1$s (%2$d)</string>
     <string name="orders_empty_default">No orders found</string>
     <string name="orders_empty_filtered">No %1$s orders</string>
+    <string name="orders_empty_search">No orders match \"%1$s\"</string>
     <string name="orders_load_error">Error loading orders</string>
 
     <!-- Order Detail Screen -->
     <string name="order_detail_title">Order Details</string>
-    <string name="order_update_status_title">Update Status</string>
+    <string name="order_update_status_title">Fulfillment Status</string>
+    <string name="order_timeline_cancelled_note">Order was cancelled before fulfillment completed.</string>
     <string name="order_status_label">Order Status</string>
     <string name="order_action_update">Update</string>
     <string name="order_action_updating">Updating…</string>
     <string name="order_action_share_invoice">Download &amp; Share Invoice</string>
     <string name="order_action_fetching_invoice">Fetching Profile &amp; Images…</string>
     <string name="order_action_open_payment_manager">Open Payment Manager</string>
-    <string name="order_section_items">Items Ordered</string>
-    <string name="order_section_customer">Customer Details</string>
-    <string name="order_section_payment_summary">Payment Summary</string>
-    <string name="order_preferred_transport">Preferred Transport: </string>
+    <string name="order_section_actions">Quick actions</string>
+    <string name="order_section_items">Items ordered</string>
+    <string name="order_section_customer">Customer details</string>
+    <string name="order_section_payment_summary">Payment summary</string>
+    <string name="order_preferred_transport">Preferred transport</string>
     <string name="order_label_gst_invoice">GST Invoice</string>
-    <string name="order_label_payment_status">Payment Status</string>
+    <string name="order_label_no_bill">No Bill</string>
+    <string name="order_label_payment_status">Payment status</string>
     <string name="order_label_utr">UTR</string>
-    <string name="order_label_payable_amount">Payable Amount</string>
+    <string name="order_label_payable_amount">Payable amount</string>
     <string name="order_label_subtotal">Subtotal</string>
-    <string name="order_label_reward_discount">Reward Discount</string>
+    <string name="order_label_reward_discount">Reward discount</string>
     <string name="order_label_tax">Tax (GST 18%)</string>
-    <string name="order_label_total_amount">Total Amount</string>
+    <string name="order_label_total_amount">Total amount</string>
+    <string name="order_customer_tap_hint">View customer history</string>
+    <string name="order_phone_tap_hint">Call or WhatsApp</string>
+    <string name="order_address_tap_hint">Maps or copy</string>
+    <string name="order_items_count_singular">%1$d item</string>
+    <string name="order_items_count_plural">%1$d items</string>
 
     <!-- Order Product Row -->
     <string name="order_item_variant">Variant</string>
-    <string name="order_item_price_unit">Price/Unit</string>
+    <string name="order_item_price_unit">Price/unit</string>
     <string name="order_item_quantity">Quantity</string>
-    <string name="order_item_total">Item Total</string>
+    <string name="order_item_total">Item total</string>
 
     <!-- Customer Details Screen -->
     <string name="customer_details_title">Customer Details</string>
@@ -48,18 +60,27 @@
     <string name="customer_label_phone">Phone</string>
     <string name="customer_label_whatsapp">WhatsApp</string>
     <string name="customer_label_address">Address</string>
-    <string name="customer_label_store_handle">Store Handle</string>
-    <string name="customer_section_summary">Customer Summary</string>
-    <string name="customer_stat_total_orders">Total Orders</string>
-    <string name="customer_stat_total_spent">Total Spent</string>
-    <string name="customer_stat_last_order">Last Order</string>
-    <string name="customer_stat_payment_records">Payment Records</string>
-    <string name="customer_stat_reconciled_payments">Reconciled Payments</string>
-    <string name="customer_section_order_history">Order History</string>
-    <string name="customer_section_payment_history">Payment History</string>
+    <string name="customer_label_store_handle">Store handle</string>
+    <string name="customer_section_profile">Contact &amp; account</string>
+    <string name="customer_section_summary">Customer summary</string>
+    <string name="customer_stat_total_orders">Total orders</string>
+    <string name="customer_stat_total_spent">Total spent</string>
+    <string name="customer_stat_last_order">Last order</string>
+    <string name="customer_stat_payment_records">Payment records</string>
+    <string name="customer_stat_reconciled_payments">Reconciled payments</string>
+    <string name="customer_section_order_history">Order history</string>
+    <string name="customer_section_payment_history">Payment history</string>
     <string name="customer_empty_orders">No orders found for this customer.</string>
     <string name="customer_empty_payments">No payment records found for this customer.</string>
 
     <!-- Accessibility -->
     <string name="cd_product_image">Product image</string>
+    <string name="cd_open_details">Open details</string>
+    <string name="order_date_unavailable">Date N/A</string>
+    <string name="order_address_unavailable">Address unavailable</string>
+    <string name="order_customer_loading">Loading…</string>
+    <string name="order_customer_unknown">Unknown Customer</string>
+    <string name="order_payment_status_unavailable">NOT AVAILABLE</string>
+    <string name="order_reward_discount_format">- %1$s</string>
+    <string name="order_tax_format">+ %1$s</string>
 </resources>

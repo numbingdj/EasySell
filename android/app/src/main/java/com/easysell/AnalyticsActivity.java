@@ -10,12 +10,16 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.easysell.databinding.ActivityAnalyticsBinding;
 import com.easysell.databinding.ItemAnalyticsListBinding;
+import com.easysell.utils.AnalyticsMarkerView;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
 import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.components.YAxis;
@@ -24,6 +28,7 @@ import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.divider.MaterialDividerItemDecoration;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -35,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class AnalyticsActivity extends AppCompatActivity {
 
@@ -46,6 +52,9 @@ public class AnalyticsActivity extends AppCompatActivity {
     private FirebaseUser currentUser;
 
     private String storeHandle = "";
+    private int currentDaysBound = 7;
+    private TopListAdapter buyersAdapter;
+    private TopListAdapter productsAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,11 +69,15 @@ public class AnalyticsActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
 
-        binding.toolbar.setNavigationOnClickListener(v -> finish());
+        binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         setupCoachingDialogs();
-        setupDropdown();
+        setupTimeFilter();
+        setupSwipeRefresh();
         setupRecyclerViews();
+        binding.growthChart.setNoDataTextColor(
+                ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant)
+        );
 
         if (currentUser != null) {
             db.collection("users").document(currentUser.getUid()).get()
@@ -73,44 +86,98 @@ public class AnalyticsActivity extends AppCompatActivity {
                         String rawHandle = snap.exists() ? snap.getString("storeHandle") : null;
                         if (rawHandle != null && !rawHandle.trim().isEmpty()) {
                             storeHandle = rawHandle.trim().toLowerCase(Locale.ROOT);
-                            loadAnalyticsData(7);
+                            loadAnalyticsData(currentDaysBound);
                         } else {
+                            binding.swipeRefresh.setRefreshing(false);
                             Toast.makeText(this, getString(R.string.analytics_toast_set_handle), Toast.LENGTH_SHORT).show();
+                            showEmptyStates();
                         }
+                    })
+                    .addOnFailureListener(e -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        binding.swipeRefresh.setRefreshing(false);
+                        Log.e(TAG, "Failed user lookup", e);
+                        Toast.makeText(this, getString(R.string.analytics_load_error), Toast.LENGTH_SHORT).show();
+                        showEmptyStates();
                     });
+        } else {
+            showEmptyStates();
         }
     }
 
-    private void setupDropdown() {
-        String[] options = {
-                getString(R.string.analytics_filter_today),
-                getString(R.string.analytics_filter_7_days),
-                getString(R.string.analytics_filter_30_days)
-        };
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, options);
-        binding.dropdownTimeFilter.setAdapter(adapter);
-        binding.dropdownTimeFilter.setText(options[1], false);
-
-        binding.dropdownTimeFilter.setOnItemClickListener((parent, view, position, id) -> {
-            if (position == 0) {
-                loadAnalyticsData(1);
-            } else if (position == 1) {
-                loadAnalyticsData(7);
+    private void setupSwipeRefresh() {
+        binding.swipeRefresh.setColorSchemeColors(ContextCompat.getColor(this, R.color.md_theme_primary));
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            if (storeHandle != null && !storeHandle.isEmpty()) {
+                loadAnalyticsData(currentDaysBound);
             } else {
-                loadAnalyticsData(30);
+                binding.swipeRefresh.setRefreshing(false);
             }
         });
     }
 
+    private void showEmptyStates() {
+        MotionHelper.crossfade(binding.tvEmptyChart, binding.growthChart);
+        MotionHelper.crossfade(binding.tvEmptyTopBuyers, binding.rvTopBuyers);
+        MotionHelper.crossfade(binding.tvEmptyTopProducts, binding.rvTopProducts);
+    }
+
+    private void setupTimeFilter() {
+        binding.toggleTimeFilter.check(R.id.btn_filter_7d);
+        binding.toggleTimeFilter.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) {
+                return;
+            }
+            MotionHelper.hapticTap(group);
+            if (checkedId == R.id.btn_filter_today) {
+                currentDaysBound = 1;
+                binding.tvChartTitle.setText(R.string.analytics_revenue_growth_today);
+            } else if (checkedId == R.id.btn_filter_30d) {
+                currentDaysBound = 30;
+                binding.tvChartTitle.setText(R.string.analytics_revenue_growth_30_days);
+            } else {
+                currentDaysBound = 7;
+                binding.tvChartTitle.setText(R.string.analytics_revenue_growth_7_days);
+            }
+            loadAnalyticsData(currentDaysBound);
+        });
+    }
+
     private void setupRecyclerViews() {
+        buyersAdapter = new TopListAdapter();
+        productsAdapter = new TopListAdapter();
+
+        MaterialDividerItemDecoration buyerDivider = new MaterialDividerItemDecoration(
+                this, MaterialDividerItemDecoration.VERTICAL);
+        buyerDivider.setDividerColor(ContextCompat.getColor(this, R.color.md_theme_outlineVariant));
+        buyerDivider.setLastItemDecorated(false);
+
+        MaterialDividerItemDecoration productDivider = new MaterialDividerItemDecoration(
+                this, MaterialDividerItemDecoration.VERTICAL);
+        productDivider.setDividerColor(ContextCompat.getColor(this, R.color.md_theme_outlineVariant));
+        productDivider.setLastItemDecorated(false);
+
         binding.rvTopBuyers.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvTopBuyers.addItemDecoration(buyerDivider);
+        binding.rvTopBuyers.setAdapter(buyersAdapter);
+        MotionHelper.configureRecyclerItemAnimator(binding.rvTopBuyers);
+
         binding.rvTopProducts.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvTopProducts.addItemDecoration(productDivider);
+        binding.rvTopProducts.setAdapter(productsAdapter);
+        MotionHelper.configureRecyclerItemAnimator(binding.rvTopProducts);
     }
 
     private void setupCoachingDialogs() {
+        MotionHelper.applyPressFeedback(binding.infoGMV, binding.infoOrders, binding.infoVisitors, binding.infoAbandoned);
+
         binding.infoGMV.setOnClickListener(v -> showCoachingDialog(
                 getString(R.string.analytics_coach_gmv_title),
                 getString(R.string.analytics_coach_gmv_msg)));
+
+        binding.infoOrders.setOnClickListener(v -> showCoachingDialog(
+                getString(R.string.analytics_coach_orders_title),
+                getString(R.string.analytics_coach_orders_msg)));
 
         binding.infoVisitors.setOnClickListener(v -> showCoachingDialog(
                 getString(R.string.analytics_coach_visitors_title),
@@ -176,14 +243,20 @@ public class AnalyticsActivity extends AppCompatActivity {
                     }
 
                     NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-                    binding.tvGMV.setText(format.format(totalGMV));
-                    binding.tvAbandonedValue.setText(format.format(totalAbandoned));
-                    binding.tvOrdersCount.setText(String.valueOf(totalOrders));
-                    binding.tvVisitors.setText(String.valueOf(totalVisits));
+                    MotionHelper.animateCurrencyCount(binding.tvGMV, totalGMV, format);
+                    MotionHelper.animateCurrencyCount(binding.tvAbandonedValue, totalAbandoned, format);
+                    MotionHelper.animateIntCount(binding.tvOrdersCount, totalOrders);
+                    MotionHelper.animateIntCount(binding.tvVisitors, totalVisits);
 
+                    binding.swipeRefresh.setRefreshing(false);
                     updateChart(chartEntries, xLabels);
                 })
-                .addOnFailureListener(e -> Log.e(TAG, "Failed daily stats", e));
+                .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    binding.swipeRefresh.setRefreshing(false);
+                    Log.e(TAG, "Failed daily stats", e);
+                    MotionHelper.crossfade(binding.tvEmptyChart, binding.growthChart);
+                });
 
         // 2. Fetch Top Buyers
         db.collection("analytics").document(storeHandle).collection("topBuyers")
@@ -198,9 +271,20 @@ public class AnalyticsActivity extends AppCompatActivity {
                         if (name == null || name.isEmpty())
                             name = doc.getString("email");
                         double ltv = doc.getDouble("ltv") != null ? doc.getDouble("ltv") : 0;
-                        buyers.add(new TopItem(name, ltv));
+                        buyers.add(new TopItem(doc.getId(), name, ltv));
                     }
-                    binding.rvTopBuyers.setAdapter(new TopListAdapter(buyers));
+                    buyersAdapter.submitList(buyers);
+                    if (buyers.isEmpty()) {
+                        MotionHelper.crossfade(binding.tvEmptyTopBuyers, binding.rvTopBuyers);
+                    } else {
+                        MotionHelper.crossfade(binding.rvTopBuyers, binding.tvEmptyTopBuyers);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    Log.e(TAG, "Failed top buyers", e);
+                    buyersAdapter.submitList(Collections.emptyList());
+                    MotionHelper.crossfade(binding.tvEmptyTopBuyers, binding.rvTopBuyers);
                 });
 
         // 3. Fetch Top Products
@@ -214,9 +298,20 @@ public class AnalyticsActivity extends AppCompatActivity {
                     for (QueryDocumentSnapshot doc : snap) {
                         String name = doc.getString("name");
                         double rev = doc.getDouble("revenueGenerated") != null ? doc.getDouble("revenueGenerated") : 0;
-                        prods.add(new TopItem(name, rev));
+                        prods.add(new TopItem(doc.getId(), name, rev));
                     }
-                    binding.rvTopProducts.setAdapter(new TopListAdapter(prods));
+                    productsAdapter.submitList(prods);
+                    if (prods.isEmpty()) {
+                        MotionHelper.crossfade(binding.tvEmptyTopProducts, binding.rvTopProducts);
+                    } else {
+                        MotionHelper.crossfade(binding.rvTopProducts, binding.tvEmptyTopProducts);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    Log.e(TAG, "Failed top products", e);
+                    productsAdapter.submitList(Collections.emptyList());
+                    MotionHelper.crossfade(binding.tvEmptyTopProducts, binding.rvTopProducts);
                 });
     }
 
@@ -232,24 +327,31 @@ public class AnalyticsActivity extends AppCompatActivity {
 
         if (entries.isEmpty()) {
             binding.growthChart.clear();
+            MotionHelper.crossfade(binding.tvEmptyChart, binding.growthChart);
             return;
         }
+
+        MotionHelper.crossfade(binding.growthChart, binding.tvEmptyChart);
 
         LineDataSet dataSet = new LineDataSet(entries, getString(R.string.analytics_chart_revenue_label));
         dataSet.setColor(primaryColor);
         dataSet.setCircleColor(primaryColor);
         dataSet.setCircleHoleColor(surfaceLowest);
+        dataSet.setDrawCircleHole(true);
         dataSet.setValueTextColor(onSurface);
         dataSet.setDrawFilled(true);
         dataSet.setFillColor(primaryContainer);
-        dataSet.setFillAlpha(80);
-        dataSet.setLineWidth(3f);
-        dataSet.setCircleRadius(5f);
+        dataSet.setFillAlpha(90);
+        dataSet.setLineWidth(2.5f);
+        dataSet.setCircleRadius(4.5f);
+        dataSet.setCircleHoleRadius(2f);
         dataSet.setDrawValues(false);
         dataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
 
         LineData lineData = new LineData(dataSet);
         binding.growthChart.setData(lineData);
+        binding.growthChart.setExtraOffsets(4f, 8f, 8f, 8f);
+        binding.growthChart.setDrawGridBackground(false);
 
         XAxis xAxis = binding.growthChart.getXAxis();
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
@@ -258,39 +360,60 @@ public class AnalyticsActivity extends AppCompatActivity {
         xAxis.setLabelCount(Math.min(xLabels.size(), 7));
         xAxis.setTextColor(onSurfaceVariant);
         xAxis.setAxisLineColor(outlineVariant);
-        xAxis.setGridColor(outlineVariant);
+        xAxis.setDrawGridLines(false);
 
         YAxis leftAxis = binding.growthChart.getAxisLeft();
         leftAxis.setTextColor(onSurfaceVariant);
         leftAxis.setAxisLineColor(outlineVariant);
         leftAxis.setGridColor(outlineVariant);
+        leftAxis.enableGridDashedLine(8f, 6f, 0f);
+        leftAxis.setAxisMinimum(0f);
 
         Legend legend = binding.growthChart.getLegend();
         legend.setTextColor(onSurface);
 
         binding.growthChart.getDescription().setEnabled(false);
         binding.growthChart.getAxisRight().setEnabled(false);
-        binding.growthChart.animateX(1000);
+        binding.growthChart.setTouchEnabled(true);
+        binding.growthChart.setHighlightPerDragEnabled(true);
+        binding.growthChart.setMarker(new AnalyticsMarkerView(this, xLabels));
+        if (MotionHelper.areAnimationsEnabled(this)) {
+            binding.growthChart.animateX(600);
+        }
         binding.growthChart.invalidate();
     }
 
     // --- HELPER CLASSES FOR LISTS ---
     static class TopItem {
-        String name;
-        double value;
+        final String id;
+        final String name;
+        final double value;
 
-        TopItem(String n, double v) {
-            name = n;
-            value = v;
+        TopItem(String id, String name, double value) {
+            this.id = id != null ? id : "";
+            this.name = name;
+            this.value = value;
         }
     }
 
-    class TopListAdapter extends RecyclerView.Adapter<TopListAdapter.ViewHolder> {
-        List<TopItem> items;
-        NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+    private static final DiffUtil.ItemCallback<TopItem> TOP_ITEM_DIFF = new DiffUtil.ItemCallback<TopItem>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull TopItem oldItem, @NonNull TopItem newItem) {
+            return Objects.equals(oldItem.id, newItem.id);
+        }
 
-        TopListAdapter(List<TopItem> items) {
-            this.items = items;
+        @Override
+        public boolean areContentsTheSame(@NonNull TopItem oldItem, @NonNull TopItem newItem) {
+            return Objects.equals(oldItem.name, newItem.name)
+                    && Double.compare(oldItem.value, newItem.value) == 0;
+        }
+    };
+
+    class TopListAdapter extends ListAdapter<TopItem, TopListAdapter.ViewHolder> {
+        private final NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+
+        TopListAdapter() {
+            super(TOP_ITEM_DIFF);
         }
 
         @NonNull
@@ -303,15 +426,10 @@ public class AnalyticsActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            TopItem item = items.get(position);
+            TopItem item = getItem(position);
             holder.itemBinding.tvItemTitle.setText(
                     item.name != null ? item.name : getString(R.string.analytics_unknown_item));
             holder.itemBinding.tvItemValue.setText(format.format(item.value));
-        }
-
-        @Override
-        public int getItemCount() {
-            return items.size();
         }
 
         class ViewHolder extends RecyclerView.ViewHolder {

@@ -26,6 +26,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.bumptech.glide.Glide;
 import com.easysell.databinding.ActivityOrderDetailBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
+import com.easysell.utils.OrderPresentationHelper;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
@@ -75,6 +77,7 @@ public class OrderDetailActivity extends AppCompatActivity {
 
         EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
         EdgeToEdgeHelper.applyBottomInsetPadding(binding.nestedScrollView);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.bottomActionsBar);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
@@ -96,6 +99,12 @@ public class OrderDetailActivity extends AppCompatActivity {
         setupStatusDropdown();
         loadOrderDetails();
 
+        MotionHelper.applyPressFeedback(
+                binding.btnUpdateStatus,
+                binding.btnShareInvoice,
+                binding.btnOpenPaymentManager
+        );
+
         binding.btnUpdateStatus.setOnClickListener(v -> updateOrderStatus());
         binding.btnShareInvoice.setOnClickListener(v -> prepareAndShareInvoice());
         binding.btnOpenPaymentManager.setOnClickListener(v -> openPaymentManagerForCurrentOrder());
@@ -107,6 +116,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         binding.recyclerOrderItems.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerOrderItems.setAdapter(itemAdapter);
         binding.recyclerOrderItems.setNestedScrollingEnabled(false);
+        MotionHelper.configureRecyclerItemAnimator(binding.recyclerOrderItems);
     }
 
     private void setupStatusDropdown() {
@@ -261,12 +271,13 @@ public class OrderDetailActivity extends AppCompatActivity {
             SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy • hh:mm a", Locale.getDefault());
             binding.textOrderDate.setText(sdf.format(resolvedDate));
         } else {
-            binding.textOrderDate.setText("Date N/A");
+            binding.textOrderDate.setText(R.string.order_date_unavailable);
         }
 
-        String currentStatus = order.getStatus() != null ? order.getStatus() : "Pending";
+        String currentStatus = OrderPresentationHelper.formatOrderStatusLabel(order.getStatus());
         binding.statusBadge.setText(currentStatus);
         setStatusStyle(currentStatus);
+        updateFulfillmentTimeline(currentStatus);
 
         String matchedStatus = null;
         for (String option : statusOptions) {
@@ -285,52 +296,62 @@ public class OrderDetailActivity extends AppCompatActivity {
             String phone = addr.getPhone() != null ? addr.getPhone() : "N/A";
             binding.textCustomerPhone.setText(phone);
             if (!phone.equals("N/A")) {
-                binding.textCustomerPhone.setOnClickListener(v -> showPhoneOptions(v, phone));
-                binding.textCustomerPhone.setTextColor(ContextCompat.getColor(this, R.color.md_theme_primary));
+                enablePhoneRow(phone);
+            } else {
+                disablePhoneRow();
             }
-            String fullAddress = String.format("%s, %s - %s",
-                    addr.getAddress() != null ? addr.getAddress() : "",
-                    addr.getCity() != null ? addr.getCity() : "",
-                    addr.getPincode() != null ? addr.getPincode() : "");
-            fullAddress = fullAddress.replace(" ,", "").replace(", -", "").replaceAll("^, ", "");
+            String fullAddress = OrderPresentationHelper.formatShippingAddress(
+                    addr.getAddress(),
+                    addr.getCity(),
+                    addr.getPincode()
+            );
             binding.textShippingAddress.setText(fullAddress);
             if (!fullAddress.isEmpty()) {
-                String finalAddress = fullAddress;
-                binding.textShippingAddress.setOnClickListener(v -> showAddressOptions(v, finalAddress));
+                enableAddressRow(fullAddress);
+            } else {
+                disableAddressRow();
             }
 
             setupCustomerNameNavigation(order, customerName, phone);
         } else {
             // No shipping address available. Try to resolve customer name from user profile if present.
-            binding.textShippingAddress.setText("Address unavailable");
+            binding.textShippingAddress.setText(R.string.order_address_unavailable);
+            disableAddressRow();
+            disablePhoneRow();
             String userIdFallback = order.getUserId();
             if (userIdFallback != null && !userIdFallback.trim().isEmpty()) {
-                binding.textCustomerName.setText("Loading...");
+                binding.textCustomerName.setText(R.string.order_customer_loading);
                 db.collection("users").document(userIdFallback.trim()).get()
                         .addOnSuccessListener(doc -> {
+                            if (isFinishing() || isDestroyed()) return;
                             if (doc.exists()) {
                                 String name = doc.getString("displayName");
                                 String phone = doc.getString("phone");
-                                binding.textCustomerName.setText(name != null && !name.trim().isEmpty() ? name : "Customer");
+                                binding.textCustomerName.setText(name != null && !name.trim().isEmpty() ? name : getString(R.string.customer_default_name));
                                 if (phone != null && !phone.trim().isEmpty()) {
                                     binding.textCustomerPhone.setText(phone);
-                                    binding.textCustomerPhone.setOnClickListener(v -> showPhoneOptions(v, phone));
-                                    binding.textCustomerPhone.setTextColor(ContextCompat.getColor(this, R.color.md_theme_primary));
+                                    enablePhoneRow(phone);
+                                } else {
+                                    disablePhoneRow();
                                 }
-                                setupCustomerNameNavigation(order, name != null ? name : "Customer", phone);
+                                setupCustomerNameNavigation(order, name != null ? name : getString(R.string.customer_default_name), phone);
                             } else {
-                                binding.textCustomerName.setText("Unknown Customer");
-                                setupCustomerNameNavigation(order, "Unknown Customer", null);
+                                String unknownName = getString(R.string.order_customer_unknown);
+                                binding.textCustomerName.setText(unknownName);
+                                setupCustomerNameNavigation(order, unknownName, null);
                             }
                         })
                         .addOnFailureListener(e -> {
+                            if (isFinishing() || isDestroyed()) return;
                             Log.w(TAG, "Failed to fetch user profile for name fallback", e);
-                            binding.textCustomerName.setText("Unknown Customer");
-                            setupCustomerNameNavigation(order, "Unknown Customer", null);
+                            String unknownName = getString(R.string.order_customer_unknown);
+                            binding.textCustomerName.setText(unknownName);
+                            setupCustomerNameNavigation(order, unknownName, null);
                         });
             } else {
-                binding.textCustomerName.setText("Unknown Customer");
-                setupCustomerNameNavigation(order, "Unknown Customer", null);
+                String unknownName = getString(R.string.order_customer_unknown);
+                binding.textCustomerName.setText(unknownName);
+                setupCustomerNameNavigation(order, unknownName, null);
             }
         }
 
@@ -345,12 +366,12 @@ public class OrderDetailActivity extends AppCompatActivity {
 
         boolean isWithBill = "withBill".equalsIgnoreCase(order.getBillingType());
         if (isWithBill) {
-            binding.textBillingType.setText("Bill Requested");
+            binding.textBillingType.setText(R.string.order_label_gst_invoice);
             binding.textBillingType.setVisibility(View.VISIBLE);
             binding.textBillingType.setBackgroundResource(R.drawable.bg_chip_blue);
             binding.textBillingType.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onInfoContainer));
         } else {
-            binding.textBillingType.setText("No Bill");
+            binding.textBillingType.setText(R.string.order_label_no_bill);
             binding.textBillingType.setVisibility(View.VISIBLE);
             binding.textBillingType.setBackgroundResource(R.drawable.bg_chip_gray);
             binding.textBillingType.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant));
@@ -359,7 +380,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
         String paymentStatus = order.getResolvedPaymentStatus();
         if (paymentStatus == null || paymentStatus.trim().isEmpty()) {
-            binding.textPaymentStatusBadge.setText("NOT AVAILABLE");
+            binding.textPaymentStatusBadge.setText(R.string.order_payment_status_unavailable);
         } else {
             binding.textPaymentStatusBadge.setText(formatPaymentStatusLabel(paymentStatus));
         }
@@ -380,7 +401,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         Order.RewardRedeemed redeemedReward = order.getRewardRedeemed();
         if (rewardDiscount > 0) {
             binding.rowRewardDiscount.setVisibility(View.VISIBLE);
-            binding.textRewardDiscount.setText("- " + currencyFormat.format(rewardDiscount));
+            binding.textRewardDiscount.setText(getString(R.string.order_reward_discount_format, currencyFormat.format(rewardDiscount)));
             if (redeemedReward != null && redeemedReward.getTitle() != null && !redeemedReward.getTitle().trim().isEmpty()) {
                 StringBuilder rewardLabel = new StringBuilder(redeemedReward.getTitle().trim());
                 if (redeemedReward.getType() != null && !redeemedReward.getType().trim().isEmpty()) {
@@ -397,7 +418,7 @@ public class OrderDetailActivity extends AppCompatActivity {
 
         if (isWithBill || order.getOrderTax() > 0) {
             binding.rowTax.setVisibility(View.VISIBLE);
-            binding.textTax.setText("+ " + currencyFormat.format(order.getOrderTax()));
+            binding.textTax.setText(getString(R.string.order_tax_format, currencyFormat.format(order.getOrderTax())));
         } else {
             binding.rowTax.setVisibility(View.GONE);
         }
@@ -465,7 +486,41 @@ public class OrderDetailActivity extends AppCompatActivity {
         if (currentOrder.getBucketId() != null && !currentOrder.getBucketId().trim().isEmpty()) {
             intent.putExtra(PaymentDetailActivity.EXTRA_BUCKET_ID, currentOrder.getBucketId());
         }
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
+    }
+
+    private void enablePhoneRow(String phone) {
+        binding.textCustomerPhone.setTextColor(ContextCompat.getColor(this, R.color.md_theme_primary));
+        binding.rowCustomerPhone.setClickable(true);
+        binding.rowCustomerPhone.setFocusable(true);
+        binding.rowCustomerPhone.setOnClickListener(v -> showPhoneOptions(v, phone));
+        binding.chevronCustomerPhone.setVisibility(View.VISIBLE);
+        binding.textPhoneHint.setVisibility(View.VISIBLE);
+    }
+
+    private void disablePhoneRow() {
+        binding.textCustomerPhone.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurface));
+        binding.rowCustomerPhone.setClickable(false);
+        binding.rowCustomerPhone.setFocusable(false);
+        binding.rowCustomerPhone.setOnClickListener(null);
+        binding.chevronCustomerPhone.setVisibility(View.GONE);
+        binding.textPhoneHint.setVisibility(View.GONE);
+    }
+
+    private void enableAddressRow(String fullAddress) {
+        binding.rowShippingAddress.setClickable(true);
+        binding.rowShippingAddress.setFocusable(true);
+        binding.rowShippingAddress.setOnClickListener(v -> showAddressOptions(v, fullAddress));
+        binding.chevronShippingAddress.setVisibility(View.VISIBLE);
+        binding.textAddressHint.setVisibility(View.VISIBLE);
+    }
+
+    private void disableAddressRow() {
+        binding.rowShippingAddress.setClickable(false);
+        binding.rowShippingAddress.setFocusable(false);
+        binding.rowShippingAddress.setOnClickListener(null);
+        binding.chevronShippingAddress.setVisibility(View.GONE);
+        binding.textAddressHint.setVisibility(View.GONE);
     }
 
     private void showPhoneOptions(View v, String phoneNumber) {
@@ -493,18 +548,26 @@ public class OrderDetailActivity extends AppCompatActivity {
     private void setupCustomerNameNavigation(Order order, String customerName, String customerPhone) {
         String customerUserId = order != null && order.getUserId() != null ? order.getUserId().trim() : "";
         if (customerUserId.isEmpty()) {
-            binding.textCustomerName.setOnClickListener(null);
+            binding.rowCustomerName.setClickable(false);
+            binding.rowCustomerName.setFocusable(false);
+            binding.rowCustomerName.setOnClickListener(null);
+            binding.chevronCustomerName.setVisibility(View.GONE);
+            binding.textCustomerHint.setVisibility(View.GONE);
             binding.textCustomerName.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurface));
             return;
         }
 
         binding.textCustomerName.setTextColor(ContextCompat.getColor(this, R.color.md_theme_primary));
-        binding.textCustomerName.setOnClickListener(v -> {
+        binding.chevronCustomerName.setVisibility(View.VISIBLE);
+        binding.textCustomerHint.setVisibility(View.VISIBLE);
+        binding.rowCustomerName.setClickable(true);
+        binding.rowCustomerName.setFocusable(true);
+        binding.rowCustomerName.setOnClickListener(v -> {
             Intent intent = new Intent(this, CustomerDetailsActivity.class);
             intent.putExtra(CustomerDetailsActivity.EXTRA_CUSTOMER_USER_ID, customerUserId);
             intent.putExtra(CustomerDetailsActivity.EXTRA_CUSTOMER_NAME_FALLBACK, customerName);
             intent.putExtra(CustomerDetailsActivity.EXTRA_CUSTOMER_PHONE_FALLBACK, customerPhone);
-            startActivity(intent);
+            MotionHelper.startActivityTransition(this, intent);
         });
     }
 
@@ -550,7 +613,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         }
 
         binding.btnShareInvoice.setEnabled(false);
-        binding.btnShareInvoice.setText("Fetching Profile & Images...");
+        binding.btnShareInvoice.setText(R.string.order_action_fetching_invoice);
         Toast.makeText(this, "Preparing Invoice...", Toast.LENGTH_SHORT).show();
 
         executor.execute(() -> {
@@ -626,7 +689,7 @@ public class OrderDetailActivity extends AppCompatActivity {
                             finalSign);
 
                     binding.btnShareInvoice.setEnabled(true);
-                    binding.btnShareInvoice.setText("Download & Share Invoice");
+                    binding.btnShareInvoice.setText(R.string.order_action_share_invoice);
 
                     if (pdfFile != null && pdfFile.exists()) {
                         sharePdfFile(pdfFile);
@@ -640,7 +703,7 @@ public class OrderDetailActivity extends AppCompatActivity {
                 mainHandler.post(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     binding.btnShareInvoice.setEnabled(true);
-                    binding.btnShareInvoice.setText("Download & Share Invoice");
+                    binding.btnShareInvoice.setText(R.string.order_action_share_invoice);
                     Toast.makeText(OrderDetailActivity.this, "Error preparing invoice: " + e.getMessage(),
                             Toast.LENGTH_SHORT).show();
                 });
@@ -703,8 +766,7 @@ public class OrderDetailActivity extends AppCompatActivity {
                     if (currentOrder != null) {
                         currentOrder.setStatus(resolvedStatus);
                     }
-                    binding.statusBadge.setText(resolvedStatus);
-                    setStatusStyle(resolvedStatus);
+                    animateStatusBadgeUpdate(resolvedStatus);
                     binding.btnUpdateStatus.setEnabled(true);
                     binding.btnUpdateStatus.setText(R.string.order_action_update);
                 })
@@ -746,11 +808,66 @@ public class OrderDetailActivity extends AppCompatActivity {
         binding.statusBadge.setTextColor(ContextCompat.getColor(this, colorRes));
     }
 
-    private String formatPaymentStatusLabel(String status) {
-        if (status == null || status.trim().isEmpty()) {
-            return "NOT AVAILABLE";
+    private void animateStatusBadgeUpdate(String newStatus) {
+        if (!MotionHelper.areAnimationsEnabled(this)) {
+            binding.statusBadge.setText(newStatus);
+            setStatusStyle(newStatus);
+            updateFulfillmentTimeline(newStatus);
+            return;
         }
-        return status.trim().toUpperCase(Locale.ROOT).replace('_', ' ');
+        binding.statusBadge.animate().cancel();
+        binding.statusBadge.animate()
+                .alpha(0.3f)
+                .scaleX(0.94f)
+                .scaleY(0.94f)
+                .setDuration(100)
+                .withEndAction(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    binding.statusBadge.setText(newStatus);
+                    setStatusStyle(newStatus);
+                    updateFulfillmentTimeline(newStatus);
+                    MotionHelper.hapticConfirm(binding.statusBadge);
+                    binding.statusBadge.animate()
+                            .alpha(1f)
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setDuration(160)
+                            .start();
+                })
+                .start();
+    }
+
+    private void updateFulfillmentTimeline(String status) {
+        int stage = OrderPresentationHelper.resolveTimelineStage(status);
+        if (stage == OrderPresentationHelper.STAGE_CANCELLED) {
+            MotionHelper.crossfade(binding.timelineCancelledNote, binding.fulfillmentTimelineRow);
+            return;
+        }
+        MotionHelper.crossfade(binding.fulfillmentTimelineRow, binding.timelineCancelledNote);
+
+        int primary = ContextCompat.getColor(this, R.color.md_theme_primary);
+        int muted = ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant);
+        int lineOff = ContextCompat.getColor(this, R.color.md_theme_outlineVariant);
+
+        binding.timelineDot1.setBackgroundResource(stage >= OrderPresentationHelper.STAGE_PLACED ? R.drawable.bg_step_active : R.drawable.bg_step_inactive);
+        binding.timelineDot2.setBackgroundResource(stage >= OrderPresentationHelper.STAGE_PROCESSING ? R.drawable.bg_step_active : R.drawable.bg_step_inactive);
+        binding.timelineDot3.setBackgroundResource(stage >= OrderPresentationHelper.STAGE_SHIPPED ? R.drawable.bg_step_active : R.drawable.bg_step_inactive);
+        binding.timelineDot4.setBackgroundResource(stage >= OrderPresentationHelper.STAGE_DELIVERED ? R.drawable.bg_step_active : R.drawable.bg_step_inactive);
+
+        binding.timelineLabel1.setTextColor(stage >= OrderPresentationHelper.STAGE_PLACED ? primary : muted);
+        binding.timelineLabel2.setTextColor(stage >= OrderPresentationHelper.STAGE_PROCESSING ? primary : muted);
+        binding.timelineLabel3.setTextColor(stage >= OrderPresentationHelper.STAGE_SHIPPED ? primary : muted);
+        binding.timelineLabel4.setTextColor(stage >= OrderPresentationHelper.STAGE_DELIVERED ? primary : muted);
+
+        binding.timelineLine1.setBackgroundColor(stage >= OrderPresentationHelper.STAGE_PROCESSING ? primary : lineOff);
+        binding.timelineLine2.setBackgroundColor(stage >= OrderPresentationHelper.STAGE_SHIPPED ? primary : lineOff);
+        binding.timelineLine3.setBackgroundColor(stage >= OrderPresentationHelper.STAGE_DELIVERED ? primary : lineOff);
+    }
+
+    private String formatPaymentStatusLabel(String status) {
+        return OrderPresentationHelper.formatPaymentStatusLabel(status);
     }
 
     private void setPaymentStatusStyle(String status) {

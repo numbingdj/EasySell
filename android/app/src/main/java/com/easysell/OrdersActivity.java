@@ -14,9 +14,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.easysell.databinding.ActivityOrdersBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
+import com.easysell.utils.MotionHelper;
+import com.easysell.utils.SearchFilterHelper;
+import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.firestore.EventListener;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
@@ -26,6 +28,7 @@ import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class OrdersActivity extends AppCompatActivity implements OrderAdapter.OnOrderClickListener {
 
@@ -33,10 +36,12 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
     private ActivityOrdersBinding binding;
     private FirebaseFirestore db;
     private OrderAdapter adapter;
-    private List<Order> orderList;
     private ListenerRegistration ordersListener;
     private String currentSellerId;
-    private String currentStatusFilter = "All"; // Default
+    private String currentStatusFilter = "All";
+    private String currentSearchQuery = "";
+    private final List<Order> loadedOrders = new ArrayList<>();
+    private final String[] baseTabLabels = { "All", "Placed", "Processing", "Shipped", "Delivered", "Cancelled" };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +53,6 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
         EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
         EdgeToEdgeHelper.applyBottomInsetPadding(binding.ordersRecyclerView);
 
-        // Toolbar
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -65,23 +69,40 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
         currentSellerId = user.getUid();
 
         setupRecyclerView();
+        setupSearchInput();
         setupTabs();
     }
 
+    private void setupSearchInput() {
+        MotionHelper.bindSearchInput(
+                binding.ordersSearchInput,
+                binding.ordersClearSearch,
+                null,
+                query -> {
+                    currentSearchQuery = query;
+                    renderFilteredOrders();
+                }
+        );
+    }
+
     private void setupRecyclerView() {
-        orderList = new ArrayList<>();
-        adapter = new OrderAdapter(orderList, this);
+        adapter = new OrderAdapter(new ArrayList<>(), this);
         binding.ordersRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         binding.ordersRecyclerView.setAdapter(adapter);
+        MotionHelper.configureRecyclerItemAnimator(binding.ordersRecyclerView);
+        MotionHelper.scheduleRecyclerEntrance(binding.ordersRecyclerView);
     }
 
     private void setupTabs() {
         binding.tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
-                CharSequence tabText = tab.getText();
-                currentStatusFilter = tabText != null ? tabText.toString() : "All";
-                attachOrdersListener(); // Reload data with new filter
+                MotionHelper.hapticTap(binding.tabLayout);
+                int position = tab.getPosition();
+                currentStatusFilter = (position >= 0 && position < baseTabLabels.length)
+                        ? baseTabLabels[position]
+                        : "All";
+                attachOrdersListener();
             }
 
             @Override
@@ -107,64 +128,95 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
     }
 
     private void attachOrdersListener() {
-        if (currentSellerId == null)
+        if (currentSellerId == null) {
             return;
+        }
 
-        detachOrdersListener(); // Remove old listener before adding new one
+        detachOrdersListener();
 
-        binding.progressBarOrders.setVisibility(View.VISIBLE);
-        binding.emptyOrdersView.setVisibility(View.GONE);
-        binding.ordersRecyclerView.setVisibility(View.GONE);
+        MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
+        MotionHelper.crossfade(null, binding.ordersRecyclerView);
+        MotionHelper.crossfade(null, binding.emptyOrdersView);
 
         Query query = db.collectionGroup("orders")
                 .whereEqualTo("sellerId", currentSellerId);
 
-        // Apply Filter if not "All"
-        if (!currentStatusFilter.equals("All")) {
+        if (!"All".equals(currentStatusFilter)) {
             query = query.whereEqualTo("status", currentStatusFilter);
         }
 
-        // Add Sorting (Requires Composite Index for EACH status combination)
-        // If query fails, check Logcat for index link!
         query = query.orderBy("orderDate", Query.Direction.DESCENDING);
 
         ordersListener = query.addSnapshotListener(new EventListener<QuerySnapshot>() {
             @Override
             public void onEvent(@Nullable QuerySnapshot snapshots,
-                    @Nullable FirebaseFirestoreException e) {
-                binding.progressBarOrders.setVisibility(View.GONE);
+                                @Nullable FirebaseFirestoreException e) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
 
                 if (e != null) {
                     Log.w(TAG, "Orders listen failed.", e);
-                    // Handle Missing Index
                     if (e.getCode() == FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
                         Log.e(TAG, "INDEX MISSING: Check Logcat for link.");
                         Toast.makeText(OrdersActivity.this, "Setup required: Check logs for Index link.",
                                 Toast.LENGTH_LONG).show();
                     }
-                    binding.emptyOrdersView.setVisibility(View.VISIBLE);
-                    binding.emptyText.setText("Error loading orders");
+                    binding.emptyText.setText(R.string.orders_load_error);
+                    MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+                    MotionHelper.crossfade(binding.emptyOrdersView, binding.ordersRecyclerView);
                     return;
                 }
 
-                orderList.clear();
+                List<Order> newOrders = new ArrayList<>();
                 if (snapshots != null && !snapshots.isEmpty()) {
                     for (int i = 0; i < snapshots.size(); i++) {
                         Order order = snapshots.getDocuments().get(i).toObject(Order.class);
                         if (order != null) {
                             order.setId(snapshots.getDocuments().get(i).getId());
-                            orderList.add(order);
+                            newOrders.add(order);
                         }
                     }
-
-                    binding.ordersRecyclerView.setVisibility(View.VISIBLE);
-                } else {
-                    binding.emptyOrdersView.setVisibility(View.VISIBLE);
-                    binding.emptyText.setText(getString(R.string.orders_empty_filtered, currentStatusFilter));
                 }
-                adapter.notifyDataSetChanged();
+
+                loadedOrders.clear();
+                loadedOrders.addAll(newOrders);
+                updateActiveTabCount(newOrders.size());
+                renderFilteredOrders();
             }
         });
+    }
+
+    private void updateActiveTabCount(int count) {
+        int selectedPos = binding.tabLayout.getSelectedTabPosition();
+        for (int i = 0; i < binding.tabLayout.getTabCount() && i < baseTabLabels.length; i++) {
+            TabLayout.Tab tab = binding.tabLayout.getTabAt(i);
+            if (tab != null) {
+                if (i == selectedPos) {
+                    tab.setText(getString(R.string.orders_tab_count_format, baseTabLabels[i], count));
+                } else {
+                    tab.setText(baseTabLabels[i]);
+                }
+            }
+        }
+    }
+
+    private void renderFilteredOrders() {
+        List<Order> filtered = SearchFilterHelper.filterOrders(loadedOrders, currentSearchQuery);
+
+        adapter.submitList(filtered);
+        MotionHelper.stopShimmer(binding.skeletonLoading.getRoot());
+
+        if (!filtered.isEmpty()) {
+            MotionHelper.crossfade(binding.ordersRecyclerView, binding.emptyOrdersView);
+        } else {
+            if (!currentSearchQuery.isEmpty()) {
+                binding.emptyText.setText(getString(R.string.orders_empty_search, currentSearchQuery));
+            } else {
+                binding.emptyText.setText(getString(R.string.orders_empty_filtered, currentStatusFilter));
+            }
+            MotionHelper.crossfade(binding.emptyOrdersView, binding.ordersRecyclerView);
+        }
     }
 
     private void detachOrdersListener() {
@@ -185,9 +237,12 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
 
     @Override
     public void onOrderClick(Order order) {
+        if (order == null) {
+            return;
+        }
         Intent intent = new Intent(this, OrderDetailActivity.class);
         intent.putExtra("ORDER_ID", order.getId());
         intent.putExtra("CATALOGUE_ID", order.getCatalogueId());
-        startActivity(intent);
+        MotionHelper.startActivityTransition(this, intent);
     }
 }

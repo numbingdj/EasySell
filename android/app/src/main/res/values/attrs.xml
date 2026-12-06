@@ -9,4 +9,6 @@
     <attr name="colorBrandGradientStart" format="color|reference" />
     <attr name="colorBrandGradientMid" format="color|reference" />
     <attr name="colorBrandGradientEnd" format="color|reference" />
+    <attr name="colorBrandHeaderOnSurface" format="color|reference" />
+    <attr name="colorBrandHeaderOnSurfaceMuted" format="color|reference" />
 </resources>

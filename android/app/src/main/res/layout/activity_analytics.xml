@@ -27,12 +27,17 @@
             app:titleTextColor="?attr/colorOnSurface" />
     </com.google.android.material.appbar.AppBarLayout>
 
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipe_refresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nested_scroll_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -40,23 +45,40 @@
             android:orientation="vertical"
             android:padding="@dimen/spacing_lg">
 
-            <!-- Time Filter -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/timeFilterLayout"
-                style="@style/TextInputLayout.ExposedDropdownMenu"
+            <!-- 1-Tap Segmented Time Filter -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/toggle_time_filter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_lg">
+                android:layout_marginBottom="@dimen/spacing_lg"
+                app:checkedButton="@id/btn_filter_7d"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/dropdownTimeFilter"
-                    android:layout_width="match_parent"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_filter_today"
+                    style="@style/Widget.EasySell.SegmentedButton"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:inputType="none"
-                    android:text="@string/analytics_time_filter_default"
-                    android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
-                    android:textColor="?attr/colorOnSurface" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_weight="1"
+                    android:text="@string/analytics_filter_today" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_filter_7d"
+                    style="@style/Widget.EasySell.SegmentedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/analytics_filter_7_days" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_filter_30d"
+                    style="@style/Widget.EasySell.SegmentedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/analytics_filter_30_days" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <!-- KEY METRICS GRID -->
             <LinearLayout
@@ -70,19 +92,20 @@
                 <com.google.android.material.card.MaterialCardView
                     style="@style/CardOutlined"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_marginEnd="@dimen/spacing_sm"
                     android:layout_weight="1">
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:orientation="vertical"
                         android:padding="@dimen/spacing_lg">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_target_min"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -112,9 +135,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="@string/analytics_zero_currency"
-                            android:textAppearance="@style/TextAppearance.EasySell.HeadlineMedium"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric.Large"
+                            android:textColor="?attr/colorOnSurface" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -122,19 +144,20 @@
                 <com.google.android.material.card.MaterialCardView
                     style="@style/CardOutlined"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_marginStart="@dimen/spacing_sm"
                     android:layout_weight="1">
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:orientation="vertical"
                         android:padding="@dimen/spacing_lg">
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="@dimen/touch_target_min"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_target_min"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -145,6 +168,17 @@
                                 android:text="@string/analytics_total_orders"
                                 android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
                                 android:textColor="?attr/colorOnSurfaceVariant" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/infoOrders"
+                                style="@style/ButtonIcon"
+                                android:layout_width="@dimen/touch_target_min"
+                                android:layout_height="@dimen/touch_target_min"
+                                android:layout_marginEnd="-12dp"
+                                android:contentDescription="@string/analytics_cd_info_orders"
+                                app:icon="@drawable/ic_info"
+                                app:iconSize="18dp"
+                                app:iconTint="?attr/colorOnSurfaceVariant" />
                         </LinearLayout>
 
                         <TextView
@@ -153,9 +187,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="@string/analytics_zero_count"
-                            android:textAppearance="@style/TextAppearance.EasySell.HeadlineMedium"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric.Large"
+                            android:textColor="?attr/colorOnSurface" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -173,19 +206,20 @@
                 <com.google.android.material.card.MaterialCardView
                     style="@style/CardOutlined"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_marginEnd="@dimen/spacing_sm"
                     android:layout_weight="1">
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:orientation="vertical"
                         android:padding="@dimen/spacing_lg">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_target_min"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -215,9 +249,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="@string/analytics_zero_count"
-                            android:textAppearance="@style/TextAppearance.EasySell.HeadlineMedium"
-                            android:textColor="?attr/colorInfo"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric.Large"
+                            android:textColor="?attr/colorInfo" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -225,19 +258,20 @@
                 <com.google.android.material.card.MaterialCardView
                     style="@style/CardOutlined"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_marginStart="@dimen/spacing_sm"
                     android:layout_weight="1">
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:orientation="vertical"
                         android:padding="@dimen/spacing_lg">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="@dimen/touch_target_min"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -267,9 +301,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="@string/analytics_zero_currency"
-                            android:textAppearance="@style/TextAppearance.EasySell.HeadlineMedium"
-                            android:textColor="?attr/colorError"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric.Large"
+                            android:textColor="?attr/colorError" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -288,6 +321,7 @@
                     android:padding="@dimen/spacing_lg">
 
                     <TextView
+                        android:id="@+id/tvChartTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/analytics_revenue_growth_title"
@@ -298,8 +332,19 @@
                     <com.github.mikephil.charting.charts.LineChart
                         android:id="@+id/growthChart"
                         android:layout_width="match_parent"
-                        android:layout_height="250dp"
-                        android:layout_marginTop="@dimen/spacing_lg" />
+                        android:layout_height="240dp"
+                        android:layout_marginTop="@dimen/spacing_md" />
+
+                    <TextView
+                        android:id="@+id/tvEmptyChart"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:paddingVertical="@dimen/spacing_3xl"
+                        android:text="@string/analytics_empty_chart"
+                        android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -314,12 +359,34 @@
                 android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvTopBuyers"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
-                tools:listitem="@layout/item_analytics_list" />
+                android:layout_height="wrap_content">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvTopBuyers"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        tools:listitem="@layout/item_analytics_list" />
+
+                    <TextView
+                        android:id="@+id/tvEmptyTopBuyers"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:padding="@dimen/spacing_xl"
+                        android:text="@string/analytics_empty_buyers"
+                        android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- TOP PRODUCTS -->
             <TextView
@@ -332,14 +399,37 @@
                 android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvTopProducts"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
-                tools:listitem="@layout/item_analytics_list" />
+                android:layout_height="wrap_content">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvTopProducts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        tools:listitem="@layout/item_analytics_list" />
+
+                    <TextView
+                        android:id="@+id/tvEmptyTopProducts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:padding="@dimen/spacing_xl"
+                        android:text="@string/analytics_empty_products"
+                        android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurfaceContainerLow">
 
     <ImageView
         android:id="@+id/media_image_view"
@@ -18,7 +19,9 @@
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:layout_gravity="center"
+        android:background="@drawable/ic_remove_circle_background"
         android:contentDescription="@string/product_cd_video_indicator"
+        android:padding="@dimen/spacing_sm"
         android:src="@drawable/ic_play_circle"
         android:visibility="gone"
         app:tint="@color/media_viewer_onSurface"

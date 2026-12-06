@@ -85,10 +85,6 @@
             android:name=".UserRequestsActivity"
             android:exported="false" />
         <activity
-            android:name=".FullscreenPhotoActivity"
-            android:exported="false"
-            android:theme="@style/Theme.EasySell.MediaViewer" />
-        <activity
             android:name=".RewardsConfigActivity"
             android:exported="false" />
         <activity

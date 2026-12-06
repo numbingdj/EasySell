@@ -62,7 +62,8 @@
                 android:id="@+id/switch_active"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="true" />
+                android:checked="true"
+                android:minHeight="@dimen/touch_target_min" />
         </LinearLayout>
 
         <!-- Description -->
@@ -97,7 +98,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/rewards_item_sample_points"
-                    android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                    android:textAppearance="@style/TextAppearance.EasySell.Numeric.Small"
                     android:textColor="?attr/colorOnPrimaryContainer"
                     android:textStyle="bold" />
             </LinearLayout>

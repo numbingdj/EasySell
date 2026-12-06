@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/invoice_root"
     android:layout_width="2480px"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@color/white"
-    android:padding="80px">
+    android:padding="80px"
+    tools:ignore="PxUsage,HardcodedText,DisableBaselineAlignment">
 
     <LinearLayout
         android:layout_width="match_parent"

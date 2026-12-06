@@ -30,12 +30,11 @@
             android:background="?attr/colorOutlineVariant" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="wrap_content"
+    <include
+        android:id="@+id/skeleton_loading"
+        layout="@layout/layout_skeleton_list"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="@dimen/spacing_lg"
         android:visibility="gone" />
 
     <androidx.core.widget.NestedScrollView
@@ -95,7 +94,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextBody1"
-                        android:text="-" />
+                        android:text="@string/common_dash" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -110,7 +109,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextBody1"
-                        android:text="-" />
+                        android:text="@string/common_dash" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -125,7 +124,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextBody1"
-                        android:text="-" />
+                        android:text="@string/common_dash" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -140,7 +139,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextBody1"
-                        android:text="-" />
+                        android:text="@string/common_dash" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -155,7 +154,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextBody1"
-                        android:text="-" />
+                        android:text="@string/common_dash" />
 
                 </LinearLayout>
 
@@ -197,7 +196,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             style="@style/TextBody1"
-                            android:text="0" />
+                            android:text="@string/common_zero" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -218,7 +217,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             style="@style/TextBody1"
-                            android:text="₹0.00" />
+                            android:text="@string/common_currency_zero" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -239,7 +238,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             style="@style/TextBody1"
-                            android:text="-" />
+                            android:text="@string/common_dash" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -260,7 +259,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             style="@style/TextBody1"
-                            android:text="0" />
+                            android:text="@string/common_zero" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -281,7 +280,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             style="@style/TextBody1"
-                            android:text="0" />
+                            android:text="@string/common_zero" />
                     </LinearLayout>
 
                 </LinearLayout>

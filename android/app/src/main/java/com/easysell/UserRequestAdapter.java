@@ -7,22 +7,24 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
-import com.bumptech.glide.request.RequestOptions;
 import com.easysell.databinding.ItemUserRequestBinding;
+import com.easysell.utils.MotionHelper;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
-public class UserRequestAdapter extends RecyclerView.Adapter<UserRequestAdapter.ViewHolder> {
+public class UserRequestAdapter extends ListAdapter<UserRequest, UserRequestAdapter.ViewHolder> {
 
-    private List<UserRequest> requests;
     private final OnRequestActionListener listener;
-    private String currentTabStatus = "pending"; // Default
+    private String currentTabStatus = "pending";
 
     public interface OnRequestActionListener {
         void onApprove(UserRequest request);
@@ -30,15 +32,42 @@ public class UserRequestAdapter extends RecyclerView.Adapter<UserRequestAdapter.
         void onReject(UserRequest request);
     }
 
+    private static final DiffUtil.ItemCallback<UserRequest> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<UserRequest>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull UserRequest oldItem, @NonNull UserRequest newItem) {
+                    if (oldItem.getUid() != null && newItem.getUid() != null) {
+                        return oldItem.getUid().equals(newItem.getUid());
+                    }
+                    return Objects.equals(oldItem.getEmail(), newItem.getEmail())
+                            && Objects.equals(oldItem.getStoreHandle(), newItem.getStoreHandle());
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull UserRequest oldItem, @NonNull UserRequest newItem) {
+                    return Objects.equals(oldItem.getDisplayName(), newItem.getDisplayName())
+                            && Objects.equals(oldItem.getEmail(), newItem.getEmail())
+                            && Objects.equals(oldItem.getPhoneNumber(), newItem.getPhoneNumber())
+                            && Objects.equals(oldItem.getGstPan(), newItem.getGstPan())
+                            && Objects.equals(oldItem.getBusinessName(), newItem.getBusinessName())
+                            && Objects.equals(oldItem.getAddress(), newItem.getAddress())
+                            && Objects.equals(oldItem.getCardPhotoUrl(), newItem.getCardPhotoUrl())
+                            && Objects.equals(oldItem.getStatus(), newItem.getStatus())
+                            && Objects.equals(oldItem.getCreatedAt(), newItem.getCreatedAt());
+                }
+            };
+
     public UserRequestAdapter(List<UserRequest> requests, OnRequestActionListener listener) {
-        this.requests = requests;
+        super(DIFF_CALLBACK);
         this.listener = listener;
+        if (requests != null && !requests.isEmpty()) {
+            submitList(new ArrayList<>(requests));
+        }
     }
 
     public void updateList(List<UserRequest> newRequests, String status) {
-        this.requests = newRequests;
-        this.currentTabStatus = status;
-        notifyDataSetChanged();
+        this.currentTabStatus = status != null ? status : "pending";
+        submitList(newRequests != null ? new ArrayList<>(newRequests) : new ArrayList<>());
     }
 
     @NonNull
@@ -54,13 +83,8 @@ public class UserRequestAdapter extends RecyclerView.Adapter<UserRequestAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        UserRequest request = requests.get(position);
+        UserRequest request = getItem(position);
         holder.bind(request, listener, currentTabStatus);
-    }
-
-    @Override
-    public int getItemCount() {
-        return requests.size();
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
@@ -69,6 +93,7 @@ public class UserRequestAdapter extends RecyclerView.Adapter<UserRequestAdapter.
         public ViewHolder(@NonNull ItemUserRequestBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            MotionHelper.applyPressFeedback(binding.btnPrimaryAction, binding.btnSecondaryAction);
         }
 
         public void bind(UserRequest request, OnRequestActionListener listener, String currentStatus) {
@@ -105,12 +130,21 @@ public class UserRequestAdapter extends RecyclerView.Adapter<UserRequestAdapter.
                 binding.imgCardPhoto.setVisibility(View.VISIBLE);
                 Glide.with(context)
                         .load(request.getCardPhotoUrl())
-                        .apply(new RequestOptions().transform(new RoundedCorners(24)))
+                        .placeholder(R.drawable.ic_image_placeholder)
                         .into(binding.imgCardPhoto);
                 binding.imgCardPhoto.setOnClickListener(v -> {
-                    Intent intent = new Intent(context, FullscreenPhotoActivity.class);
-                    intent.putExtra(FullscreenPhotoActivity.EXTRA_IMAGE_URL, request.getCardPhotoUrl());
-                    context.startActivity(intent);
+                    Intent intent = new Intent(context, FullScreenImageActivity.class);
+                    intent.putExtra(FullScreenImageActivity.EXTRA_IMAGE_URL, request.getCardPhotoUrl());
+                    if (context instanceof android.app.Activity) {
+                        com.easysell.utils.MotionHelper.startSharedImageTransition(
+                                (android.app.Activity) context,
+                                intent,
+                                binding.imgCardPhoto,
+                                binding.imgCardPhoto.getTransitionName()
+                        );
+                    } else {
+                        context.startActivity(intent);
+                    }
                 });
             } else {
                 binding.imgCardPhoto.setVisibility(View.GONE);

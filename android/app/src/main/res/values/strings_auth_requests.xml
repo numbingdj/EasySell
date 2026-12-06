@@ -2,22 +2,25 @@
 <resources>
     <!-- Sign In & Sign Up -->
     <string name="auth_cd_store_logo">EasySell store logo</string>
-    <string name="auth_welcome_title">Welcome Back</string>
-    <string name="auth_welcome_subtitle">Sign in to manage your business</string>
-    <string name="auth_create_account_title">Create Account</string>
-    <string name="auth_signup_subtitle">Sign up to start selling easy</string>
-    <string name="auth_hint_full_name">Full Name</string>
-    <string name="auth_hint_email">Email Address</string>
+    <string name="auth_brand_tagline">Seller workbench for catalogs, orders &amp; payouts</string>
+    <string name="auth_welcome_title">Welcome back</string>
+    <string name="auth_welcome_subtitle">Sign in to manage your storefront, orders, and payouts</string>
+    <string name="auth_create_account_title">Create seller account</string>
+    <string name="auth_signup_subtitle">Set up your EasySell store and start managing orders</string>
+    <string name="auth_hint_full_name">Full name</string>
+    <string name="auth_hint_email">Email address</string>
     <string name="auth_hint_password">Password</string>
-    <string name="auth_hint_confirm_password">Confirm Password</string>
-    <string name="auth_forgot_password">Forgot Password?</string>
-    <string name="auth_sign_in">Sign In</string>
-    <string name="auth_or">OR</string>
+    <string name="auth_hint_confirm_password">Confirm password</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_sign_in">Sign in</string>
+    <string name="auth_or">or</string>
     <string name="auth_continue_with_google">Continue with Google</string>
     <string name="auth_no_account_prompt">Don\'t have an account? </string>
-    <string name="auth_sign_up">Sign Up</string>
+    <string name="auth_sign_up">Sign up</string>
     <string name="auth_have_account_prompt">Already have an account? </string>
-    <string name="auth_login">Login</string>
+    <string name="auth_login">Sign in</string>
+    <string name="auth_loading_signing_in">Signing you in…</string>
+    <string name="auth_loading_creating_account">Creating your account…</string>
 
     <!-- Auth Validation & Feedback -->
     <string name="auth_error_name_required">Name is required</string>
@@ -30,9 +33,9 @@
     <string name="auth_sign_in_failed_generic">Sign in failed.</string>
     <string name="auth_google_no_token">Authentication failed: No ID token.</string>
     <string name="auth_failed_generic">Authentication failed.</string>
-    <string name="auth_reset_password_title">Reset Password?</string>
+    <string name="auth_reset_password_title">Reset password</string>
     <string name="auth_reset_password_message">Enter your email to receive a reset link.</string>
-    <string name="auth_reset_password_hint">Enter your email</string>
+    <string name="auth_reset_password_hint">Email address</string>
     <string name="auth_reset_password_send">Send</string>
     <string name="auth_reset_email_required">Email is required.</string>
     <string name="auth_reset_link_sent">Reset link sent to your email.</string>
@@ -59,7 +62,7 @@
     <string name="requests_cd_avatar">User avatar</string>
     <string name="requests_cd_card_photo">Visiting card photo</string>
     <string name="requests_unknown_user">Unknown User</string>
-    <string name="requests_badge_buyer">BUYER</string>
+    <string name="requests_badge_buyer">Buyer</string>
     <string name="requests_na">N/A</string>
     <string name="requests_label_email">Email</string>
     <string name="requests_label_phone">Phone</string>
