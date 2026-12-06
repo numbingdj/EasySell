@@ -24,7 +24,9 @@ export function getOrderPaymentFlags(order, paymentInfo) {
   const paymentSetupError = String(order?.paymentIntegrationError || '').trim();
   const paymentSetupErrorCode = String(order?.paymentIntegrationErrorCode || '').trim();
   const paymentSetupRetryable = Boolean(order?.paymentIntegrationRetryable);
-  const effectivePaymentStatus = paymentInfo?.paymentStatus || order?.paymentStatus || 'PENDING';
+  const effectivePaymentStatus = String(
+    paymentInfo?.paymentStatus || order?.paymentStatus || 'PENDING'
+  ).trim().toUpperCase();
   const canSubmitUtr = ['PENDING', 'UTR_SUBMITTED'].includes(effectivePaymentStatus);
   const canCorrectUtr = ['UTR_SUBMITTED', 'PAYMENT_UNDER_REVIEW'].includes(effectivePaymentStatus);
   const paymentInProgress = ['UTR_SUBMITTED', 'PAYMENT_UNDER_REVIEW', 'RECONCILED', 'DISPUTED'].includes(

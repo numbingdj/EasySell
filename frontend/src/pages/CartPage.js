@@ -30,8 +30,8 @@ import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import SeoHead from '../components/SeoHead';
 import { PRODUCT_FALLBACK_IMAGE } from '../utils/mediaFallback';
-
-const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
+import { formatCurrency } from '../utils/orderPaymentHelpers';
+import { formatRewardLabel, getRewardSavings } from '../utils/rewardDiscount';
 
 const CartPage = () => {
   const {
@@ -73,15 +73,6 @@ const CartPage = () => {
   const rewardsEnabled = storeConfig?.rewardsEnabled && (storeConfig?.rewardsAllowCheckoutRedeem !== false);
   const rewardOwnerUid = storeConfig?.uid || selectedRedeemReward?.sellerUid || null;
   const rewardBaseTotal = displayGrandTotal;
-  const getRewardSavings = (reward, total) => {
-    if (!reward || reward.active === false) return 0;
-    if (reward.type === 'percent_off') return total * ((Number(reward.value || 0)) / 100);
-    if (reward.type === 'flat_off') return Math.min(Number(reward.value || 0), total);
-    return 0;
-  };
-  const getRewardLabel = (reward) => reward?.type === 'percent_off'
-    ? `${Number(reward.value || 0)}% off`
-    : `₹${Number(reward.value || 0)} off`;
 
   const suggestedRewards = availableRewards
     .filter((reward) => reward.active !== false && currentPoints >= Number(reward.pointsCost || 0))
@@ -94,17 +85,10 @@ const CartPage = () => {
   );
   const topSuggestedRewardId = suggestedRewards[0]?.reward?.id || null;
 
-  const rewardDiscountPreview = (() => {
-    if (!selectedRedeemReward) return 0;
-    const total = billingMode === "withBill" ? cartGrandTotal : cartSubtotal;
-    if (selectedRedeemReward.type === 'percent_off') {
-      return total * ((Number(selectedRedeemReward.value || 0)) / 100);
-    }
-    if (selectedRedeemReward.type === 'flat_off') {
-      return Math.min(Number(selectedRedeemReward.value || 0), total);
-    }
-    return 0;
-  })();
+  const rewardDiscountPreview = getRewardSavings(
+    selectedRedeemReward,
+    billingMode === "withBill" ? cartGrandTotal : cartSubtotal
+  );
 
   useEffect(() => {
     const fetchRewards = async () => {
@@ -489,7 +473,7 @@ const CartPage = () => {
                                   )}
                                 </HStack>
                                 <Text fontSize="xs" color={mutedColor}>
-                                  {getRewardLabel(reward)}
+                                  {formatRewardLabel(reward)}
                                   {suggestedSavings ? ` • Save ${formatCurrency(suggestedSavings)}` : ''}
                                 </Text>
                               </VStack>

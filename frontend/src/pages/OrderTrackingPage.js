@@ -20,8 +20,11 @@ import { cancelStorefrontOrder } from '../services/orderApi';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload';
 import SeoHead from '../components/SeoHead';
 import { PRODUCT_FALLBACK_IMAGE } from '../utils/mediaFallback';
-
-const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
+import {
+  formatCurrency,
+  getOrderPaymentFlags,
+  isValidUtrNumber,
+} from '../utils/orderPaymentHelpers';
 
 const OrderTrackingPage = () => {
   const { catalogueId, orderId } = useParams();
@@ -49,23 +52,22 @@ const OrderTrackingPage = () => {
   const altBg = useColorModeValue('gray.50', 'whiteAlpha.50');
   const successColor = useColorModeValue('green.600', 'green.300');
 
-  const paymentOrderId = order?.paymentOrderId || null;
-  const effectivePaymentStatus = String(paymentInfo?.paymentStatus || order?.paymentStatus || '').toUpperCase();
+  const {
+    paymentOrderId,
+    effectivePaymentStatus,
+    canSubmitUtr,
+    canCorrectUtr,
+    paymentInProgress,
+  } = getOrderPaymentFlags(order, paymentInfo);
   const hasPaymentSetupFailure = Boolean(order?.paymentIntegrationError);
-  const hasPendingPayment = Boolean(paymentOrderId) && !['RECONCILED'].includes(effectivePaymentStatus);
+  const hasPendingPayment = Boolean(paymentOrderId) && effectivePaymentStatus !== 'RECONCILED';
   const showCompletePaymentCta = hasPaymentSetupFailure || hasPendingPayment;
-
-  const canSubmitUtr = ['PENDING', 'UTR_SUBMITTED'].includes(paymentInfo?.paymentStatus || '');
-  const canCorrectUtr = ['UTR_SUBMITTED', 'PAYMENT_UNDER_REVIEW'].includes(paymentInfo?.paymentStatus || '');
 
   // Order can be cancelled if status is Placed AND no payment has been made (PENDING or no paymentOrderId)
   const orderStatus = order?.status || '';
   const canCancelOrder = orderStatus === 'Placed' && (
     !paymentOrderId || effectivePaymentStatus === 'PENDING' || effectivePaymentStatus === ''
   );
-
-  // Payment has progressed beyond PENDING — show Contact Support
-  const paymentInProgress = ['UTR_SUBMITTED', 'PAYMENT_UNDER_REVIEW', 'RECONCILED', 'DISPUTED'].includes(effectivePaymentStatus);
 
   // Support contact info from store config
   const supportWhatsapp = storeConfig?.contactWhatsapp || storeConfig?.contactPhone || storeConfig?.phone || '';
@@ -176,11 +178,7 @@ const OrderTrackingPage = () => {
     if (!paymentOrderId || !currentUser) return;
     const normalizedUtr = utrInput.trim();
 
-    if (mode === 'correct' && !/^\d{12}$/.test(normalizedUtr)) {
-      toast({ title: 'UTR must be exactly 12 digits.', status: 'warning', duration: 3000, isClosable: true });
-      return;
-    }
-    if (mode === 'submit' && !/^\d{12}$/.test(normalizedUtr)) {
+    if ((mode === 'correct' || mode === 'submit') && !isValidUtrNumber(normalizedUtr)) {
       toast({ title: 'UTR must be exactly 12 digits.', status: 'warning', duration: 3000, isClosable: true });
       return;
     }

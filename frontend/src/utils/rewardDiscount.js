@@ -20,3 +20,9 @@ export const getRewardSavings = (reward, total) => {
   }
   return 0;
 };
+
+export const formatRewardLabel = (reward) => (
+  reward?.type === 'percent_off'
+    ? `${Number(reward.value || 0)}% off`
+    : `₹${Number(reward?.value || 0)} off`
+);

@@ -3,6 +3,10 @@ import { useAuth } from '../context/AuthContext';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload';
 import { isStorePublic } from '../utils/storeAccess';
 import {
+  validateBuyerProfileField,
+  validateBuyerProfileForm,
+} from '../utils/buyerProfileValidation';
+import {
   Heading,
   VStack,
   FormControl,
@@ -146,39 +150,9 @@ const LoginPage = () => {
     setIsSignup(location.pathname === '/signup');
   }, [location.pathname]);
 
-  const validateField = (name, value) => {
-    let error = '';
-    if (name === 'name') {
-      if (!value.trim()) error = 'Full name is required';
-      else if (value.trim().length < 3) error = 'Name must be at least 3 characters';
-    }
-    if (name === 'phone') {
-      const phoneRegex = /^[0-9]{10}$/;
-      if (!value) error = 'Phone number is required';
-      else if (!phoneRegex.test(value)) error = 'Must be a valid 10-digit number';
-    }
-    if (name === 'gstPan') {
-      const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-      const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-      const val = value.trim().toUpperCase();
-      if (!val) {
-        if (!isPublicStore) error = 'GST or PAN number is required';
-      } else if (val.length === 10) {
-        if (!panRegex.test(val)) error = 'Invalid PAN format (e.g., ABCDE1234F)';
-      } else if (val.length === 15) {
-        if (!gstRegex.test(val)) error = 'Invalid GSTIN format';
-      } else {
-        error = 'Enter valid PAN (10 chars) or GSTIN (15 chars)';
-      }
-    }
-    if (name === 'businessName') {
-      if (!isPublicStore && !value.trim()) error = 'Business name is required';
-    }
-    if (name === 'address') {
-      if (!isPublicStore && !value.trim()) error = 'Address is required';
-    }
-    return error;
-  };
+  const validateField = (name, value) => (
+    validateBuyerProfileField(name, value, { isPublicStore })
+  );
 
   const handleCardPhotoSelect = (e) => {
     const file = e.target.files[0];
@@ -219,12 +193,7 @@ const LoginPage = () => {
   };
 
   const isValid = () => {
-    const nameErr = validateField('name', formData.name);
-    const phoneErr = validateField('phone', formData.phone);
-    const gstErr = validateField('gstPan', formData.gstPan);
-    const bizErr = validateField('businessName', formData.businessName);
-    const addrErr = validateField('address', formData.address);
-    const newErrors = { name: nameErr, phone: phoneErr, gstPan: gstErr, businessName: bizErr, address: addrErr };
+    const { valid, errors: newErrors } = validateBuyerProfileForm(formData, { isPublicStore });
     setErrors(newErrors);
     setTouched({ name: true, phone: true, gstPan: true, businessName: true, address: true });
 
@@ -233,7 +202,7 @@ const LoginPage = () => {
       toast({ title: 'Photo required', description: 'Upload a visiting card or shop board photo.', status: 'warning', duration: 3000 });
       photoValid = false;
     }
-    return !nameErr && !phoneErr && !gstErr && !bizErr && !addrErr && photoValid;
+    return valid && photoValid;
   };
 
   const handleGoogleClick = async () => {

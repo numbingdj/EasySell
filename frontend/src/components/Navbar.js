@@ -44,16 +44,8 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { resolveStoreContext } from '../utils/storeResolver';
 import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
+import { formatStoreLabel, getStorefrontNavLinks } from '../utils/storefrontNav';
 import StoreLogoBadge from './StoreLogoBadge';
-
-const formatStoreLabel = (value = 'Store') => (
-  value
-    .replace(/\..*$/, '')
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1))
-    .join(' ')
-);
 
 const Navbar = ({ storeContext }) => {
   const { itemCount } = useCart();
@@ -77,13 +69,7 @@ const Navbar = ({ storeContext }) => {
     userData,
   });
 
-  const desktopLinks = isStorefront
-    ? [
-        { label: 'Collections', to: '/#store-collections' },
-        { label: 'About', to: '/about-us' },
-        { label: 'Contact', to: '/contact' },
-      ]
-    : [];
+  const desktopLinks = getStorefrontNavLinks(isStorefront);
 
   const handleLogout = async () => {
     try {
