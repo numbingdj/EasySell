@@ -167,9 +167,9 @@ const HomePage = () => {
   return (
     <Box bg={pageBg}>
       <SeoHead
-        title="EasySell — Multi-Tenant Storefronts & B2B Wholesale Catalogs"
+        title="EasySell — B2B Wholesale Catalogs & Storefronts"
         siteName="EasySell"
-        description="Publish a public retail storefront or buyer-verified private wholesale catalog with bulk pricing tiers, MOQ rules, and direct UPI ordering."
+        description="Launch retail storefronts or buyer-verified B2B wholesale catalogs with bulk pricing tiers, MOQ rules, and direct UPI orders."
         canonicalPath="/"
         keywords="EasySell, B2B wholesale catalog, digital storefront, bulk pricing, wholesale ordering, multi-tenant ecommerce"
         jsonLd={buildPlatformJsonLd({ stores })}

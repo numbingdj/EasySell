@@ -44,8 +44,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { resolveStoreContext } from '../utils/storeResolver';
 import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
-import BrandMark from './BrandMark';
-import { Image } from '@chakra-ui/react';
+import StoreLogoBadge from './StoreLogoBadge';
 
 const formatStoreLabel = (value = 'Store') => (
   value
@@ -65,6 +64,7 @@ const Navbar = ({ storeContext }) => {
 
   const context = storeContext || resolveStoreContext();
   const isStorefront = context.type === 'subdomain' || context.type === 'customDomain';
+  const storeLogo = storeConfig?.logoUrl || storeConfig?.profileImageUrl || '';
   const storeLabel = isStorefront
     ? (storeConfig?.businessName || storeConfig?.storeName || formatStoreLabel(context.handle || context.domain || 'Store'))
     : 'EasySell';
@@ -135,28 +135,22 @@ const Navbar = ({ storeContext }) => {
               display="inline-flex"
               alignItems="center"
               gap={2.5}
+              minW={0}
               fontSize={{ base: 'md', md: 'lg' }}
               letterSpacing="-0.02em"
               color={brandColor}
               fontWeight="800"
-              noOfLines={1}
               _hover={{ opacity: 0.85 }}
             >
-              {isStorefront && storeConfig?.logoUrl ? (
-                <Image
-                  src={storeConfig.logoUrl}
-                  alt={storeLabel}
-                  boxSize="28px"
-                  borderRadius="6px"
-                  objectFit="cover"
-                  borderWidth="1px"
-                  borderColor={borderColor}
-                  flexShrink={0}
-                />
-              ) : (
-                <BrandMark boxSize="28px" />
-              )}
-              <Text as="span" noOfLines={1}>
+              <StoreLogoBadge
+                isStorefront={isStorefront}
+                storeLogo={storeLogo}
+                storeLabel={storeLabel}
+                storeConfigLoaded={storeConfigLoaded}
+                boxSize="28px"
+                borderColor={borderColor}
+              />
+              <Text as="span" whiteSpace="nowrap" overflow="hidden" textOverflow="ellipsis">
                 {storeLabel}
               </Text>
             </Heading>
@@ -409,21 +403,16 @@ const Navbar = ({ storeContext }) => {
         <DrawerContent bg={menuBg} maxW="280px">
           <DrawerCloseButton />
           <DrawerHeader borderBottomWidth="1px" borderColor={borderColor}>
-            <HStack spacing={2.5} align="center">
-              {isStorefront && storeConfig?.logoUrl ? (
-                <Image
-                  src={storeConfig.logoUrl}
-                  alt={storeLabel}
-                  boxSize="24px"
-                  borderRadius="6px"
-                  objectFit="cover"
-                  borderWidth="1px"
-                  borderColor={borderColor}
-                />
-              ) : (
-                <BrandMark boxSize="24px" />
-              )}
-              <Heading fontSize="md" color={textColor} fontWeight="800" noOfLines={1}>
+            <HStack spacing={2.5} align="center" minW={0}>
+              <StoreLogoBadge
+                isStorefront={isStorefront}
+                storeLogo={storeLogo}
+                storeLabel={storeLabel}
+                storeConfigLoaded={storeConfigLoaded}
+                boxSize="24px"
+                borderColor={borderColor}
+              />
+              <Heading fontSize="md" color={textColor} fontWeight="800" whiteSpace="nowrap" overflow="hidden" textOverflow="ellipsis">
                 {storeLabel}
               </Heading>
             </HStack>

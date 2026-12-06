@@ -1,6 +1,6 @@
 export const DEFAULT_SITE_NAME = 'EasySell';
 export const DEFAULT_DESCRIPTION =
-  'Publish a public retail storefront or buyer-verified private wholesale catalog with bulk pricing tiers, MOQ rules, and direct UPI ordering.';
+  'Launch retail storefronts or buyer-verified B2B wholesale catalogs with bulk pricing tiers, MOQ rules, and direct UPI orders.';
 export const DEFAULT_OG_IMAGE_PATH = '/og-image.png';
 
 export const normalizeWhitespace = (value = '') =>

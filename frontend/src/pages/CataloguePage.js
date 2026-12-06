@@ -169,7 +169,7 @@ const CataloguePage = () => {
           || `Browse ${products.length} products in ${catalogue.name} from ${storeTitle}.`
         }
         canonicalPath={`/catalogue/${catalogueId}`}
-        ogImage={catalogue.imageUrl || storeConfig?.logoUrl || undefined}
+        ogImage={catalogue.imageUrl || storeConfig?.logoUrl || storeConfig?.profileImageUrl || undefined}
         jsonLd={buildCatalogueJsonLd({
           storeName: storeTitle,
           catalogue,

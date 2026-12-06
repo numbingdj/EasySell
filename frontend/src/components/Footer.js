@@ -11,7 +11,7 @@ import {
 import { Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { resolveStoreContext } from '../utils/storeResolver';
-import BrandMark from './BrandMark';
+import StoreLogoBadge from './StoreLogoBadge';
 
 const formatStoreLabel = (value = 'Store') => (
   value
@@ -23,9 +23,10 @@ const formatStoreLabel = (value = 'Store') => (
 );
 
 export default function Footer({ storeContext }) {
-  const { storeConfig } = useAuth();
+  const { storeConfig, storeConfigLoaded } = useAuth();
   const context = storeContext || resolveStoreContext();
   const isStorefront = context.type === 'subdomain' || context.type === 'customDomain';
+  const storeLogo = storeConfig?.logoUrl || storeConfig?.profileImageUrl || '';
   const storeLabel = isStorefront
     ? (storeConfig?.businessName || storeConfig?.storeName || formatStoreLabel(context.handle || context.domain || 'Store'))
     : 'EasySell';
@@ -47,7 +48,14 @@ export default function Footer({ storeContext }) {
           gap={4}
         >
           <HStack spacing={2.5} align="center" flexWrap="wrap">
-            {!isStorefront && <BrandMark boxSize="22px" />}
+            <StoreLogoBadge
+              isStorefront={isStorefront}
+              storeLogo={storeLogo}
+              storeLabel={storeLabel}
+              storeConfigLoaded={storeConfigLoaded}
+              boxSize="22px"
+              borderColor={borderColor}
+            />
             <Text fontSize="sm" color={titleColor} fontWeight="700">
               {storeLabel}
             </Text>

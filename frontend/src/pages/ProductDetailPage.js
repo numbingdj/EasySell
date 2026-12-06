@@ -376,7 +376,7 @@ const ProductDetailPage = () => {
         }
         canonicalPath={canonicalProductPath}
         ogType="product"
-        ogImage={productImageUrls[0] || storeConfig?.logoUrl || undefined}
+        ogImage={productImageUrls[0] || storeConfig?.logoUrl || storeConfig?.profileImageUrl || undefined}
         jsonLd={buildProductJsonLd({
           storeName: storeTitle,
           product,

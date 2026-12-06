@@ -2,7 +2,15 @@ import React from 'react';
 import { Icon } from '@chakra-ui/react';
 
 const BrandMark = ({ boxSize = 7, ...props }) => (
-  <Icon viewBox="0 0 64 64" boxSize={boxSize} fill="none" aria-hidden="true" flexShrink={0} {...props}>
+  <Icon
+    viewBox="0 0 64 64"
+    boxSize={boxSize}
+    fill="none"
+    aria-hidden="true"
+    data-testid="easysell-brand-mark"
+    flexShrink={0}
+    {...props}
+  >
     <defs>
       <linearGradient id="easysell-brand-bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stopColor="#2563EB" />

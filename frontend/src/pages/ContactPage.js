@@ -125,7 +125,7 @@ const ContactPage = () => {
         siteName={storeName}
         description={contactDescription}
         canonicalPath="/contact"
-        ogImage={storeConfig?.logoUrl || undefined}
+        ogImage={storeConfig?.logoUrl || storeConfig?.profileImageUrl || undefined}
         jsonLd={contactJsonLd}
       />
 

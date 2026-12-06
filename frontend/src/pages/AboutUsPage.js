@@ -204,7 +204,7 @@ const AboutUsPage = () => {
         siteName={storeName}
         description={storeDescription}
         canonicalPath="/about-us"
-        ogImage={storeOwner?.logoUrl || undefined}
+        ogImage={storeOwner?.logoUrl || storeOwner?.profileImageUrl || undefined}
         jsonLd={aboutJsonLd}
       />
 

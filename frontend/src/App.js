@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import CataloguePage from './pages/CataloguePage';
 import ProductDetailPage from './pages/ProductDetailPage';
@@ -23,6 +23,7 @@ import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
 import { Box, Flex } from '@chakra-ui/react';
 import { resolveStoreContext } from './utils/storeResolver';
+import { useAuth } from './context/AuthContext';
 
 const getStoreSlug = () => {
   const context = resolveStoreContext();
@@ -33,6 +34,21 @@ const getStoreSlug = () => {
 
 function App() {
   const storeSlug = getStoreSlug();
+  const { storeConfig, storeConfigLoaded } = useAuth();
+
+  useEffect(() => {
+    if (!storeSlug || !storeConfigLoaded) return;
+    const storeLogo = storeConfig?.logoUrl || storeConfig?.profileImageUrl;
+    if (!storeLogo) return;
+
+    const iconLinks = document.head.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+    iconLinks.forEach((link) => {
+      link.setAttribute('href', storeLogo);
+      if (link.getAttribute('type') === 'image/svg+xml') {
+        link.removeAttribute('type');
+      }
+    });
+  }, [storeSlug, storeConfig, storeConfigLoaded]);
 
   return (
     <Flex direction="column" minH="100vh">
