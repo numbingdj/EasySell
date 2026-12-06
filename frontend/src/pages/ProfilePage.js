@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { isStorePublic } from '../utils/storeAccess';
 import { FiUser, FiMail, FiPhone, FiFileText, FiLogOut, FiCheckCircle, FiClock, FiAlertCircle, FiEdit2, FiSave, FiX } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
+import SeoHead from '../components/SeoHead';
 
 const MotionBox = motion(Box);
 
@@ -123,6 +124,7 @@ const ProfilePage = () => {
 
     return (
         <Box minH="90vh" bg={pageBg} py={{ base: 6, md: 10 }}>
+            <SeoHead title="Your Profile" siteName="EasySell" noindex />
             <Container maxW="container.lg">
                 <MotionBox initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
                     <Flex direction={{ base: 'column', md: 'row' }} gap={6}>

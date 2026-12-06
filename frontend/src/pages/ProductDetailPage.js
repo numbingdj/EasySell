@@ -57,13 +57,17 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
 import SpinnerComponent from '../components/Spinner';
+import SeoHead from '../components/SeoHead';
+import { buildProductJsonLd } from '../utils/seo';
+import { PRODUCT_FALLBACK_IMAGE } from '../utils/mediaFallback';
 
 const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
 
 const ProductDetailPage = () => {
   const { productId, catalogueId } = useParams();
   const { addToCart } = useCart();
-  const { currentUser, userData, storeConfig, storeConfigLoaded } = useAuth();
+  const { currentUser, userData, storeConfig, storeConfigLoaded, effectiveStoreHandle } = useAuth();
+  const storeTitle = storeConfig?.businessName || storeConfig?.storeName || effectiveStoreHandle || 'EasySell';
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
@@ -309,10 +313,28 @@ const ProductDetailPage = () => {
     };
   }, [product, selectedVariant, storeConfig?.inventoryTracking]);
 
-  if (loading) return <SpinnerComponent />;
+  if (loading) {
+    return (
+      <>
+        <SeoHead
+          title="Product"
+          siteName={storeTitle}
+          description={`View product details on ${storeTitle}.`}
+          canonicalPath={catalogueId ? `/product/${catalogueId}/${productId}` : `/product/${productId}`}
+        />
+        <SpinnerComponent />
+      </>
+    );
+  }
   if (error) {
     return (
       <Center h="70vh" bg={pageBg}>
+        <SeoHead
+          title="Product Unavailable"
+          siteName={storeTitle}
+          description={error}
+          noindex
+        />
         <VStack spacing={4}>
           <Text color="red.500" fontWeight="600">{error}</Text>
           <Button variant="outline" onClick={() => navigate(-1)}>Go back</Button>
@@ -323,15 +345,49 @@ const ProductDetailPage = () => {
   if (!product) {
     return (
       <Center h="70vh" bg={pageBg}>
+        <SeoHead
+          title="Product Not Found"
+          siteName={storeTitle}
+          description="Product not found."
+          noindex
+        />
         <Text color={textMuted}>Product not found.</Text>
       </Center>
     );
   }
 
   const backTarget = catalogueId || product.catalogueId ? `/catalogue/${catalogueId || product.catalogueId}` : '/';
+  const resolvedCatalogueId = catalogueId || product.catalogueId;
+  const canonicalProductPath = resolvedCatalogueId
+    ? `/product/${resolvedCatalogueId}/${product.id}`
+    : `/product/${product.id}`;
+  const productImageUrls = displayMedia
+    .filter((item) => item && item.type !== 'video' && item.url)
+    .map((item) => item.url);
 
   return (
     <Box minH="100vh" bg={pageBg} py={{ base: 5, md: 9 }}>
+      <SeoHead
+        title={product.title}
+        siteName={storeTitle}
+        description={
+          product.description
+          || `${product.title}${product.category ? ` (${product.category})` : ''} — available on ${storeTitle}.`
+        }
+        canonicalPath={canonicalProductPath}
+        ogType="product"
+        ogImage={productImageUrls[0] || storeConfig?.logoUrl || undefined}
+        jsonLd={buildProductJsonLd({
+          storeName: storeTitle,
+          product,
+          catalogueId: resolvedCatalogueId,
+          isPublicStore,
+          finalPriceWithTax: displayDetails.finalPriceWithTax,
+          inStock: displayDetails.buttonText === 'Add to cart',
+          isBackorder: displayDetails.isBackorder,
+          imageUrls: productImageUrls,
+        })}
+      />
       <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
         <Link
           as={RouterLink}
@@ -372,7 +428,7 @@ const ProductDetailPage = () => {
                     objectFit="contain"
                     w="100%"
                     h="100%"
-                    fallbackSrc="https://placehold.co/600x600?text=No+Image"
+                    fallbackSrc={PRODUCT_FALLBACK_IMAGE}
                     cursor="zoom-in"
                     onClick={onOpen}
                   />

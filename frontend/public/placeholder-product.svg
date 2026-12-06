@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#F1F5F9" />
+  <rect x="136" y="128" width="128" height="128" rx="20" fill="#E2E8F0" />
+  <path
+    d="M174 176V166C174 151.641 185.641 140 200 140C214.359 140 226 151.641 226 166V176"
+    stroke="#94A3B8"
+    stroke-width="8"
+    stroke-linecap="round"
+  />
+  <rect x="158" y="172" width="84" height="64" rx="12" fill="#CBD5E1" />
+  <circle cx="200" cy="204" r="10" fill="#94A3B8" />
+  <text
+    x="200"
+    y="292"
+    text-anchor="middle"
+    fill="#64748B"
+    font-family="Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    font-size="14"
+    font-weight="600"
+  >
+    Image unavailable
+  </text>
+</svg>

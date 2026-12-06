@@ -18,6 +18,8 @@ import {
 } from '../services/paymentApi';
 import { cancelStorefrontOrder } from '../services/orderApi';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload';
+import SeoHead from '../components/SeoHead';
+import { PRODUCT_FALLBACK_IMAGE } from '../utils/mediaFallback';
 
 const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
 
@@ -247,6 +249,7 @@ const OrderTrackingPage = () => {
 
   return (
     <Box minH="100vh" bg={pageBg} py={{ base: 6, md: 10 }}>
+      <SeoHead title="Order Details" siteName="EasySell" noindex />
       <Container maxW="container.lg">
         <VStack spacing={6} align="stretch">
 
@@ -367,10 +370,11 @@ const OrderTrackingPage = () => {
                   >
                     <Image
                       src={item.imageUrl || item.variant?.imageUrl}
+                      alt={item.title || 'Order item'}
                       boxSize={{ base: "60px", md: "70px" }}
                       objectFit="cover"
                       borderRadius="10px"
-                      fallbackSrc="https://via.placeholder.com/70"
+                      fallbackSrc={PRODUCT_FALLBACK_IMAGE}
                       flexShrink={0}
                     />
                     <Box flex="1" w="full">

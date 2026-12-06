@@ -37,6 +37,7 @@ import {
   submitPaymentUtr,
 } from '../services/paymentApi';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload';
+import SeoHead from '../components/SeoHead';
 
 const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
 
@@ -341,10 +342,18 @@ const OrderPaymentPage = () => {
     }
   };
 
-  if (loading) return <SpinnerComponent />;
+  if (loading) {
+    return (
+      <>
+        <SeoHead title="Complete Payment" siteName="EasySell" noindex />
+        <SpinnerComponent />
+      </>
+    );
+  }
 
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 10 }}>
+      <SeoHead title="Complete Payment" siteName="EasySell" noindex />
       <Container maxW="container.md">
         <VStack spacing={5} align="stretch">
           <Box p={6} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={cardBg} boxShadow="card">

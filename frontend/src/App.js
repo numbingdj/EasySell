@@ -36,9 +36,27 @@ function App() {
 
   return (
     <Flex direction="column" minH="100vh">
+      <Box
+        as="a"
+        href="#main-content"
+        position="fixed"
+        top="-100px"
+        left={4}
+        zIndex="tooltip"
+        bg="accent.600"
+        color="white"
+        px={4}
+        py={2}
+        borderRadius="8px"
+        fontSize="sm"
+        fontWeight="600"
+        _focus={{ top: 4 }}
+      >
+        Skip to main content
+      </Box>
       <ScrollToTop />
       <Navbar />
-      <Box flex="1">
+      <Box as="main" id="main-content" flex="1" tabIndex={-1} _focus={{ outline: 'none' }}>
         <ErrorBoundary>
           <Routes>
             <Route

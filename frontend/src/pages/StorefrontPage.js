@@ -24,6 +24,9 @@ import { useAuth } from '../context/AuthContext';
 import { resolveStoreContext } from '../utils/storeResolver';
 import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
 import { FiChevronRight, FiLock, FiShoppingBag } from 'react-icons/fi';
+import SeoHead from '../components/SeoHead';
+import { buildStorefrontJsonLd } from '../utils/seo';
+import { COLLECTION_FALLBACK_IMAGE } from '../utils/mediaFallback';
 
 const formatStoreHandle = (value = 'store') => (
   value
@@ -138,6 +141,13 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
   if (loading) {
     return (
       <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 10 }}>
+        <SeoHead
+          title={storeTitle}
+          siteName={storeTitle}
+          description={storeDescription || `Browse product collections from ${storeTitle}.`}
+          canonicalPath="/"
+          ogImage={storeLogo || undefined}
+        />
         <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
           <Skeleton height="160px" borderRadius="12px" mb={8} />
           <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={5}>
@@ -153,6 +163,12 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
   if (error || !storeOwner) {
     return (
       <Box bg={pageBg} minH="100vh">
+        <SeoHead
+          title="Store Not Found"
+          siteName="EasySell"
+          description="This storefront could not be found."
+          noindex
+        />
         <Center py={28}>
           <VStack spacing={5} textAlign="center" px={4}>
             <Flex w={16} h={16} bg={mutedSurface} borderRadius="12px" align="center" justify="center">
@@ -173,6 +189,29 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
 
   return (
     <Box bg={pageBg} minH="100vh" pb={16}>
+      <SeoHead
+        title={storeTitle}
+        siteName={storeTitle}
+        description={
+          storeDescription
+          || (isPublicStore
+            ? `Shop ${catalogues.length || ''} product collections online from ${storeTitle}.`
+            : `Browse ${storeTitle} catalog collections. Sign in with an approved buyer account for wholesale pricing and ordering.`)
+        }
+        canonicalPath="/"
+        ogImage={storeLogo || catalogues[0]?.imageUrl || undefined}
+        jsonLd={buildStorefrontJsonLd({
+          storeName: storeTitle,
+          storeDescription,
+          storeLogo,
+          catalogues,
+          contact: {
+            email: activeConfig?.contactEmail,
+            phone: activeConfig?.contactPhone || activeConfig?.phone,
+            address: activeConfig?.contactAddress || activeConfig?.address,
+          },
+        })}
+      />
       <Box bg={surfaceBg} borderBottomWidth="1px" borderColor={borderColor}>
         <Container maxW="container.xl" py={{ base: 8, md: 12 }} px={{ base: 4, md: 6 }}>
           <Flex
@@ -300,7 +339,7 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
                       alt={catalogue.name}
                       objectFit="cover"
                       loading="lazy"
-                      fallbackSrc="https://via.placeholder.com/800x600?text=Collection"
+                      fallbackSrc={COLLECTION_FALLBACK_IMAGE}
                       transition="transform 0.35s ease"
                       _groupHover={{ transform: 'scale(1.03)' }}
                     />

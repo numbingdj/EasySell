@@ -10,6 +10,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FiPackage, FiTruck, FiCheckCircle, FiClock, FiShoppingBag, FiChevronRight, FiAlertCircle } from 'react-icons/fi';
 import SpinnerComponent from '../components/Spinner';
+import SeoHead from '../components/SeoHead';
 
 const MotionBox = motion(Box);
 const MotionVStack = motion(VStack);
@@ -96,11 +97,19 @@ const OrderHistoryPage = () => {
     fetchOrders();
   }, [currentUser]);
 
-  if (loading) return <SpinnerComponent />;
+  if (loading) {
+    return (
+      <>
+        <SeoHead title="Your Orders" siteName="EasySell" noindex />
+        <SpinnerComponent />
+      </>
+    );
+  }
 
   if (error) {
     return (
       <Box bg={pageBg} minH="80vh">
+        <SeoHead title="Your Orders" siteName="EasySell" noindex />
         <Container maxW="container.lg" py={20} centerContent>
           <VStack spacing={4} p={8} bg={cardBg} borderRadius="20px" borderWidth="1px" borderColor={borderColor} boxShadow="card">
             <Icon as={FiAlertCircle} boxSize={10} color="red.400" />
@@ -115,6 +124,7 @@ const OrderHistoryPage = () => {
   if (!currentUser) {
     return (
       <Box bg={pageBg} minH="80vh">
+        <SeoHead title="Your Orders" siteName="EasySell" noindex />
         <Container maxW="container.lg" py={20} centerContent>
           <VStack spacing={4}>
             <Heading size="lg" color={mutedColor}>Sign in to view orders</Heading>
@@ -127,6 +137,7 @@ const OrderHistoryPage = () => {
 
   return (
     <Box minH="100vh" bg={pageBg} py={{ base: 6, md: 10 }}>
+      <SeoHead title="Your Orders" siteName="EasySell" noindex />
       <Container maxW="container.lg">
         <Flex justify="space-between" align="center" mb={8}>
           <VStack align="start" spacing={0}>

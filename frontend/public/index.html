@@ -3,22 +3,78 @@
 
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#111827" />
-  <meta name="description" content="EasySell — Multi-tenant Catalog & Ordering Storefront" />
-  <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-  <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-  <title>EasySell</title>
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
+  <meta name="format-detection" content="telephone=no" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
+  <title>EasySell — Multi-Tenant Storefronts &amp; B2B Wholesale Catalogs</title>
+  <meta
+    name="description"
+    content="Publish a public retail storefront or buyer-verified private wholesale catalog with bulk pricing tiers, MOQ rules, and direct UPI ordering."
+  />
+  <meta
+    name="keywords"
+    content="EasySell, B2B wholesale catalog, online storefront, digital catalog, multi-tenant ecommerce, bulk pricing, wholesale ordering"
+  />
+  <meta name="author" content="EasySell" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+  <!-- Icons & PWA -->
+  <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="%PUBLIC_URL%/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="%PUBLIC_URL%/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="%PUBLIC_URL%/apple-touch-icon.png" />
+  <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EasySell" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:title" content="EasySell — Multi-Tenant Storefronts &amp; B2B Wholesale Catalogs" />
+  <meta
+    property="og:description"
+    content="Publish a public retail storefront or buyer-verified private wholesale catalog with bulk pricing tiers, MOQ rules, and direct UPI ordering."
+  />
+  <meta property="og:image" content="%PUBLIC_URL%/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="EasySell Multi-Tenant Storefronts and B2B Wholesale Catalogs" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EasySell — Multi-Tenant Storefronts &amp; B2B Wholesale Catalogs" />
+  <meta
+    name="twitter:description"
+    content="Publish a public retail storefront or buyer-verified private wholesale catalog with bulk pricing tiers, MOQ rules, and direct UPI ordering."
+  />
+  <meta name="twitter:image" content="%PUBLIC_URL%/og-image.png" />
+
+  <!-- Fonts & Resource Hints -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+  <link rel="dns-prefetch" href="https://firestore.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Initial Structured Data (updated per-route at runtime) -->
+  <script type="application/ld+json" id="easysell-jsonld">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "EasySell",
+      "description": "Multi-tenant public retail storefront and buyer-verified B2B wholesale catalog platform.",
+      "inLanguage": "en-IN"
+    }
+  </script>
 </head>
 
 <body>
-  <noscript>You need to enable JavaScript to run this app.</noscript>
+  <noscript>You need to enable JavaScript to run EasySell.</noscript>
   <div id="root"></div>
 </body>
 

@@ -27,17 +27,20 @@ import {
   FiLink,
   FiExternalLink,
 } from 'react-icons/fi';
+import SeoHead from '../components/SeoHead';
+import { buildPlatformJsonLd } from '../utils/seo';
 
 const CapabilityItem = ({ icon, title, description }) => {
   const bg = useColorModeValue('#FFFFFF', '#191C21');
   const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
   const iconBg = useColorModeValue('#EFF6FF', 'rgba(37, 99, 235, 0.16)');
+  const iconColor = useColorModeValue('accent.600', 'accent.400');
   const textColor = useColorModeValue('#111827', '#F3F4F6');
   const descColor = useColorModeValue('#4B5563', '#9CA3AF');
 
   return (
     <Box p={6} bg={bg} borderWidth="1px" borderColor={borderColor} borderRadius="12px">
-      <Flex w={10} h={10} bg={iconBg} borderRadius="8px" align="center" justify="center" mb={4} color="accent.600">
+      <Flex w={10} h={10} bg={iconBg} borderRadius="8px" align="center" justify="center" mb={4} color={iconColor}>
         <Icon as={icon} boxSize={5} />
       </Flex>
       <Heading size="sm" mb={2} color={textColor} fontWeight="700">
@@ -163,7 +166,15 @@ const HomePage = () => {
 
   return (
     <Box bg={pageBg}>
-      <Box bg={surfaceBg} borderBottomWidth="1px" borderColor={borderColor}>
+      <SeoHead
+        title="EasySell — Multi-Tenant Storefronts & B2B Wholesale Catalogs"
+        siteName="EasySell"
+        description="Publish a public retail storefront or buyer-verified private wholesale catalog with bulk pricing tiers, MOQ rules, and direct UPI ordering."
+        canonicalPath="/"
+        keywords="EasySell, B2B wholesale catalog, digital storefront, bulk pricing, wholesale ordering, multi-tenant ecommerce"
+        jsonLd={buildPlatformJsonLd({ stores })}
+      />
+      <Box as="section" bg={surfaceBg} borderBottomWidth="1px" borderColor={borderColor}>
         <Container maxW="container.xl" py={{ base: 14, md: 20 }} px={{ base: 4, md: 6 }}>
           <VStack align="flex-start" spacing={5} maxW="680px">
             <Heading
@@ -218,7 +229,7 @@ const HomePage = () => {
         </SimpleGrid>
       </Container>
 
-      <Box id="browse-stores" bg={surfaceBg} borderTopWidth="1px" borderColor={borderColor} py={{ base: 12, md: 16 }}>
+      <Box as="section" id="browse-stores" bg={surfaceBg} borderTopWidth="1px" borderColor={borderColor} py={{ base: 12, md: 16 }}>
         <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
           <Flex justify="space-between" align="baseline" mb={6} flexWrap="wrap" gap={2}>
             <Box>

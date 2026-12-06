@@ -8,6 +8,7 @@ import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { FiStar, FiGift, FiArrowLeft, FiTrendingUp } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
+import SeoHead from '../components/SeoHead';
 
 const RewardsPage = () => {
   const navigate = useNavigate();
@@ -67,6 +68,7 @@ const RewardsPage = () => {
   const transactions = buyerPoints?.transactions || [];
   const rewardsEnabled = storeConfig?.rewardsEnabled;
   const ppr = storeConfig?.rewardsPointsPerRupee || 1;
+  const storeTitle = storeConfig?.businessName || storeConfig?.storeName || effectiveStoreHandle || 'EasySell';
 
   const isDiscountType = (type) => type === 'percent_off' || type === 'flat_off';
 
@@ -146,6 +148,13 @@ const RewardsPage = () => {
   if (!rewardsEnabled) {
     return (
       <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 12 }}>
+        <SeoHead
+          title="Buyer Rewards"
+          siteName={storeTitle}
+          description={`Rewards program details for ${storeTitle}.`}
+          canonicalPath="/rewards"
+          noindex
+        />
         <Container maxW="container.sm">
           <Button variant="ghost" leftIcon={<FiArrowLeft />} mb={6} onClick={() => navigate(-1)} color={mutedColor}>Back</Button>
           <Center py={20}>
@@ -161,6 +170,12 @@ const RewardsPage = () => {
 
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 4, md: 8 }}>
+      <SeoHead
+        title="Buyer Rewards"
+        siteName={storeTitle}
+        description={`Earn and redeem loyalty rewards on purchases from ${storeTitle}.`}
+        canonicalPath="/rewards"
+      />
       <Container maxW="container.md">
         <Button variant="ghost" leftIcon={<FiArrowLeft />} mb={4} onClick={() => navigate(-1)} color={mutedColor} _hover={{ color: textColor }}>
           Back

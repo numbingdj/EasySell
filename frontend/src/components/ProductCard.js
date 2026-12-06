@@ -14,6 +14,7 @@ import { FiLock, FiShoppingCart } from 'react-icons/fi';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { canViewStorePricing, getPrivateAccessLabel } from '../utils/storeAccess';
+import { PRODUCT_FALLBACK_IMAGE } from '../utils/mediaFallback';
 
 const ProductCard = ({ product }) => {
   const location = useLocation();
@@ -103,6 +104,7 @@ const ProductCard = ({ product }) => {
       borderRadius="12px"
       overflow="hidden"
       _hover={{ borderColor: borderHover, shadow: 'cardHover' }}
+      _focusVisible={{ outline: '2px solid', outlineColor: 'accent.600', outlineOffset: '2px' }}
       transition="border-color 0.16s ease, box-shadow 0.16s ease"
       role="group"
       position="relative"
@@ -115,7 +117,7 @@ const ProductCard = ({ product }) => {
             || product.imageUrl
             || product.images?.[0]
           }
-          alt={product.title}
+          alt={product.title || 'Product image'}
           w="full"
           h="full"
           objectFit="cover"
@@ -123,7 +125,7 @@ const ProductCard = ({ product }) => {
           position="absolute"
           top="0"
           left="0"
-          fallbackSrc="https://via.placeholder.com/400x400?text=Product"
+          fallbackSrc={PRODUCT_FALLBACK_IMAGE}
           transition="transform 0.3s ease"
           _groupHover={{ transform: 'scale(1.03)' }}
           loading="lazy"

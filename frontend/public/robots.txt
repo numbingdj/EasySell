@@ -1,3 +1,14 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /orders
+Disallow: /order-details/
+Disallow: /order-payment/
+Disallow: /profile
+Disallow: /request-product
+Disallow: /login
+Disallow: /signup
+
+Sitemap: https://store.mmproperty.in/sitemap.xml

@@ -2,8 +2,46 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { isStorePublic } from '../utils/storeAccess';
-import { Center, VStack, Heading, Text, Button, Icon } from '@chakra-ui/react';
+import { Center, VStack, Heading, Text, Button, Icon, Box, useColorModeValue } from '@chakra-ui/react';
 import { FiClock, FiLock } from 'react-icons/fi';
+
+const StatusNoticeCard = ({ icon, iconColor, title, description, onSignOut }) => {
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+  const cardBg = useColorModeValue('#FFFFFF', '#191C21');
+  const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+
+  return (
+    <Center minH="75vh" bg={pageBg} px={4}>
+      <VStack
+        spacing={5}
+        p={8}
+        borderWidth="1px"
+        borderColor={borderColor}
+        borderRadius="12px"
+        boxShadow="card"
+        maxW="md"
+        w="full"
+        textAlign="center"
+        bg={cardBg}
+      >
+        <Box>
+          <Icon as={icon} w={12} h={12} color={iconColor} />
+        </Box>
+        <Heading as="h1" size="md" color={textColor}>
+          {title}
+        </Heading>
+        <Text color={mutedColor} fontSize="sm" lineHeight="1.6">
+          {description}
+        </Text>
+        <Button variant="outline" size="md" onClick={onSignOut}>
+          Sign out
+        </Button>
+      </VStack>
+    </Center>
+  );
+};
 
 const ProtectedRoute = ({ children }) => {
   const { currentUser, userData, signOut, storeConfig } = useAuth();
@@ -24,35 +62,25 @@ const ProtectedRoute = ({ children }) => {
 
   if (userData.status === 'pending') {
     return (
-      <Center h="80vh">
-        <VStack spacing={6} p={8} borderWidth={1} borderRadius="lg" shadow="lg" maxW="md" textAlign="center" bg="white">
-          <Icon as={FiClock} w={16} h={16} color="orange.400" />
-          <Heading size="lg">Awaiting Approval</Heading>
-          <Text color="gray.600">
-            Your account is currently pending admin approval. You cannot access this page yet.
-          </Text>
-          <Button colorScheme="teal" variant="outline" onClick={() => signOut()}>
-            Sign Out
-          </Button>
-        </VStack>
-      </Center>
+      <StatusNoticeCard
+        icon={FiClock}
+        iconColor="orange.400"
+        title="Awaiting approval"
+        description="Your buyer account is currently pending store approval. Pricing and ordering unlock once verified."
+        onSignOut={() => signOut()}
+      />
     );
   }
 
   if (userData.status === 'rejected') {
     return (
-      <Center h="80vh">
-        <VStack spacing={6} p={8} borderWidth={1} borderRadius="lg" shadow="lg" maxW="md" textAlign="center" bg="white">
-          <Icon as={FiLock} w={16} h={16} color="red.500" />
-          <Heading size="lg" color="red.500">Access Denied</Heading>
-          <Text color="gray.600">
-            Your account has been rejected.
-          </Text>
-          <Button colorScheme="red" variant="outline" onClick={() => signOut()}>
-            Sign Out
-          </Button>
-        </VStack>
-      </Center>
+      <StatusNoticeCard
+        icon={FiLock}
+        iconColor="red.500"
+        title="Access declined"
+        description="Your buyer access request was declined by this store. Contact the seller to request re-verification."
+        onSignOut={() => signOut()}
+      />
     );
   }
 

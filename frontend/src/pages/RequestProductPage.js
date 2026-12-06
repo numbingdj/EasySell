@@ -11,6 +11,7 @@ import axios from 'axios';
 import { API_BASE_URL } from '../config';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload';
 import { FiPackage, FiUpload, FiX, FiArrowLeft } from 'react-icons/fi';
+import SeoHead from '../components/SeoHead';
 
 const RequestProductPage = () => {
   const { currentUser, effectiveStoreHandle } = useAuth();
@@ -103,6 +104,7 @@ const RequestProductPage = () => {
 
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 12 }}>
+      <SeoHead title="Request a Product" siteName="EasySell" noindex />
       <Container maxW="container.sm">
         {/* Back */}
         <Button variant="ghost" leftIcon={<FiArrowLeft />} mb={6} onClick={() => navigate(-1)} color={mutedColor} _hover={{ color: textColor }}>

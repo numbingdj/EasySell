@@ -1,80 +1,181 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Container, Heading, VStack, Box, Text, useColorModeValue, Icon, Flex, Center,
-  HStack, Skeleton, Button
+  Container,
+  Heading,
+  VStack,
+  Box,
+  Text,
+  useColorModeValue,
+  Icon,
+  Flex,
+  Center,
+  HStack,
+  Skeleton,
+  Button,
 } from '@chakra-ui/react';
 import { useAuth } from '../context/AuthContext';
-import { FiMail, FiPhone, FiMessageCircle, FiMapPin, FiArrowLeft, FiExternalLink } from 'react-icons/fi';
-import { useNavigate } from 'react-router-dom';
+import { FiMail, FiPhone, FiMessageCircle, FiMapPin, FiArrowLeft, FiExternalLink, FiHelpCircle } from 'react-icons/fi';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { resolveStoreContext } from '../utils/storeResolver';
+import SeoHead from '../components/SeoHead';
+import { buildBreadcrumbList, buildCanonicalUrl } from '../utils/seo';
 
 const ContactPage = () => {
   const navigate = useNavigate();
   const { storeConfig, effectiveStoreHandle } = useAuth();
+  const context = resolveStoreContext();
+  const isStorefront = context.type === 'subdomain' || context.type === 'customDomain';
   const [contactData, setContactData] = useState(null);
-  const [storeName, setStoreName] = useState('');
+  const [storeName, setStoreName] = useState('EasySell');
   const [loading, setLoading] = useState(true);
 
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
   const cardBg = useColorModeValue('#FFFFFF', '#191C21');
   const cardBorder = useColorModeValue('#DCE2EA', '#2A303C');
-  const textColor = useColorModeValue('gray.800', 'white');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
-  const iconBg = useColorModeValue('brand.50', 'whiteAlpha.100');
-  const itemHoverBg = useColorModeValue('gray.50', 'whiteAlpha.50');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const iconBg = useColorModeValue('#EFF6FF', 'rgba(37, 99, 235, 0.16)');
+  const iconColor = useColorModeValue('accent.600', 'accent.400');
+  const itemHoverBg = useColorModeValue('#F1F5F9', '#222731');
 
   useEffect(() => {
-    if (storeConfig) {
+    if (isStorefront && storeConfig) {
       setStoreName(storeConfig.businessName || storeConfig.storeName || effectiveStoreHandle || 'Store');
       setContactData({
         email: storeConfig.contactEmail || '',
         phone: storeConfig.contactPhone || storeConfig.phone || '',
         whatsapp: storeConfig.contactWhatsapp || '',
-        address: storeConfig.contactAddress || storeConfig.address || ''
+        address: storeConfig.contactAddress || storeConfig.address || '',
       });
+    } else if (!isStorefront) {
+      setStoreName('EasySell');
+      setContactData(null);
     }
     setLoading(false);
-  }, [storeConfig, effectiveStoreHandle]);
+  }, [isStorefront, storeConfig, effectiveStoreHandle]);
 
-  const hasAnyContact = contactData && (contactData.email || contactData.phone || contactData.whatsapp || contactData.address);
+  const hasAnyContact =
+    contactData && (contactData.email || contactData.phone || contactData.whatsapp || contactData.address);
+
+  const contactDescription = isStorefront
+    ? `Get in touch with ${storeName} via phone, email, or WhatsApp for catalog and order inquiries.`
+    : 'Need help setting up your storefront or reaching a seller on EasySell? Find support guidance here.';
+
+  const contactJsonLd = useMemo(() => {
+    const breadcrumbs = buildBreadcrumbList([
+      { name: storeName, path: '/' },
+      { name: 'Contact', path: '/contact' },
+    ]);
+    const contactPageNode = {
+      '@type': 'ContactPage',
+      name: `Contact ${storeName}`,
+      description: contactDescription,
+      url: buildCanonicalUrl('/contact'),
+    };
+    const graph = [contactPageNode];
+    if (isStorefront && hasAnyContact) {
+      graph.push({
+        '@type': 'Organization',
+        name: storeName,
+        url: buildCanonicalUrl('/'),
+        ...(contactData.email ? { email: contactData.email } : {}),
+        ...(contactData.phone ? { telephone: contactData.phone } : {}),
+        ...(contactData.address
+          ? { address: { '@type': 'PostalAddress', streetAddress: contactData.address } }
+          : {}),
+      });
+    }
+    if (breadcrumbs) graph.push(breadcrumbs);
+    return { '@context': 'https://schema.org', '@graph': graph };
+  }, [storeName, contactDescription, isStorefront, hasAnyContact, contactData]);
 
   const ContactItem = ({ icon, label, value, href }) => (
     <HStack
-      spacing={4} p={4} borderRadius="12px" _hover={{ bg: itemHoverBg }} transition="all 0.2s"
-      as={href ? 'a' : 'div'} href={href} target={href?.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"
-      cursor={href ? 'pointer' : 'default'} w="full"
+      spacing={4}
+      p={4}
+      borderRadius="10px"
+      _hover={{ bg: itemHoverBg }}
+      transition="background-color 0.16s ease"
+      as={href ? 'a' : 'div'}
+      href={href}
+      target={href?.startsWith('http') ? '_blank' : undefined}
+      rel={href?.startsWith('http') ? 'noopener noreferrer' : undefined}
+      cursor={href ? 'pointer' : 'default'}
+      w="full"
     >
-      <Flex w={10} h={10} bg={iconBg} borderRadius="full" align="center" justify="center" flexShrink={0}>
-        <Icon as={icon} w={5} h={5} color="brand.500" />
+      <Flex w={10} h={10} bg={iconBg} borderRadius="8px" align="center" justify="center" flexShrink={0}>
+        <Icon as={icon} w={5} h={5} color={iconColor} />
       </Flex>
-      <Box flex={1}>
-        <Text fontSize="xs" color={mutedColor} fontWeight="600" textTransform="uppercase" letterSpacing="0.05em">{label}</Text>
-        <Text fontSize="sm" color={textColor} fontWeight="500">{value}</Text>
+      <Box flex={1} minW={0}>
+        <Text fontSize="xs" color={mutedColor} fontWeight="600">
+          {label}
+        </Text>
+        <Text fontSize="sm" color={textColor} fontWeight="600" wordBreak="break-word">
+          {value}
+        </Text>
       </Box>
-      {href && <Icon as={FiExternalLink} w={4} h={4} color={mutedColor} />}
+      {href && <Icon as={FiExternalLink} w={4} h={4} color={mutedColor} flexShrink={0} />}
     </HStack>
   );
 
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 12 }}>
-      <Container maxW="container.sm">
-        <Button variant="ghost" leftIcon={<FiArrowLeft />} mb={6} onClick={() => navigate(-1)} color={mutedColor} _hover={{ color: textColor }}>
+      <SeoHead
+        title={`Contact ${storeName}`}
+        siteName={storeName}
+        description={contactDescription}
+        canonicalPath="/contact"
+        ogImage={storeConfig?.logoUrl || undefined}
+        jsonLd={contactJsonLd}
+      />
+
+      <Container maxW="container.sm" px={{ base: 4, md: 6 }}>
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={<FiArrowLeft />}
+          mb={6}
+          onClick={() => navigate(-1)}
+          color={mutedColor}
+          _hover={{ color: textColor, bg: itemHoverBg }}
+        >
           Back
         </Button>
 
-        <Box bg={cardBg} borderWidth="1px" borderColor={cardBorder} borderRadius="20px" p={{ base: 6, md: 10 }} boxShadow="sm">
-          <VStack spacing={3} mb={8} textAlign="center">
-            <Flex w={14} h={14} bg={iconBg} borderRadius="full" align="center" justify="center">
-              <Icon as={FiMail} w={7} h={7} color="brand.500" />
+        <Box bg={cardBg} borderWidth="1px" borderColor={cardBorder} borderRadius="12px" p={{ base: 6, md: 10 }} boxShadow="card">
+          <VStack spacing={3} mb={7} textAlign="center">
+            <Flex w={12} h={12} bg={iconBg} borderRadius="10px" align="center" justify="center">
+              <Icon as={isStorefront ? FiMail : FiHelpCircle} w={6} h={6} color={iconColor} />
             </Flex>
-            <Heading size="lg" color={textColor}>Contact Us</Heading>
-            {storeName && <Text color={mutedColor} fontSize="sm">Get in touch with {storeName}</Text>}
+            <Heading as="h1" size="lg" color={textColor}>
+              {isStorefront ? 'Contact us' : 'Support & inquiries'}
+            </Heading>
+            <Text color={mutedColor} fontSize="sm" maxW="42ch">
+              {isStorefront
+                ? `Get in touch with ${storeName}`
+                : 'Looking for a specific seller or launching your own digital storefront?'}
+            </Text>
           </VStack>
 
           {loading ? (
             <VStack spacing={4}>
-              <Skeleton h="60px" borderRadius="12px" w="full" />
-              <Skeleton h="60px" borderRadius="12px" w="full" />
-              <Skeleton h="60px" borderRadius="12px" w="full" />
+              <Skeleton h="60px" borderRadius="10px" w="full" />
+              <Skeleton h="60px" borderRadius="10px" w="full" />
+              <Skeleton h="60px" borderRadius="10px" w="full" />
+            </VStack>
+          ) : !isStorefront ? (
+            <VStack spacing={4} textAlign="center" py={2}>
+              <Text color={mutedColor} fontSize="sm" lineHeight="1.65" maxW="46ch">
+                Individual stores manage their own catalog, pricing, and customer support. Open any active storefront from the directory to see its direct phone, email, or WhatsApp details.
+              </Text>
+              <HStack spacing={3} pt={2} flexWrap="wrap" justify="center">
+                <Button as={RouterLink} to="/" variant="solid" size="md">
+                  Browse storefronts
+                </Button>
+                <Button as={RouterLink} to="/signup" variant="outline" size="md">
+                  Create store
+                </Button>
+              </HStack>
             </VStack>
           ) : hasAnyContact ? (
             <VStack spacing={1} align="stretch">
@@ -85,13 +186,17 @@ const ContactPage = () => {
                 <ContactItem icon={FiPhone} label="Phone" value={contactData.phone} href={`tel:${contactData.phone}`} />
               )}
               {contactData.whatsapp && (
-                <ContactItem icon={FiMessageCircle} label="WhatsApp" value={contactData.whatsapp} href={`https://wa.me/${contactData.whatsapp.replace(/\D/g, '')}`} />
+                <ContactItem
+                  icon={FiMessageCircle}
+                  label="WhatsApp"
+                  value={contactData.whatsapp}
+                  href={`https://wa.me/${contactData.whatsapp.replace(/\D/g, '')}`}
+                />
               )}
               {contactData.address && (
                 <ContactItem icon={FiMapPin} label="Address" value={contactData.address} />
               )}
 
-              {/* WhatsApp CTA Button */}
               {contactData.whatsapp && (
                 <Button
                   as="a"
@@ -100,24 +205,25 @@ const ContactPage = () => {
                   rel="noopener noreferrer"
                   mt={4}
                   w="full"
-                  h="48px"
-                  bg="#25D366"
+                  h="46px"
+                  bg="#16A34A"
                   color="white"
-                  borderRadius="12px"
+                  borderRadius="8px"
                   fontWeight="700"
                   leftIcon={<Icon as={FiMessageCircle} />}
-                  _hover={{ bg: '#1DA851', transform: 'translateY(-1px)' }}
-                  transition="all 0.2s"
+                  _hover={{ bg: '#15803D' }}
                 >
                   Chat on WhatsApp
                 </Button>
               )}
             </VStack>
           ) : (
-            <Center py={10}>
+            <Center py={8}>
               <VStack spacing={3}>
-                <Icon as={FiMail} w={10} h={10} color={mutedColor} opacity={0.4} />
-                <Text color={mutedColor} fontSize="sm">Contact information has not been configured yet.</Text>
+                <Icon as={FiMail} w={9} h={9} color={mutedColor} opacity={0.5} />
+                <Text color={mutedColor} fontSize="sm" textAlign="center">
+                  Contact information has not been configured by this store yet.
+                </Text>
               </VStack>
             </Center>
           )}

@@ -26,11 +26,14 @@ import { FiArrowLeft, FiLock, FiSearch } from 'react-icons/fi';
 import ProductCard from '../components/ProductCard';
 import { useAuth } from '../context/AuthContext';
 import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
+import SeoHead from '../components/SeoHead';
+import { buildCatalogueJsonLd } from '../utils/seo';
 
 const CataloguePage = () => {
   const { catalogueId } = useParams();
   const toast = useToast();
-  const { storeConfig, storeConfigLoaded, currentUser, userData } = useAuth();
+  const { storeConfig, storeConfigLoaded, currentUser, userData, effectiveStoreHandle } = useAuth();
+  const storeTitle = storeConfig?.businessName || storeConfig?.storeName || effectiveStoreHandle || 'EasySell';
 
   const [catalogue, setCatalogue] = useState(null);
   const [products, setProducts] = useState([]);
@@ -116,6 +119,12 @@ const CataloguePage = () => {
   if (loading) {
     return (
       <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 10 }}>
+        <SeoHead
+          title="Collection"
+          siteName={storeTitle}
+          description={`Browse products in this collection from ${storeTitle}.`}
+          canonicalPath={`/catalogue/${catalogueId}`}
+        />
         <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
           <Skeleton height="120px" borderRadius="12px" mb={6} />
           <Skeleton height="44px" maxW="420px" borderRadius="8px" mb={6} />
@@ -132,6 +141,12 @@ const CataloguePage = () => {
   if (!catalogue) {
     return (
       <Box bg={pageBg} minH="100vh">
+        <SeoHead
+          title="Collection Not Found"
+          siteName={storeTitle}
+          description="The requested collection does not exist."
+          noindex
+        />
         <Center py={28}>
           <VStack spacing={4}>
             <Heading color={textColor} size="lg">Collection not found</Heading>
@@ -146,6 +161,21 @@ const CataloguePage = () => {
 
   return (
     <Box minH="100vh" pb={16} bg={pageBg}>
+      <SeoHead
+        title={catalogue.name}
+        siteName={storeTitle}
+        description={
+          catalogue.description
+          || `Browse ${products.length} products in ${catalogue.name} from ${storeTitle}.`
+        }
+        canonicalPath={`/catalogue/${catalogueId}`}
+        ogImage={catalogue.imageUrl || storeConfig?.logoUrl || undefined}
+        jsonLd={buildCatalogueJsonLd({
+          storeName: storeTitle,
+          catalogue,
+          products,
+        })}
+      />
       <Box bg={surfaceBg} borderBottomWidth="1px" borderColor={borderColor}>
         <Container maxW="container.xl" py={{ base: 6, md: 9 }} px={{ base: 4, md: 6 }}>
           <Link

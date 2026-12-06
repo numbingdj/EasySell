@@ -28,6 +28,8 @@ import { useNavigate, Link as RouterLink } from "react-router-dom";
 import SpinnerComponent from "../components/Spinner";
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
+import SeoHead from '../components/SeoHead';
+import { PRODUCT_FALLBACK_IMAGE } from '../utils/mediaFallback';
 
 const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
 
@@ -148,11 +150,19 @@ const CartPage = () => {
     },
   });
 
-  if (loadingProductData) return <SpinnerComponent />;
+  if (loadingProductData) {
+    return (
+      <>
+        <SeoHead title="Shopping Cart" siteName="EasySell" noindex />
+        <SpinnerComponent />
+      </>
+    );
+  }
 
   if (cartItems.length === 0) {
     return (
       <Box bg={pageBg} minH="80vh">
+        <SeoHead title="Shopping Cart" siteName="EasySell" noindex />
         <Container maxW="container.md" py={20} centerContent>
           <VStack spacing={6} p={10} bg={cardBg} borderRadius="20px" borderWidth="1px" borderColor={borderColor} boxShadow="card">
             <Flex w={20} h={20} bg={emptyIconBg} borderRadius="full" align="center" justify="center">
@@ -171,6 +181,7 @@ const CartPage = () => {
 
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 10 }}>
+      <SeoHead title="Shopping Cart" siteName="EasySell" noindex />
       <Container maxW="container.xl">
         <Flex justify="space-between" align="center" mb={8}>
           <HStack spacing={3} align="baseline">
@@ -214,7 +225,7 @@ const CartPage = () => {
                           w="100%"
                           h="100%"
                           objectFit="contain"
-                          fallbackSrc="https://placehold.co/100x100?text=No+Image"
+                          fallbackSrc={PRODUCT_FALLBACK_IMAGE}
                         />
                       </Box>
 

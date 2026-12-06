@@ -27,6 +27,7 @@ import {
 import { useNavigate, useLocation } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
 import { FiUser, FiSmartphone, FiFileText, FiAlertCircle, FiCheckCircle, FiBriefcase, FiCamera, FiX } from 'react-icons/fi';
+import SeoHead from '../components/SeoHead';
 
 const PageWrapper = ({ children }) => {
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
@@ -35,6 +36,12 @@ const PageWrapper = ({ children }) => {
 
   return (
     <Flex minH="calc(100vh - 136px)" align="center" justify="center" bg={pageBg} px={4} py={10}>
+      <SeoHead
+        title="Account"
+        siteName="EasySell"
+        description="Sign in or create an account to browse buyer pricing and place orders."
+        noindex
+      />
       <Box
         bg={cardBg}
         borderWidth="1px"

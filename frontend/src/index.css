@@ -9,6 +9,8 @@
   --store-border: #dce2ea;
   --store-accent-contrast: #ffffff;
   --store-text: #111827;
+  --store-scrollbar: #cbd5e1;
+  --store-scrollbar-hover: #94a3b8;
 }
 
 html {
@@ -22,6 +24,7 @@ body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--store-bg);
   color: var(--store-text);
+  caret-color: var(--store-accent);
   overflow-x: hidden;
 }
 
@@ -41,6 +44,26 @@ body {
 
 * {
   -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--store-scrollbar) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--store-scrollbar);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--store-scrollbar-hover);
 }
 
 img {
@@ -48,6 +71,7 @@ img {
 }
 
 a {
+  text-underline-offset: 3px;
   transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 

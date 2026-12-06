@@ -16,6 +16,7 @@ import { checkPaymentReadiness, getPaymentApiErrorDetails } from '../services/pa
 import { placeStorefrontOrder } from '../services/orderApi';
 import { canViewStorePricing } from '../utils/storeAccess';
 import { FiShield, FiArrowRight, FiMapPin, FiCreditCard, FiShoppingBag, FiMinus, FiPlus, FiStar, FiGift } from 'react-icons/fi';
+import SeoHead from '../components/SeoHead';
 
 const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
 
@@ -380,6 +381,7 @@ const CheckoutPage = () => {
   if (cartItems.length === 0 && !isSubmitting) {
     return (
       <Box bg={pageBg} minH="80vh">
+        <SeoHead title="Checkout" siteName="EasySell" noindex />
         <Container centerContent py={20}>
           <VStack spacing={4}>
             <Heading size="md" color={textColor}>Your cart is empty.</Heading>
@@ -392,6 +394,7 @@ const CheckoutPage = () => {
 
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 10 }}>
+      <SeoHead title="Checkout" siteName="EasySell" noindex />
       <Container maxW="container.xl">
         {/* Header */}
         <Heading fontSize={{ base: 'xl', md: '2xl' }} color={textColor} fontWeight="800" letterSpacing="-0.02em" mb={8}>

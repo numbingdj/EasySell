@@ -11,6 +11,7 @@ import {
 import { Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { resolveStoreContext } from '../utils/storeResolver';
+import BrandMark from './BrandMark';
 
 const formatStoreLabel = (value = 'Store') => (
   value
@@ -45,7 +46,8 @@ export default function Footer({ storeContext }) {
           align={{ base: 'flex-start', sm: 'center' }}
           gap={4}
         >
-          <HStack spacing={3} align="baseline" flexWrap="wrap">
+          <HStack spacing={2.5} align="center" flexWrap="wrap">
+            {!isStorefront && <BrandMark boxSize="22px" />}
             <Text fontSize="sm" color={titleColor} fontWeight="700">
               {storeLabel}
             </Text>
@@ -54,13 +56,21 @@ export default function Footer({ storeContext }) {
             </Text>
           </HStack>
 
-          <HStack spacing={6} fontSize="xs" fontWeight="500" color={linkColor}>
+          <HStack spacing={6} fontSize="xs" fontWeight="600" color={linkColor} flexWrap="wrap">
+            <Link as={RouterLink} to={isStorefront ? '/#store-collections' : '/#browse-stores'} _hover={{ color: linkHoverColor }}>
+              {isStorefront ? 'Collections' : 'Stores'}
+            </Link>
             <Link as={RouterLink} to="/about-us" _hover={{ color: linkHoverColor }}>
               About
             </Link>
             <Link as={RouterLink} to="/contact" _hover={{ color: linkHoverColor }}>
               Contact
             </Link>
+            {isStorefront && storeConfig?.rewardsEnabled && (
+              <Link as={RouterLink} to="/rewards" _hover={{ color: linkHoverColor }}>
+                Rewards
+              </Link>
+            )}
           </HStack>
         </Flex>
       </Container>

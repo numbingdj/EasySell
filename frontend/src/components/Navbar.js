@@ -44,6 +44,8 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { resolveStoreContext } from '../utils/storeResolver';
 import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
+import BrandMark from './BrandMark';
+import { Image } from '@chakra-ui/react';
 
 const formatStoreLabel = (value = 'Store') => (
   value
@@ -130,14 +132,33 @@ const Navbar = ({ storeContext }) => {
             <Heading
               as={RouterLink}
               to="/"
+              display="inline-flex"
+              alignItems="center"
+              gap={2.5}
               fontSize={{ base: 'md', md: 'lg' }}
               letterSpacing="-0.02em"
               color={brandColor}
               fontWeight="800"
               noOfLines={1}
-              _hover={{ opacity: 0.8 }}
+              _hover={{ opacity: 0.85 }}
             >
-              {storeLabel}
+              {isStorefront && storeConfig?.logoUrl ? (
+                <Image
+                  src={storeConfig.logoUrl}
+                  alt={storeLabel}
+                  boxSize="28px"
+                  borderRadius="6px"
+                  objectFit="cover"
+                  borderWidth="1px"
+                  borderColor={borderColor}
+                  flexShrink={0}
+                />
+              ) : (
+                <BrandMark boxSize="28px" />
+              )}
+              <Text as="span" noOfLines={1}>
+                {storeLabel}
+              </Text>
             </Heading>
 
             {isStorefront && storeConfigLoaded && storeConfig && !isPublicStore && (
@@ -388,9 +409,24 @@ const Navbar = ({ storeContext }) => {
         <DrawerContent bg={menuBg} maxW="280px">
           <DrawerCloseButton />
           <DrawerHeader borderBottomWidth="1px" borderColor={borderColor}>
-            <Heading fontSize="md" color={textColor} fontWeight="800">
-              {storeLabel}
-            </Heading>
+            <HStack spacing={2.5} align="center">
+              {isStorefront && storeConfig?.logoUrl ? (
+                <Image
+                  src={storeConfig.logoUrl}
+                  alt={storeLabel}
+                  boxSize="24px"
+                  borderRadius="6px"
+                  objectFit="cover"
+                  borderWidth="1px"
+                  borderColor={borderColor}
+                />
+              ) : (
+                <BrandMark boxSize="24px" />
+              )}
+              <Heading fontSize="md" color={textColor} fontWeight="800" noOfLines={1}>
+                {storeLabel}
+              </Heading>
+            </HStack>
           </DrawerHeader>
 
           <DrawerBody py={4}>

@@ -1,34 +1,41 @@
 import React from 'react';
-import { Heading, Text, Button, Center, VStack, useColorModeValue } from '@chakra-ui/react';
+import { Heading, Text, Button, Center, VStack, HStack, useColorModeValue } from '@chakra-ui/react';
 import { Link as RouterLink } from 'react-router-dom';
-import { FiHome } from 'react-icons/fi';
+import { FiHome, FiMail } from 'react-icons/fi';
+import SeoHead from '../components/SeoHead';
 
 const NotFoundPage = () => {
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
-  const textColor = useColorModeValue('gray.800', 'white');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const codeColor = useColorModeValue('accent.600', 'accent.400');
 
   return (
-    <Center minH="80vh" bg={pageBg}>
-      <VStack spacing={6} textAlign="center" px={6}>
-        <Text fontSize="8xl" fontWeight="900" bgGradient="linear(to-r, brand.500, accent.500)" bgClip="text" lineHeight="1">
+    <Center minH="75vh" bg={pageBg} px={6}>
+      <SeoHead
+        title="Page Not Found"
+        siteName="EasySell"
+        description="The page you requested could not be found."
+        noindex
+      />
+      <VStack spacing={4} textAlign="center" maxW="420px">
+        <Text fontSize="6xl" fontWeight="800" color={codeColor} lineHeight="1" letterSpacing="-0.03em" className="tabular-nums">
           404
         </Text>
-        <Heading size="lg" color={textColor} fontWeight="800">Page Not Found</Heading>
-        <Text color={mutedColor} maxW="400px">
-          The page you're looking for doesn't exist or has been moved.
+        <Heading as="h1" size="lg" color={textColor} fontWeight="800">
+          Page not found
+        </Heading>
+        <Text color={mutedColor} fontSize="sm" lineHeight="1.65">
+          The page you are looking for does not exist or may have moved.
         </Text>
-        <Button
-          as={RouterLink}
-          to="/"
-          colorScheme="brand"
-          borderRadius="12px"
-          px={8}
-          leftIcon={<FiHome />}
-          fontWeight="600"
-        >
-          Go Home
-        </Button>
+        <HStack spacing={3} pt={2} flexWrap="wrap" justify="center">
+          <Button as={RouterLink} to="/" variant="solid" leftIcon={<FiHome />}>
+            Go home
+          </Button>
+          <Button as={RouterLink} to="/contact" variant="outline" leftIcon={<FiMail />}>
+            Contact support
+          </Button>
+        </HStack>
       </VStack>
     </Center>
   );
