@@ -45,6 +45,15 @@
     <string name="order_address_tap_hint">Maps or copy</string>
     <string name="order_items_count_singular">%1$d item</string>
     <string name="order_items_count_plural">%1$d items</string>
+    <plurals name="order_items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="order_id_prefix_format">#ORD-%1$s</string>
+    <string name="order_customer_short_id_format">Customer #%1$s</string>
+    <string name="order_item_qty_unit_format">%1$d %2$s</string>
+    <string name="customer_payment_utr_format">UTR: %1$s</string>
+    <string name="customer_id_format">ID: %1$s</string>
 
     <!-- Order Product Row -->
     <string name="order_item_variant">Variant</string>

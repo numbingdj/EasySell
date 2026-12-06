@@ -21,6 +21,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.bumptech.glide.Glide;
@@ -28,6 +29,7 @@ import com.easysell.databinding.ActivityOrderDetailBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
 import com.easysell.utils.MotionHelper;
 import com.easysell.utils.OrderPresentationHelper;
+import com.easysell.viewmodel.OrderDetailViewModel;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
@@ -59,6 +61,7 @@ public class OrderDetailActivity extends AppCompatActivity {
     private DocumentReference orderRef;
 
     private Order currentOrder;
+    private OrderDetailViewModel orderViewModel;
     private String currentStoreHandle = "";
     private String displayOrderId; // nested order ID (for display consistency)
     private String paymentOrderId; // payment root order ID (if this is a payment order)
@@ -86,6 +89,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         }
 
         db = FirebaseFirestore.getInstance();
+        orderViewModel = new ViewModelProvider(this).get(OrderDetailViewModel.class);
         orderId = getIntent().getStringExtra("ORDER_ID");
         catalogueId = getIntent().getStringExtra("CATALOGUE_ID");
 
@@ -131,7 +135,19 @@ public class OrderDetailActivity extends AppCompatActivity {
         });
     }
 
+    private String buildOrderCacheKey() {
+        return (catalogueId != null ? catalogueId : "root") + ":" + (orderId != null ? orderId : "");
+    }
+
     private void loadOrderDetails() {
+        String cacheKey = buildOrderCacheKey();
+        if (orderViewModel != null && orderViewModel.hasCachedOrder(cacheKey)) {
+            this.orderRef = orderViewModel.getCachedOrderRef();
+            this.displayOrderId = orderViewModel.getCachedDisplayOrderId();
+            this.paymentOrderId = orderViewModel.getCachedPaymentOrderId();
+            populateUI(orderViewModel.getCachedOrder());
+            return;
+        }
         if (catalogueId != null && !catalogueId.isEmpty()) {
             orderRef = db.collection("catalogues").document(catalogueId)
                     .collection("orders").document(orderId);
@@ -257,6 +273,9 @@ public class OrderDetailActivity extends AppCompatActivity {
 
     private void populateUI(Order order) {
         this.currentOrder = order;
+        if (orderViewModel != null) {
+            orderViewModel.setCachedOrder(buildOrderCacheKey(), order, orderRef, displayOrderId, paymentOrderId);
+        }
         // Use displayOrderId if set (from payment lookup), otherwise use order.getId()
         String idToDisplay = (displayOrderId != null && !displayOrderId.isEmpty()) ? displayOrderId : order.getId();
         String displayId = idToDisplay.length() > 8 ? idToDisplay.substring(0, 8).toUpperCase() : idToDisplay;

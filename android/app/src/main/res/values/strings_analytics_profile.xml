@@ -132,6 +132,7 @@
     <string name="profile_cd_configure_signature">View or upload authorized signature</string>
     <string name="profile_not_added">Not added</string>
     <string name="profile_version_footer">%1$s Seller · v%2$s</string>
+    <string name="profile_store_handle_format">@%1$s</string>
 
     <!-- Edit Profile Screen -->
     <string name="edit_profile_title">Edit Profile</string>

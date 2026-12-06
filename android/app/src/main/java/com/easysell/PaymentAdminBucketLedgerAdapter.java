@@ -112,14 +112,18 @@ public class PaymentAdminBucketLedgerAdapter extends ListAdapter<PaymentAdminBuc
         h.binding.bucketCard.setVisibility(View.VISIBLE);
 
         BucketDto bucket = row.bucket;
-        h.binding.textTitle.setText(safe(bucket != null ? bucket.vendorName : "") + " [" + safe(bucket != null ? bucket.bucketId : "") + "]");
-        h.binding.textSubtitle.setText(
-                safe(bucket != null ? bucket.vendorUpiId : "")
-                        + " • "
-                        + h.binding.getRoot().getContext().getString(R.string.payment_bucket_label_priority)
-                        + " "
-                        + (bucket != null ? bucket.priority : 0)
-        );
+        android.content.Context ctx = h.binding.getRoot().getContext();
+        h.binding.textTitle.setText(ctx.getString(
+                R.string.payment_bucket_title_format,
+                safe(bucket != null ? bucket.vendorName : ""),
+                safe(bucket != null ? bucket.bucketId : "")
+        ));
+        h.binding.textSubtitle.setText(ctx.getString(
+                R.string.payment_bucket_subtitle_format,
+                safe(bucket != null ? bucket.vendorUpiId : ""),
+                ctx.getString(R.string.payment_bucket_label_priority),
+                bucket != null ? bucket.priority : 0
+        ));
 
         String currentStatus = bucket != null && bucket.status != null ? bucket.status.toUpperCase(Locale.ROOT) : "UNKNOWN";
         h.binding.textBucketStatus.setText(currentStatus);
@@ -145,7 +149,11 @@ public class PaymentAdminBucketLedgerAdapter extends ListAdapter<PaymentAdminBuc
         double used = Math.max(0d, reserved + collected);
         int utilization = limit > 0d ? (int) Math.min(100d, Math.round((used * 100d) / limit)) : 0;
 
-        h.binding.textHealth.setText("Health: " + Math.max(0, 100 - utilization) + "% free • " + utilization + "% utilized");
+        h.binding.textHealth.setText(ctx.getString(
+                R.string.payment_bucket_health_format,
+                Math.max(0, 100 - utilization),
+                utilization
+        ));
         MotionHelper.animateProgress(h.binding.progressHealth, utilization);
 
         int tintRes = utilization >= 90 ? R.color.md_theme_error : utilization >= 70 ? R.color.md_theme_warning : R.color.md_theme_tertiary;

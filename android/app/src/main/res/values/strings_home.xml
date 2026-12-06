@@ -38,6 +38,7 @@
     <string name="home_store_link_copied">Store link copied</string>
     <string name="home_share_subject">Check out my store!</string>
     <string name="home_share_store_message">Check out my store on %1$s!\n%2$s</string>
+    <string name="home_store_host_format">%1$s.%2$s</string>
     <string name="home_share_chooser_title">Share your store via</string>
 
     <!-- Categories Section & Items -->

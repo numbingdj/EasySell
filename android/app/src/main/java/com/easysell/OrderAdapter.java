@@ -107,13 +107,13 @@ public class OrderAdapter extends ListAdapter<Order, OrderAdapter.OrderViewHolde
             String displayId = (rawId != null && rawId.length() > 8)
                     ? rawId.substring(0, 8).toUpperCase(Locale.ROOT)
                     : (rawId != null ? rawId : "UNKNOWN");
-            binding.orderIdText.setText("#ORD-" + displayId);
+            binding.orderIdText.setText(context.getString(R.string.order_id_prefix_format, displayId));
 
             Date resolvedDate = order.getResolvedDate();
             if (resolvedDate != null) {
                 binding.orderDateText.setText(dateFormat.format(resolvedDate));
             } else {
-                binding.orderDateText.setText("Date N/A");
+                binding.orderDateText.setText(R.string.order_date_unavailable);
             }
 
             double displayAmount = order.getResolvedPayableAmount();
@@ -239,9 +239,10 @@ public class OrderAdapter extends ListAdapter<Order, OrderAdapter.OrderViewHolde
         }
 
         private void fetchCustomerName(String userId, FirebaseFirestore db) {
+            Context context = binding.getRoot().getContext();
             if (userId == null || userId.isEmpty()) {
                 binding.customerNameText.setTag(null);
-                binding.customerNameText.setText("Unknown Customer");
+                binding.customerNameText.setText(R.string.order_customer_unknown);
                 return;
             }
 
@@ -253,13 +254,14 @@ public class OrderAdapter extends ListAdapter<Order, OrderAdapter.OrderViewHolde
             }
 
             String shortId = userId.length() > 8 ? userId.substring(0, 8) : userId;
-            binding.customerNameText.setText("Customer #" + shortId);
+            String defaultCustomerLabel = context.getString(R.string.order_customer_short_id_format, shortId);
+            binding.customerNameText.setText(defaultCustomerLabel);
 
             db.collection("users").document(userId).get()
                     .addOnSuccessListener(documentSnapshot -> {
                         if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
                         if (!userId.equals(binding.customerNameText.getTag())) return;
-                        String resolved = "Customer #" + shortId;
+                        String resolved = defaultCustomerLabel;
                         if (documentSnapshot.exists()) {
                             String name = documentSnapshot.getString("displayName");
                             if (name != null && !name.trim().isEmpty()) {
@@ -273,7 +275,7 @@ public class OrderAdapter extends ListAdapter<Order, OrderAdapter.OrderViewHolde
                         if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
                         if (!userId.equals(binding.customerNameText.getTag())) return;
                         Log.w(TAG, "Failed to fetch user name for ID: " + userId, e);
-                        binding.customerNameText.setText("Customer #" + shortId);
+                        binding.customerNameText.setText(defaultCustomerLabel);
                     });
         }
     }

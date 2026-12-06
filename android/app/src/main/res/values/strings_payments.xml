@@ -100,4 +100,8 @@
     <string name="payment_detail_created_format">%1$s: %2$s</string>
     <string name="payment_detail_bucket_id_format">ID: %1$s</string>
     <string name="payment_detail_bucket_limits_format">%1$s: %2$s • %3$s: %4$s • %5$s: %6$s</string>
+    <string name="payment_bucket_title_format">%1$s [%2$s]</string>
+    <string name="payment_bucket_subtitle_format">%1$s • %2$s %3$d</string>
+    <string name="payment_bucket_health_format">Health: %1$d%% free • %2$d%% utilized</string>
+    <string name="payment_qr_type_upi">UPI</string>
 </resources>

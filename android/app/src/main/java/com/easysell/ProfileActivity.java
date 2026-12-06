@@ -355,7 +355,9 @@ public class ProfileActivity extends AppCompatActivity {
         currentCustomDomain = ProfileHelper.trimOrEmpty(customDomain);
 
         if (!currentStoreHandle.isEmpty()) {
-            binding.tvStoreHandleHeader.setText("@" + currentStoreHandle);
+            binding.tvStoreHandleHeader.setText(
+                    getString(R.string.profile_store_handle_format, currentStoreHandle)
+            );
             binding.tvStoreHandleHeader.setVisibility(View.VISIBLE);
         } else {
             binding.tvStoreHandleHeader.setVisibility(View.GONE);

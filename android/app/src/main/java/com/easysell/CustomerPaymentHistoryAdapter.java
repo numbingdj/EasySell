@@ -94,7 +94,9 @@ public class CustomerPaymentHistoryAdapter extends ListAdapter<CustomerPaymentHi
 
         holder.binding.textPaymentHistoryReference.setText(buildReference(item));
         holder.binding.textPaymentHistoryAmount.setText(currencyFormat.format(item.payableAmount));
-        holder.binding.textPaymentHistoryUtr.setText("UTR: " + safeOrDash(item.utrNumber));
+        holder.binding.textPaymentHistoryUtr.setText(
+                holder.itemView.getContext().getString(R.string.customer_payment_utr_format, safeOrDash(item.utrNumber))
+        );
 
         if (item.eventTimeMs != null && item.eventTimeMs > 0) {
             holder.binding.textPaymentHistoryDate.setText(dateFormat.format(new Date(item.eventTimeMs)));

@@ -852,7 +852,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
                 new String[]{"UPI", "BANK"}
         );
         dialogBinding.etQrType.setAdapter(qrTypeAdapter);
-        dialogBinding.etQrType.setText("UPI", false);
+        dialogBinding.etQrType.setText(getString(R.string.payment_qr_type_upi), false);
 
         dialogBinding.btnSelectQr.setOnClickListener(v -> {
             if (isCreateBucketInProgress) return;

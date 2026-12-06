@@ -248,7 +248,9 @@ public class HomeHeaderAdapter extends RecyclerView.Adapter<HomeHeaderAdapter.He
             if (storeHandle == null || storeHandle.isEmpty()) {
                 binding.shareStoreUrl.setText(R.string.home_store_url_unconfigured);
             } else {
-                binding.shareStoreUrl.setText(storeHandle + "." + BuildConfig.STOREFRONT_BASE_DOMAIN);
+                binding.shareStoreUrl.setText(binding.getRoot().getContext().getString(
+                        R.string.home_store_host_format, storeHandle, BuildConfig.STOREFRONT_BASE_DOMAIN
+                ));
             }
 
             binding.categoriesSubtitle.setText(categoriesSubtitle);

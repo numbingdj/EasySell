@@ -198,7 +198,7 @@ public class CustomerDetailsActivity extends AppCompatActivity {
         );
 
         binding.textCustomerName.setText(displayName);
-        binding.textCustomerUserId.setText("ID: " + customerUserId);
+        binding.textCustomerUserId.setText(getString(R.string.customer_id_format, customerUserId));
         binding.textCustomerEmail.setText(email);
         binding.textCustomerPhone.setText(phone);
         binding.textCustomerWhatsapp.setText(whatsapp);

@@ -136,7 +136,9 @@ public class OrderDetailItemAdapter extends ListAdapter<OrderItem, OrderDetailIt
 
             String priceUnit = (item.getProductSnapshot() != null && item.getProductSnapshot().getPriceUnit() != null)
                     ? item.getProductSnapshot().getPriceUnit() : "Units";
-            binding.textQuantityValue.setText(item.getQuantity() + " " + priceUnit);
+            binding.textQuantityValue.setText(
+                    context.getString(R.string.order_item_qty_unit_format, item.getQuantity(), priceUnit)
+            );
 
             if (item.getImageUrl() != null && !item.getImageUrl().isEmpty()) {
                 Glide.with(context)

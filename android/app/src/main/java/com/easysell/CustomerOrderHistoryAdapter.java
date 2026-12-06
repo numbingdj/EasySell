@@ -100,7 +100,11 @@ public class CustomerOrderHistoryAdapter extends ListAdapter<CustomerOrderHistor
         }
 
         holder.binding.textHistoryOrderTotal.setText(currencyFormat.format(item.totalAmount));
-        holder.binding.textHistoryItemCount.setText(item.itemCount + " item" + (item.itemCount == 1 ? "" : "s"));
+        holder.binding.textHistoryItemCount.setText(holder.itemView.getResources().getQuantityString(
+                R.plurals.order_items_count,
+                item.itemCount,
+                item.itemCount
+        ));
 
         String fulfillmentStatusLabel = normalizeStatusLabel(item.fulfillmentStatus);
         holder.binding.chipHistoryFulfillmentStatus.setText(fulfillmentStatusLabel);
