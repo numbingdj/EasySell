@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
     tools:context=".ProductDetailSellerActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -145,7 +144,7 @@
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.EasySell.Numeric.Large"
                             android:textColor="?attr/colorPrimary"
-                            tools:text="₹1,299.00" />
+                            tools:text="â‚¹1,299.00" />
 
                         <TextView
                             android:id="@+id/product_price_unit_detail"
@@ -175,7 +174,7 @@
                         android:textAppearance="@style/TextAppearance.EasySell.Numeric.Medium"
                         android:textColor="?attr/colorOnTertiaryContainer"
                         android:visibility="gone"
-                        tools:text="₹999.00 (23% off)"
+                        tools:text="â‚¹999.00 (23% off)"
                         tools:visibility="visible" />
 
                     <View

@@ -4,8 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:layout_height="match_parent">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar_layout"
@@ -83,7 +82,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            tools:text="Oct 26, 2025 • 10:30 AM" />
+                            tools:text="Oct 26, 2025 â€¢ 10:30 AM" />
                     </LinearLayout>
 
                     <TextView
@@ -650,7 +649,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="?attr/colorOnSurface"
-                            tools:text="₹47,200" />
+                            tools:text="â‚¹47,200" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -670,7 +669,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="?attr/colorOnSurface"
-                            tools:text="₹40,000" />
+                            tools:text="â‚¹40,000" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -698,7 +697,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textColor="?attr/colorTertiary"
-                                tools:text="-₹500" />
+                                tools:text="-â‚¹500" />
                             <TextView
                                 android:id="@+id/text_reward_label"
                                 style="@style/TextCaption"
@@ -706,7 +705,7 @@
                                 android:layout_height="wrap_content"
                                 android:textColor="?attr/colorOnSurfaceVariant"
                                 android:layout_marginTop="2dp"
-                                tools:text="Summer Deal • flat off" />
+                                tools:text="Summer Deal â€¢ flat off" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -730,7 +729,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textColor="?attr/colorError"
-                            tools:text="+ ₹7,200" />
+                            tools:text="+ â‚¹7,200" />
                     </LinearLayout>
 
                     <View
@@ -756,7 +755,7 @@
                             style="@style/TextAppearance.EasySell.Numeric.Large"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            tools:text="₹47,200"
+                            tools:text="â‚¹47,200"
                             android:textColor="?attr/colorPrimary" />
                     </LinearLayout>
 

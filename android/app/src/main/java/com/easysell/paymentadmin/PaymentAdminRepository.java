@@ -302,7 +302,7 @@ public class PaymentAdminRepository {
             public void onToken(String authHeader) {
                 java.util.Map<String, Object> body = new java.util.HashMap<>();
                 if (storeHandle != null && !storeHandle.trim().isEmpty()) {
-                    body.put("storeHandle", storeHandle.trim().toLowerCase());
+                    body.put("storeHandle", storeHandle.trim().toLowerCase(Locale.ROOT));
                 }
                 if (storeMeta != null) {
                     body.put("storeMeta", storeMeta);

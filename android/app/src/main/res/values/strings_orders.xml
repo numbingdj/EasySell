@@ -43,8 +43,6 @@
     <string name="order_customer_tap_hint">View customer history</string>
     <string name="order_phone_tap_hint">Call or WhatsApp</string>
     <string name="order_address_tap_hint">Maps or copy</string>
-    <string name="order_items_count_singular">%1$d item</string>
-    <string name="order_items_count_plural">%1$d items</string>
     <plurals name="order_items_count">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
@@ -92,4 +90,17 @@
     <string name="order_payment_status_unavailable">NOT AVAILABLE</string>
     <string name="order_reward_discount_format">- %1$s</string>
     <string name="order_tax_format">+ %1$s</string>
+
+    <!-- PDF Invoice Generation -->
+    <string name="invoice_default_seller_name">Easy Sell Store</string>
+    <string name="invoice_footer_for_format">For %1$s</string>
+    <string name="invoice_type_tax">TAX INVOICE</string>
+    <string name="invoice_type_estimate">ESTIMATE</string>
+    <string name="invoice_id_format">Invoice #: %1$s</string>
+    <string name="invoice_date_format">Date: %1$s</string>
+    <string name="invoice_not_available">N/A</string>
+    <string name="invoice_customer_guest">Guest</string>
+    <string name="invoice_amount_words_format">%1$s Only</string>
+    <string name="cd_invoice_seller_logo">Seller business logo</string>
+    <string name="cd_invoice_seller_signature">Authorized signatory image</string>
 </resources>

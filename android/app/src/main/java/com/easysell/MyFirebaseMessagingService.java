@@ -6,7 +6,6 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.os.Build;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -71,16 +70,14 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (notificationManager == null) return;
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID,
-                    "Admin Alerts",
-                    NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription("Notifications for New Orders and Users");
-            channel.enableLights(true);
-            channel.setLightColor(Color.BLUE);
-            notificationManager.createNotificationChannel(channel);
-        }
+        NotificationChannel channel = new NotificationChannel(
+                CHANNEL_ID,
+                "Admin Alerts",
+                NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription("Notifications for New Orders and Users");
+        channel.enableLights(true);
+        channel.setLightColor(Color.BLUE);
+        notificationManager.createNotificationChannel(channel);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notifications)

@@ -86,10 +86,12 @@ public class PdfGenerator {
         TextView footerName = view.findViewById(R.id.pdf_seller_name_footer);
 
         if (profile != null) {
-            String bName = profile.getBusinessName() != null ? profile.getBusinessName() : "Easy Sell Store";
-            businessHeader.setText(bName.toUpperCase());
+            String bName = profile.getBusinessName() != null
+                    ? profile.getBusinessName()
+                    : context.getString(R.string.invoice_default_seller_name);
+            businessHeader.setText(bName.toUpperCase(Locale.getDefault()));
             sellerName.setText(bName);
-            footerName.setText("For " + bName);
+            footerName.setText(context.getString(R.string.invoice_footer_for_format, bName));
 
             StringBuilder addrSb = new StringBuilder();
             if (profile.getAddress() != null) addrSb.append(profile.getAddress()).append("\n");
@@ -114,15 +116,22 @@ public class PdfGenerator {
         TextView orderDate = view.findViewById(R.id.pdf_order_date);
 
         if (isBill) {
-            label.setText("TAX INVOICE");
+            label.setText(context.getString(R.string.invoice_type_tax));
             label.setTextColor(Color.BLACK);
         } else {
-            label.setText("ESTIMATE");
+            label.setText(context.getString(R.string.invoice_type_estimate));
             label.setTextColor(Color.DKGRAY);
         }
 
-        orderId.setText("Invoice #: " + (order.getId() != null ? order.getId().toUpperCase() : "N/A"));
-        orderDate.setText("Date: " + (order.getOrderDate() != null ? sdf.format(order.getOrderDate()) : "N/A"));
+        String naText = context.getString(R.string.invoice_not_available);
+        orderId.setText(context.getString(
+                R.string.invoice_id_format,
+                order.getId() != null ? order.getId().toUpperCase(Locale.ROOT) : naText
+        ));
+        orderDate.setText(context.getString(
+                R.string.invoice_date_format,
+                order.getOrderDate() != null ? sdf.format(order.getOrderDate()) : naText
+        ));
 
         // --- 3. CUSTOMER DETAILS ---
         TextView custName = view.findViewById(R.id.pdf_customer_name);
@@ -130,7 +139,7 @@ public class PdfGenerator {
 
         if (order.getShippingAddress() != null) {
             Order.ShippingAddress addr = order.getShippingAddress();
-            custName.setText(addr.getName() != null ? addr.getName() : "Guest");
+            custName.setText(addr.getName() != null ? addr.getName() : context.getString(R.string.invoice_customer_guest));
             StringBuilder sb = new StringBuilder();
             if (addr.getAddress() != null) sb.append(addr.getAddress()).append("\n");
             if (addr.getCity() != null) sb.append(addr.getCity());
@@ -138,7 +147,7 @@ public class PdfGenerator {
             if (addr.getPhone() != null) sb.append("\nPhone: ").append(addr.getPhone());
             custDetails.setText(sb.toString().trim());
         } else {
-            custName.setText("Unknown Customer");
+            custName.setText(context.getString(R.string.order_customer_unknown));
             custDetails.setText("");
         }
 
@@ -171,7 +180,7 @@ public class PdfGenerator {
         Order.RewardRedeemed redeemedReward = order.getRewardRedeemed();
         if (appliedRewardDiscount > 0) {
             rewardRow.setVisibility(View.VISIBLE);
-            rewardDiscount.setText("-" + currency.format(appliedRewardDiscount));
+            rewardDiscount.setText(context.getString(R.string.order_reward_discount_format, currency.format(appliedRewardDiscount)));
             if (redeemedReward != null && redeemedReward.getTitle() != null && !redeemedReward.getTitle().trim().isEmpty()) {
                 StringBuilder rewardText = new StringBuilder(redeemedReward.getTitle().trim());
                 if (redeemedReward.getType() != null && !redeemedReward.getType().trim().isEmpty()) {
@@ -188,7 +197,7 @@ public class PdfGenerator {
 
         total.setText(currency.format(order.getTotalAmount()));
         long wholeRupees = Math.max(0L, (long) Math.floor(order.getTotalAmount()));
-        amountWords.setText(convertAmountToWords(wholeRupees) + " Only");
+        amountWords.setText(context.getString(R.string.invoice_amount_words_format, convertAmountToWords(wholeRupees)));
 
         if (isBill || order.getOrderTax() > 0) {
             taxRow.setVisibility(View.VISIBLE);

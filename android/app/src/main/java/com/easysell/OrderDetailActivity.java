@@ -278,7 +278,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         }
         // Use displayOrderId if set (from payment lookup), otherwise use order.getId()
         String idToDisplay = (displayOrderId != null && !displayOrderId.isEmpty()) ? displayOrderId : order.getId();
-        String displayId = idToDisplay.length() > 8 ? idToDisplay.substring(0, 8).toUpperCase() : idToDisplay;
+        String displayId = idToDisplay.length() > 8 ? idToDisplay.substring(0, 8).toUpperCase(Locale.ROOT) : idToDisplay;
         String idLabel = (paymentOrderId != null && !paymentOrderId.isEmpty() && !paymentOrderId.equals(idToDisplay))
                 ? ("#ORD-" + displayId + " (Payment: " + (paymentOrderId.length() > 6 ? paymentOrderId.substring(0, 6) : paymentOrderId) + ")")
                 : ("#ORD-" + displayId);

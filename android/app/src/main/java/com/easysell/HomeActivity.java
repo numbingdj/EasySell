@@ -21,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -34,6 +35,7 @@ import com.easysell.utils.EdgeToEdgeHelper;
 import com.easysell.utils.HomeStoreHelper;
 import com.easysell.utils.MotionHelper;
 import com.easysell.utils.ThemeHelper;
+import com.easysell.viewmodel.HomeCatalogViewModel;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -61,6 +63,7 @@ public class HomeActivity extends AppCompatActivity implements
 
     private ActivityHomeBinding binding;
     private FirebaseFirestore db;
+    private HomeCatalogViewModel catalogViewModel;
 
     private HomeHeaderAdapter headerAdapter;
     private CatalogueAdapter catalogueAdapter;
@@ -105,15 +108,45 @@ public class HomeActivity extends AppCompatActivity implements
         EdgeToEdgeHelper.applyBottomInsetMargin(binding.fabAddCategory);
 
         db = FirebaseFirestore.getInstance();
+        catalogViewModel = new ViewModelProvider(this).get(HomeCatalogViewModel.class);
 
         askNotificationPermission();
         setupRecyclerView();
         setupSwipeRefresh();
         setupClickListeners();
+        restoreCachedDashboardState();
         setupSearchInput();
 
         applyCatalogueFilterAndSort();
         handleNotificationIntent(getIntent());
+    }
+
+    private void restoreCachedDashboardState() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || user.getUid() == null || catalogViewModel == null) {
+            return;
+        }
+        String userId = user.getUid();
+        currentQuery = catalogViewModel.getCachedQuery();
+        currentSortOrder = catalogViewModel.getCachedSortOrder();
+        if (!currentQuery.isEmpty() && binding.searchInput.getText() != null) {
+            binding.searchInput.setText(currentQuery);
+            binding.searchInput.setSelection(currentQuery.length());
+            binding.clearSearchButton.setVisibility(View.VISIBLE);
+        }
+        if (catalogViewModel.hasCachedCatalogues(userId)) {
+            allCatalogues.clear();
+            allCatalogues.addAll(catalogViewModel.getCachedCatalogues());
+            headerAdapter.setCategoriesCount(allCatalogues.size());
+        }
+        String cachedOrders = catalogViewModel.getCachedOrdersCountText(userId);
+        if (cachedOrders != null) {
+            headerAdapter.setOrdersCountText(cachedOrders);
+        }
+        Integer cachedRequests = catalogViewModel.getCachedPendingRequestCount(userId);
+        if (cachedRequests != null) {
+            headerAdapter.setRequestsCount(String.valueOf(cachedRequests), cachedRequests);
+        }
     }
 
     @Override
@@ -304,6 +337,9 @@ public class HomeActivity extends AppCompatActivity implements
     }
 
     private void applyCatalogueFilterAndSort() {
+        if (catalogViewModel != null) {
+            catalogViewModel.setFilterState(currentQuery, currentSortOrder);
+        }
         List<Catalogue> filtered = CatalogueFilterHelper.filterAndSort(
                 allCatalogues,
                 currentQuery,
@@ -546,6 +582,9 @@ public class HomeActivity extends AppCompatActivity implements
                 } else {
                     headerAdapter.setCategoriesCount(0);
                 }
+                if (catalogViewModel != null) {
+                    catalogViewModel.setCatalogues(userId, allCatalogues);
+                }
                 applyCatalogueFilterAndSort();
             });
         } else {
@@ -572,7 +611,11 @@ public class HomeActivity extends AppCompatActivity implements
                     if (isFinishing() || isDestroyed()) {
                         return;
                     }
-                    headerAdapter.setOrdersCountText(String.valueOf(snapshot.getCount()));
+                    String countText = String.valueOf(snapshot.getCount());
+                    if (catalogViewModel != null) {
+                        catalogViewModel.setOrdersCountText(userId, countText);
+                    }
+                    headerAdapter.setOrdersCountText(countText);
                 })
                 .addOnFailureListener(e -> {
                     isRefreshingOrders = false;
@@ -609,6 +652,9 @@ public class HomeActivity extends AppCompatActivity implements
                                     pendingCount++;
                                 }
                             }
+                        }
+                        if (catalogViewModel != null && currentAccount != null) {
+                            catalogViewModel.setPendingRequestCount(currentAccount.getUid(), pendingCount);
                         }
                         headerAdapter.setRequestsCount(String.valueOf(pendingCount), pendingCount);
                     });
@@ -888,6 +934,9 @@ public class HomeActivity extends AppCompatActivity implements
 
         FirebaseAuth.getInstance().signOut();
         SessionManager.getInstance().clear();
+        if (catalogViewModel != null) {
+            catalogViewModel.clearCache();
+        }
         Toast.makeText(this, R.string.home_signed_out_toast, Toast.LENGTH_SHORT).show();
 
         Intent intent = new Intent(HomeActivity.this, SignInActivity.class);
