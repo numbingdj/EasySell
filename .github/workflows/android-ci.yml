@@ -29,4 +29,7 @@ jobs:
           if [ ! -f app/google-services.json ]; then
             cp app/google-services.json.example app/google-services.json
           fi
-      - run: ./gradlew :app:testDevDebugUnitTest :app:lintDevDebug :app:assembleDevDebug :app:assembleProdRelease --no-daemon
+      - name: Make Gradle wrapper executable and build/test
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:testDevDebugUnitTest :app:lintDevDebug :app:assembleDevDebug :app:assembleProdRelease --no-daemon
