@@ -7,6 +7,7 @@ const { toPaise, fromPaise } = require('../utils/money');
 
 let activeSweepPromise = null;
 let intervalHandle = null;
+let lastSweepFinishedAtMs = 0;
 
 async function expireOrder(orderId) {
   const db = getDb();
@@ -67,21 +68,45 @@ async function runExpirySweep() {
       .limit(batchSize)
       .get();
 
-    if (snap.empty) return;
+    if (snap.empty) {
+      lastSweepFinishedAtMs = Date.now();
+      return { skipped: false, scanned: 0, expired: 0, failed: 0 };
+    }
 
+    let expired = 0;
+    let failed = 0;
     for (const doc of snap.docs) {
       try {
         // eslint-disable-next-line no-await-in-loop
         await expireOrder(doc.id);
+        expired += 1;
       } catch (error) {
+        failed += 1;
         console.error('Expiry sweep failed for order', doc.id, error.message || error);
       }
     }
+
+    lastSweepFinishedAtMs = Date.now();
+    return { skipped: false, scanned: snap.docs.length, expired, failed };
   })().finally(() => {
     activeSweepPromise = null;
   });
 
   return activeSweepPromise;
+}
+
+async function runThrottledExpirySweep(minIntervalMs = 60_000) {
+  if (activeSweepPromise) {
+    return activeSweepPromise;
+  }
+  if (Date.now() - lastSweepFinishedAtMs < minIntervalMs) {
+    return { skipped: true, scanned: 0, expired: 0, failed: 0 };
+  }
+  return runExpirySweep();
+}
+
+function resetSweepThrottle() {
+  lastSweepFinishedAtMs = 0;
 }
 
 function startOrderExpiryJob() {
@@ -117,5 +142,7 @@ module.exports = {
   startOrderExpiryJob,
   stopOrderExpiryJob,
   runExpirySweep,
+  runThrottledExpirySweep,
+  resetSweepThrottle,
   expireOrder,
 };

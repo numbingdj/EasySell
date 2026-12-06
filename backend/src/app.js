@@ -7,6 +7,8 @@ const orderRoutes = require('./routes/orderRoutes');
 const mediaRoutes = require('./routes/mediaRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
+const internalRoutes = require('./routes/internalRoutes');
+const requestContext = require('./middleware/requestContext');
 const errorHandler = require('./middleware/errorHandler');
 
 function getVercelSystemOrigins() {
@@ -51,6 +53,7 @@ function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  app.use(requestContext);
 
   app.use(
     cors({
@@ -81,6 +84,7 @@ function createApp() {
   app.use('/api/payment', paymentBuyerRoutes);
   app.use('/api/admin/payment', paymentAdminRoutes);
   app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/internal', internalRoutes);
   app.use('/api', notificationRoutes);
 
   app.use(errorHandler);

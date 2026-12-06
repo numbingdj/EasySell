@@ -214,7 +214,7 @@ const { createRateLimiter } = require('../../src/middleware/rateLimiter');
 const { createBucket, updateBucketStatus } = require('../../src/services/bucketAllocatorService');
 const { createOrder } = require('../../src/services/orderPaymentService');
 const { cancelPendingOrder } = require('../../src/services/buyerCancelService');
-const { expireOrder, runExpirySweep } = require('../../src/services/orderExpiryService');
+const { expireOrder, resetSweepThrottle, runExpirySweep } = require('../../src/services/orderExpiryService');
 const { reopenDisputedOrder } = require('../../src/services/reopenService');
 const { checkBucketHealth } = require('../../src/services/bucketHealthService');
 const { submitUtr } = require('../../src/services/utrService');
@@ -444,4 +444,92 @@ test('cancelPendingOrder, runExpirySweep, reopenDisputedOrder, and checkBucketHe
   assert.equal(reopened.paymentStatus, ORDER_STATUS.PAYMENT_UNDER_REVIEW);
   assert.equal(stores.buckets.get(bucket.bucketId).reservedAmount, 400);
   assert.equal(stores.suffixIndex.size, 1);
+});
+
+test('POST /api/internal/expiry-sweep requires CRON_SECRET and sweeps expired pending orders', async () => {
+  resetAll();
+  const prevSecret = process.env.CRON_SECRET;
+  const bucket = await createBucket(
+    {
+      vendorName: 'Main',
+      vendorUpiId: 'main@upi',
+      qrImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/qr.png',
+      qrType: 'UPI',
+      priority: 1,
+      limitAmount: 500,
+    },
+    'demo-shop'
+  );
+  await updateBucketStatus(bucket.bucketId, BUCKET_STATUS.ACTIVE, 'demo-shop');
+
+  const stale = await createOrder({ buyerId: 'b1', orderAmount: 400, storeHandle: 'demo-shop' });
+  stores.orders.set(stale.orderId, {
+    ...stores.orders.get(stale.orderId),
+    expiresAt: makeTimestamp(Date.now() - 10_000),
+  });
+
+  try {
+    delete process.env.CRON_SECRET;
+    await withServer(async (baseUrl) => {
+      const noSecret = await apiJson(baseUrl, '/api/internal/expiry-sweep', {
+        method: 'POST',
+        token: 'anything',
+      });
+      assert.equal(noSecret.status, 401);
+
+      process.env.CRON_SECRET = 'super-secret-cron-token-1234';
+      const wrongSecret = await apiJson(baseUrl, '/api/internal/expiry-sweep', {
+        method: 'POST',
+        token: 'wrong-token',
+      });
+      assert.equal(wrongSecret.status, 401);
+
+      const okRes = await apiJson(baseUrl, '/api/internal/expiry-sweep', {
+        method: 'POST',
+        token: 'super-secret-cron-token-1234',
+      });
+      assert.equal(okRes.status, 200);
+      assert.equal(okRes.json.data.expired, 1);
+      assert.equal(stores.orders.get(stale.orderId).paymentStatus, ORDER_STATUS.EXPIRED);
+      assert.equal(stores.buckets.get(bucket.bucketId).reservedAmount, 0);
+
+      // X-Request-Id header correlation check
+      const healthResp = await fetch(`${baseUrl}/api/health`, {
+        headers: { 'X-Request-Id': 'req-trace-abc' },
+      });
+      assert.equal(healthResp.headers.get('x-request-id'), 'req-trace-abc');
+    });
+  } finally {
+    if (prevSecret === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = prevSecret;
+  }
+});
+
+test('createOrder opportunistically runs expiry sweep when capacity is blocked by expired order', async () => {
+  resetAll();
+  resetSweepThrottle();
+  const bucket = await createBucket(
+    {
+      vendorName: 'Main',
+      vendorUpiId: 'main@upi',
+      qrImageUrl: 'https://firebasestorage.googleapis.com/v0/b/demo/o/qr.png',
+      qrType: 'UPI',
+      priority: 1,
+      limitAmount: 500,
+    },
+    'demo-shop'
+  );
+  await updateBucketStatus(bucket.bucketId, BUCKET_STATUS.ACTIVE, 'demo-shop');
+
+  const stale = await createOrder({ buyerId: 'b1', orderAmount: 500, storeHandle: 'demo-shop' });
+  stores.orders.set(stale.orderId, {
+    ...stores.orders.get(stale.orderId),
+    expiresAt: makeTimestamp(Date.now() - 10_000),
+  });
+
+  // Bucket currently has 0 available; createOrder triggers throttled sweep and recovers!
+  const fresh = await createOrder({ buyerId: 'b2', orderAmount: 350, storeHandle: 'demo-shop' });
+  assert.ok(fresh.orderId);
+  assert.equal(stores.orders.get(stale.orderId).paymentStatus, ORDER_STATUS.EXPIRED);
+  assert.equal(stores.buckets.get(bucket.bucketId).reservedAmount, 350);
 });

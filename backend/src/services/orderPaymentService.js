@@ -11,6 +11,8 @@ const { allocateSuffixTx, reserveSuffixTx, pickRandomAvailableSuffix } = require
 const { runWithRetry } = require('./transactionRetry');
 const { sendAlert } = require('./fcmAlertService');
 const { toPaise, fromPaise, isPositiveFiniteRupees } = require('../utils/money');
+const { runThrottledExpirySweep } = require('./orderExpiryService');
+const { emitMetric } = require('../utils/telemetry');
 
 function buildUpiDeepLink(vendorUpiId, amount, orderId) {
   return `upi://pay?pa=${encodeURIComponent(vendorUpiId)}&am=${Number(amount).toFixed(2)}&tn=${encodeURIComponent(`Order-${orderId}`)}&cu=INR`;
@@ -135,6 +137,7 @@ async function getPaymentReadiness({ orderAmount, storeHandle }) {
 }
 
 async function createOrder({ buyerId, orderAmount, storeHandle, nestedOrderId = null, catalogueId = null }) {
+  const startedAt = Date.now();
   const db = getDb();
   const admin = getAdmin();
   const normalizedBuyerId = String(buyerId || '').trim();
@@ -148,7 +151,7 @@ async function createOrder({ buyerId, orderAmount, storeHandle, nestedOrderId = 
   // Round to whole rupees for suffix collision immunity (e.g. 100 + 0.01..0.98)
   const baseOrderAmount = Math.max(1, Math.round(amount));
 
-  try {
+  const attemptCreateOrder = async () => {
     const maxSuffixCollisionRetries = 3;
     let result = null;
 
@@ -238,7 +241,35 @@ async function createOrder({ buyerId, orderAmount, storeHandle, nestedOrderId = 
     }
 
     return result;
+  };
+
+  try {
+    let result;
+    try {
+      result = await attemptCreateOrder();
+    } catch (initialError) {
+      const code = String(initialError?.code || '');
+      const recoverableViaSweep = [
+        'NO_BUCKET_AVAILABLE',
+        'ORDER_TOO_LARGE_FOR_BUCKETS',
+        'SUFFIX_POOL_EXHAUSTED',
+      ].includes(code);
+      if (!recoverableViaSweep) throw initialError;
+
+      const sweep = await runThrottledExpirySweep(60_000).catch(() => ({ expired: 0 }));
+      if (!sweep || sweep.expired <= 0) {
+        throw initialError;
+      }
+      emitMetric('payment.expiry_sweep.expired', sweep.expired, { source: 'opportunistic' });
+      result = await attemptCreateOrder();
+    }
+
+    emitMetric('orders.created', 1, { outcome: 'success' });
+    emitMetric('orders.duration_ms', Date.now() - startedAt, { outcome: 'success' });
+    return result;
   } catch (error) {
+    emitMetric('orders.created', 1, { outcome: String(error?.code || 'error').toLowerCase() });
+    emitMetric('orders.duration_ms', Date.now() - startedAt, { outcome: 'error' });
     if (error.code === 'NO_BUCKET_AVAILABLE' || error.code === 'ORDER_TOO_LARGE_FOR_BUCKETS') {
       try {
         await sendAlert({

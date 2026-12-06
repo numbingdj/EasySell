@@ -4,6 +4,7 @@ const { ORDER_STATUS } = require('../constants/paymentStatuses');
 const { buildError } = require('../constants/paymentErrors');
 const { runWithRetry } = require('./transactionRetry');
 const { sendAlways } = require('./fcmAlertService');
+const { emitMetric } = require('../utils/telemetry');
 
 const UTR_REGEX = /^\d{12}$/;
 
@@ -112,6 +113,7 @@ async function submitUtr(orderId, buyerId, utrNumber, paymentProofUrl = null) {
   }));
 
   if (idempotentReplay) {
+    emitMetric('payment.utr_submitted', 1, { outcome: 'replay' });
     return {
       orderId,
       utrNumber: normalizedUtr,
@@ -119,6 +121,8 @@ async function submitUtr(orderId, buyerId, utrNumber, paymentProofUrl = null) {
       paymentProofUrl: replayProofUrl,
     };
   }
+
+  emitMetric('payment.utr_submitted', 1, { outcome: 'created' });
 
   try {
     const orderDoc = await db.collection('orders').doc(orderId).get();
