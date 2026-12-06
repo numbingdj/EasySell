@@ -10,7 +10,7 @@ jest.mock(
   'react-router-dom',
   () => ({
     Link: ({ children, to, ...props }) => (
-      <a href={typeof to === 'string' ? to : '#'} {...props}>
+      <a href={typeof to === 'string' && to.length > 0 ? to : '/mock'} {...props}>
         {children}
       </a>
     ),

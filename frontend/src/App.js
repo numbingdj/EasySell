@@ -1,29 +1,31 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import CataloguePage from './pages/CataloguePage';
-import ProductDetailPage from './pages/ProductDetailPage';
-import CartPage from './pages/CartPage';
-import CheckoutPage from './pages/CheckoutPage';
-import LoginPage from './pages/LoginPage';
-import OrderHistoryPage from './pages/OrderHistoryPage';
-import OrderTrackingPage from './pages/OrderTrackingPage';
-import OrderPaymentPage from './pages/OrderPaymentPage';
-import ProfilePage from './pages/ProfilePage';
-import NotFoundPage from './pages/NotFoundPage';
 import HomePage from './pages/HomePage';
 import StorefrontPage from './pages/StorefrontPage';
-import RequestProductPage from './pages/RequestProductPage';
-import ContactPage from './pages/ContactPage';
-import AboutUsPage from './pages/AboutUsPage';
-import RewardsPage from './pages/RewardsPage';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
+import SpinnerComponent from './components/Spinner';
 import { Box, Flex } from '@chakra-ui/react';
 import { resolveStoreContext } from './utils/storeResolver';
 import { useAuth } from './context/AuthContext';
+
+const CataloguePage = lazy(() => import('./pages/CataloguePage'));
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const OrderHistoryPage = lazy(() => import('./pages/OrderHistoryPage'));
+const OrderTrackingPage = lazy(() => import('./pages/OrderTrackingPage'));
+const OrderPaymentPage = lazy(() => import('./pages/OrderPaymentPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const RequestProductPage = lazy(() => import('./pages/RequestProductPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const AboutUsPage = lazy(() => import('./pages/AboutUsPage'));
+const RewardsPage = lazy(() => import('./pages/RewardsPage'));
 
 const getStoreSlug = () => {
   const context = resolveStoreContext();
@@ -74,77 +76,79 @@ function App() {
       <Navbar />
       <Box as="main" id="main-content" flex="1" tabIndex={-1} _focus={{ outline: 'none' }}>
         <ErrorBoundary>
-          <Routes>
-            <Route
-              path="/"
-              element={storeSlug ? <StorefrontPage subdomain={storeSlug} /> : <HomePage />}
-            />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<LoginPage />} />
-            <Route path="/about-us" element={<AboutUsPage />} />
-            <Route path="/catalogue/:catalogueId" element={<CataloguePage />} />
-            <Route path="/product/:catalogueId/:productId" element={<ProductDetailPage />} />
-            <Route path="/product/:productId" element={<ProductDetailPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/rewards" element={<RewardsPage />} />
-            <Route
-              path="/request-product"
-              element={
-                <ProtectedRoute>
-                  <RequestProductPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/cart"
-              element={
-                <ProtectedRoute>
-                  <CartPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/checkout"
-              element={
-                <ProtectedRoute>
-                  <CheckoutPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/orders"
-              element={
-                <ProtectedRoute>
-                  <OrderHistoryPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/order-details/:catalogueId/:orderId"
-              element={
-                <ProtectedRoute>
-                  <OrderTrackingPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/order-payment/:catalogueId/:orderId"
-              element={
-                <ProtectedRoute>
-                  <OrderPaymentPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+          <Suspense fallback={<SpinnerComponent />}>
+            <Routes>
+              <Route
+                path="/"
+                element={storeSlug ? <StorefrontPage subdomain={storeSlug} /> : <HomePage />}
+              />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<LoginPage />} />
+              <Route path="/about-us" element={<AboutUsPage />} />
+              <Route path="/catalogue/:catalogueId" element={<CataloguePage />} />
+              <Route path="/product/:catalogueId/:productId" element={<ProductDetailPage />} />
+              <Route path="/product/:productId" element={<ProductDetailPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/rewards" element={<RewardsPage />} />
+              <Route
+                path="/request-product"
+                element={
+                  <ProtectedRoute>
+                    <RequestProductPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/cart"
+                element={
+                  <ProtectedRoute>
+                    <CartPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/checkout"
+                element={
+                  <ProtectedRoute>
+                    <CheckoutPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/orders"
+                element={
+                  <ProtectedRoute>
+                    <OrderHistoryPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/order-details/:catalogueId/:orderId"
+                element={
+                  <ProtectedRoute>
+                    <OrderTrackingPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/order-payment/:catalogueId/:orderId"
+                element={
+                  <ProtectedRoute>
+                    <OrderPaymentPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
         </ErrorBoundary>
       </Box>
       <Footer />

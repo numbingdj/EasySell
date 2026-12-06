@@ -38,16 +38,12 @@ import {
 } from '../services/paymentApi';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload';
 import SeoHead from '../components/SeoHead';
-
-const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
-
-const RETRYABLE_PAYMENT_SETUP_CODES = new Set([
-  'NO_BUCKET_AVAILABLE',
-  'ORDER_TOO_LARGE_FOR_BUCKETS',
-  'TRANSACTION_RETRY_EXHAUSTED',
-  'SUFFIX_POOL_EXHAUSTED',
-  'ORDER_CREATE_ATOMICITY_FAILED',
-]);
+import {
+  formatCurrency,
+  getOrderPaymentFlags,
+  isRetryablePaymentSetupError,
+  isValidUtrNumber,
+} from '../utils/orderPaymentHelpers';
 
 const OrderPaymentPage = () => {
   const { catalogueId, orderId } = useParams();
@@ -75,17 +71,17 @@ const OrderPaymentPage = () => {
   const textColor = useColorModeValue('gray.800', 'white');
   const mutedColor = useColorModeValue('gray.500', 'gray.400');
 
-  const paymentOrderId = order?.paymentOrderId || null;
-  const paymentSetupStatus = order?.paymentSetupStatus || (paymentOrderId ? 'READY' : 'PENDING');
-  const paymentSetupError = String(order?.paymentIntegrationError || '').trim();
-  const paymentSetupErrorCode = String(order?.paymentIntegrationErrorCode || '').trim();
-  const paymentSetupRetryable = Boolean(order?.paymentIntegrationRetryable);
-  const effectivePaymentStatus = paymentInfo?.paymentStatus || order?.paymentStatus || 'PENDING';
-  const canSubmitUtr = ['PENDING', 'UTR_SUBMITTED'].includes(effectivePaymentStatus);
-  const canCorrectUtr = ['UTR_SUBMITTED', 'PAYMENT_UNDER_REVIEW'].includes(effectivePaymentStatus);
-
-  // Payment has progressed beyond PENDING — show "Contact Support" instead of cancel
-  const paymentInProgress = ['UTR_SUBMITTED', 'PAYMENT_UNDER_REVIEW', 'RECONCILED', 'DISPUTED'].includes(effectivePaymentStatus);
+  const {
+    paymentOrderId,
+    paymentSetupStatus,
+    paymentSetupError,
+    paymentSetupErrorCode,
+    paymentSetupRetryable,
+    effectivePaymentStatus,
+    canSubmitUtr,
+    canCorrectUtr,
+    paymentInProgress,
+  } = getOrderPaymentFlags(order, paymentInfo);
 
   // Build support contact info from storeConfig
   const supportWhatsapp = storeConfig?.contactWhatsapp || storeConfig?.contactPhone || storeConfig?.phone || '';
@@ -231,11 +227,7 @@ const OrderPaymentPage = () => {
     if (!paymentOrderId || !currentUser) return;
 
     const normalizedUtr = utrInput.trim();
-    if (mode === 'correct' && !/^\d{12}$/.test(normalizedUtr)) {
-      toast({ title: 'UTR must be exactly 12 digits.', status: 'warning', duration: 3000, isClosable: true });
-      return;
-    }
-    if (mode === 'submit' && !/^\d{12}$/.test(normalizedUtr)) {
+    if ((mode === 'correct' || mode === 'submit') && !isValidUtrNumber(normalizedUtr)) {
       toast({ title: 'UTR must be exactly 12 digits.', status: 'warning', duration: 3000, isClosable: true });
       return;
     }
@@ -318,7 +310,7 @@ const OrderPaymentPage = () => {
       toast({ title: 'Payment setup completed. You can pay now.', status: 'success', duration: 3500, isClosable: true });
     } catch (setupError) {
       const { code, message } = getPaymentApiErrorDetails(setupError);
-      const retryable = RETRYABLE_PAYMENT_SETUP_CODES.has(code);
+      const retryable = isRetryablePaymentSetupError(code);
 
       const failurePatch = {
         paymentSetupStatus: 'FAILED',
