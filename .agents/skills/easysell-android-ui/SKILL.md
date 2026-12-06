@@ -17,7 +17,7 @@ Use this skill whenever building, modifying, or reviewing Android XML layouts, t
 ## 2. Themes & Material 3 Color Tokens
 
 ### Themes (`res/values/themes.xml`)
-- **`Theme.EasySell`** (`parent="Base.Theme.EasySell"` -> `Theme.Material3.Light.NoActionBar`): Default application theme for all standard screens.
+- **`Theme.EasySell`** (`parent="Base.Theme.EasySell"` -> `Theme.Material3.DayNight.NoActionBar`): Default application theme supporting automatic system light/dark parity.
 - **`Theme.EasySell.MediaViewer`** (`parent="Theme.Material3.Dark.NoActionBar"`): Full-screen dark media viewer theme for `FullScreenImageActivity`, `FullscreenPhotoActivity`, and dark image preview dialogs.
 - Never use `Theme.Material3.Light.NoActionBar` directly on Activities or layouts, and never add `android:statusBarColor`, `android:navigationBarColor`, `colorPrimaryVariant`, `colorSecondaryVariant`, or `android:fitsSystemWindows` in `themes.xml`.
 
