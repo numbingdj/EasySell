@@ -29,4 +29,4 @@ jobs:
           if [ ! -f app/google-services.json ]; then
             cp app/google-services.json.example app/google-services.json
           fi
-      - run: ./gradlew :app:testDevDebugUnitTest :app:lintDevDebug :app:assembleDevDebug --no-daemon
+      - run: ./gradlew :app:testDevDebugUnitTest :app:lintDevDebug :app:assembleDevDebug :app:assembleProdRelease --no-daemon
