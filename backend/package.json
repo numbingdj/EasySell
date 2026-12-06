@@ -7,7 +7,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test tests/unit",
-    "lint": "node --check src/server.js && node --check src/app.js",
+    "lint": "node scripts/lintCheck.js",
     "smoke:payment": "node tests/smoke/paymentSmoke.js"
   },
   "keywords": [],
