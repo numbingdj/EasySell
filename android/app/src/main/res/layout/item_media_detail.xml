@@ -9,19 +9,19 @@
         android:id="@+id/media_image_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/product_cd_media"
         android:scaleType="fitCenter"
-        android:contentDescription="Product Media"
-        tools:src="@tools:sample/backgrounds/scenic"/>
+        tools:src="@tools:sample/backgrounds/scenic" />
 
     <ImageView
         android:id="@+id/video_play_icon"
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:layout_gravity="center"
+        android:contentDescription="@string/product_cd_video_indicator"
         android:src="@drawable/ic_play_circle"
-        app:tint="@color/white"
         android:visibility="gone"
-        tools:visibility="visible"
-        android:contentDescription="Video indicator"/>
+        app:tint="@color/media_viewer_onSurface"
+        tools:visibility="visible" />
 
 </FrameLayout>

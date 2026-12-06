@@ -4,16 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:fitsSystemWindows="true"
+    android:background="?attr/colorSurface"
     tools:context=".ProductDetailSellerActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:fitsSystemWindows="true"
+        android:background="?attr/colorSurface"
         app:elevation="1dp">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -21,16 +19,19 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:menu="@menu/product_detail_seller_menu"
+            app:navigationContentDescription="@string/cd_back"
             app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/on_background"
-            app:title="Product Details"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:title="@string/product_details_title"
             app:titleTextAppearance="@style/TextHeadline2"
-            app:titleTextColor="@color/on_background" />
+            app:titleTextColor="?attr/colorOnSurface" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/nested_scroll_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
@@ -50,8 +51,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="@dimen/spacing_lg"
-                    android:text="Visible in Catalogue"
-                    android:textAppearance="?attr/textAppearanceBody1"
+                    android:text="@string/product_visible_in_catalogue"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold" />
             </com.google.android.material.card.MaterialCardView>
 
@@ -181,7 +183,7 @@
                     <TextView
                         android:id="@+id/product_discounted_price_detail"
                         style="@style/DetailValue.Emphasized"
-                        android:textColor="@color/error"
+                        android:textColor="?attr/colorError"
                         tools:text="₹999.00 (23% OFF)"
                         android:visibility="gone"
                         tools:visibility="visible"/>

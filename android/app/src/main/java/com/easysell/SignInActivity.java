@@ -3,24 +3,27 @@ package com.easysell;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
-import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.Toast;
-
-import androidx.appcompat.app.AlertDialog;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.easysell.databinding.ActivitySignInBinding;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.android.gms.tasks.Task;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -41,15 +44,19 @@ public class SignInActivity extends AppCompatActivity {
                     handleSignInResult(task);
                 } else {
                     setLoading(false);
-                    Toast.makeText(this, "Sign in cancelled", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.auth_sign_in_cancelled, Toast.LENGTH_SHORT).show();
                 }
             });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableBrandHeader(this);
         binding = ActivitySignInBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.topHeaderContainer);
+        EdgeToEdgeHelper.applyImeAndBottomInsetPadding(binding.bottomSheetScroll);
 
         // Initialize Firebase Auth
         firebaseAuth = FirebaseAuth.getInstance();
@@ -74,13 +81,13 @@ public class SignInActivity extends AppCompatActivity {
         String password = binding.etPassword.getText() != null ? binding.etPassword.getText().toString().trim() : "";
 
         if (TextUtils.isEmpty(email)) {
-            binding.tilEmail.setError("Email is required");
+            binding.tilEmail.setError(getString(R.string.auth_error_email_required));
             return;
         }
         binding.tilEmail.setError(null);
 
         if (TextUtils.isEmpty(password)) {
-            binding.tilPassword.setError("Password is required");
+            binding.tilPassword.setError(getString(R.string.auth_error_password_required));
             return;
         }
         binding.tilPassword.setError(null);
@@ -94,40 +101,60 @@ public class SignInActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     setLoading(false);
                     Log.e(TAG, "Email Sign In failed", e);
-                    Toast.makeText(this, "Sign in failed: " + e.getLocalizedMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(
+                            this,
+                            getString(R.string.auth_sign_in_failed, e.getLocalizedMessage()),
+                            Toast.LENGTH_LONG
+                    ).show();
                 });
     }
 
     private void handleForgotPassword() {
         String email = binding.etEmail.getText() != null ? binding.etEmail.getText().toString().trim() : "";
 
-        EditText resetMail = new EditText(SignInActivity.this);
+        int horizontalPadding = getResources().getDimensionPixelSize(R.dimen.spacing_2xl);
+        int topPadding = getResources().getDimensionPixelSize(R.dimen.spacing_sm);
+
+        FrameLayout container = new FrameLayout(this);
+        container.setPadding(horizontalPadding, topPadding, horizontalPadding, 0);
+
+        TextInputLayout inputLayout = new TextInputLayout(
+                this,
+                null,
+                com.google.android.material.R.attr.textInputOutlinedStyle
+        );
+        inputLayout.setHint(getString(R.string.auth_reset_password_hint));
+
+        TextInputEditText resetMail = new TextInputEditText(inputLayout.getContext());
+        resetMail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         resetMail.setText(email);
-        resetMail.setHint("Enter your email");
+        inputLayout.addView(resetMail);
+        container.addView(inputLayout);
 
-        AlertDialog.Builder passwordResetDialog = new AlertDialog.Builder(SignInActivity.this);
-        passwordResetDialog.setTitle("Reset Password?");
-        passwordResetDialog.setMessage("Enter your email to receive a reset link.");
-        passwordResetDialog.setView(resetMail);
-
-        passwordResetDialog.setPositiveButton("Yes", (dialog, which) -> {
-            String mail = resetMail.getText().toString().trim();
-            if (TextUtils.isEmpty(mail)) {
-                Toast.makeText(SignInActivity.this, "Email is required.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            firebaseAuth.sendPasswordResetEmail(mail).addOnSuccessListener(unused -> {
-                Toast.makeText(SignInActivity.this, "Reset link sent to your email.", Toast.LENGTH_SHORT).show();
-            }).addOnFailureListener(e -> {
-                Toast.makeText(SignInActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-            });
-        });
-
-        passwordResetDialog.setNegativeButton("No", (dialog, which) -> {
-            // Close dialog
-        });
-
-        passwordResetDialog.create().show();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.auth_reset_password_title)
+                .setMessage(R.string.auth_reset_password_message)
+                .setView(container)
+                .setPositiveButton(R.string.auth_reset_password_send, (dialog, which) -> {
+                    String mail = resetMail.getText() != null ? resetMail.getText().toString().trim() : "";
+                    if (TextUtils.isEmpty(mail)) {
+                        Toast.makeText(SignInActivity.this, R.string.auth_reset_email_required, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    firebaseAuth.sendPasswordResetEmail(mail)
+                            .addOnSuccessListener(unused ->
+                                    Toast.makeText(SignInActivity.this, R.string.auth_reset_link_sent, Toast.LENGTH_SHORT).show()
+                            )
+                            .addOnFailureListener(e ->
+                                    Toast.makeText(
+                                            SignInActivity.this,
+                                            getString(R.string.auth_error_prefix, e.getMessage()),
+                                            Toast.LENGTH_SHORT
+                                    ).show()
+                            );
+                })
+                .setNegativeButton(R.string.action_cancel, (dialog, which) -> dialog.dismiss())
+                .show();
     }
 
     private void navigateToSignUp() {
@@ -164,7 +191,7 @@ public class SignInActivity extends AppCompatActivity {
         }).addOnFailureListener(e -> {
             Log.e(TAG, "Google Sign-in failed", e);
             setLoading(false);
-            Toast.makeText(this, "Sign in failed.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.auth_sign_in_failed_generic, Toast.LENGTH_SHORT).show();
         });
     }
 
@@ -176,7 +203,7 @@ public class SignInActivity extends AppCompatActivity {
         if (idToken == null) {
             Log.e(TAG, "Google ID Token is null");
             setLoading(false);
-            Toast.makeText(this, "Authentication failed: No ID token.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.auth_google_no_token, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -190,7 +217,7 @@ public class SignInActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     Log.e(TAG, "Firebase Auth failed", e);
                     setLoading(false);
-                    Toast.makeText(this, "Authentication failed.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.auth_failed_generic, Toast.LENGTH_SHORT).show();
                 });
     }
 

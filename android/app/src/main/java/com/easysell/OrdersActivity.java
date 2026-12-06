@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.easysell.databinding.ActivityOrdersBinding;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.android.material.tabs.TabLayout;
@@ -40,8 +41,12 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableLight(this);
         binding = ActivityOrdersBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.ordersRecyclerView);
 
         // Toolbar
         setSupportActionBar(binding.toolbar);
@@ -74,7 +79,8 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
         binding.tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
-                currentStatusFilter = tab.getText().toString();
+                CharSequence tabText = tab.getText();
+                currentStatusFilter = tabText != null ? tabText.toString() : "All";
                 attachOrdersListener(); // Reload data with new filter
             }
 
@@ -143,15 +149,6 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
 
                 orderList.clear();
                 if (snapshots != null && !snapshots.isEmpty()) {
-                    for (Order order : snapshots.toObjects(Order.class)) {
-                        // Manually set ID as it's not in the document fields usually
-                        // Assuming you need document ID for clicks
-                        int index = orderList.size();
-                        // Note: snapshots.getDocuments().get(index).getId() is risky if list size
-                        // mismatches loop
-                        // Better:
-                    }
-                    // Safer loop:
                     for (int i = 0; i < snapshots.size(); i++) {
                         Order order = snapshots.getDocuments().get(i).toObject(Order.class);
                         if (order != null) {
@@ -163,7 +160,7 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
                     binding.ordersRecyclerView.setVisibility(View.VISIBLE);
                 } else {
                     binding.emptyOrdersView.setVisibility(View.VISIBLE);
-                    binding.emptyText.setText("No " + currentStatusFilter + " orders");
+                    binding.emptyText.setText(getString(R.string.orders_empty_filtered, currentStatusFilter));
                 }
                 adapter.notifyDataSetChanged();
             }
@@ -180,7 +177,7 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);

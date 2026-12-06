@@ -5,7 +5,7 @@ const configuredApiBaseUrl = String(process.env.REACT_APP_API_BASE_URL || '').tr
 export const API_BASE_URL = configuredApiBaseUrl.replace(/\/+$/, '');
 
 export const ROOT_DOMAIN = (
-  process.env.REACT_APP_ROOT_DOMAIN || 'store.bydj.dev'
+  process.env.REACT_APP_ROOT_DOMAIN || 'store.mmproperty.in'
 ).trim().toLowerCase();
 
 export const CLOUDINARY_CLOUD_NAME =

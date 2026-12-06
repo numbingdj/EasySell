@@ -21,6 +21,7 @@ import com.cloudinary.android.callback.UploadCallback;
 import com.easysell.databinding.ActivityEditProfileBinding;
 import com.easysell.paymentadmin.PaymentAdminRepository;
 import com.easysell.paymentadmin.model.StoreClaimSyncResult;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -51,9 +52,13 @@ public class EditProfileActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
         binding = ActivityEditProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBar);
+        EdgeToEdgeHelper.applyImeAndBottomInsetPadding(binding.btnSaveContainer);
 
         db = FirebaseFirestore.getInstance();
         paymentAdminRepository = new PaymentAdminRepository();
@@ -293,6 +298,11 @@ public class EditProfileActivity extends AppCompatActivity {
 
         Map<String, Object> storeMeta = new HashMap<>();
         storeMeta.put("storeName", businessName);
+        storeMeta.put("businessName", businessName);
+        storeMeta.put("contactEmail", binding.etContactEmail.getText().toString().trim());
+        storeMeta.put("contactPhone", binding.etContactPhone.getText().toString().trim());
+        storeMeta.put("contactWhatsapp", binding.etContactWhatsapp.getText().toString().trim());
+        storeMeta.put("contactAddress", binding.etContactAddress.getText().toString().trim());
         if (logoUrl != null) {
             storeMeta.put("logoUrl", logoUrl);
         }

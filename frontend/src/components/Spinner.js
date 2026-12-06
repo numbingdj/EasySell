@@ -2,7 +2,7 @@ import React from 'react';
 import { Center, Spinner, VStack, Text, useColorModeValue } from '@chakra-ui/react';
 
 const SpinnerComponent = ({ message = "Loading..." }) => {
-  const bg = useColorModeValue('#F8F9FC', '#09090B');
+  const bg = useColorModeValue('#F6F8FA', '#12151B');
   const textColor = useColorModeValue('gray.400', 'gray.500');
 
   return (

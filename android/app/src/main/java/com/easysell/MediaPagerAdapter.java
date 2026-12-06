@@ -69,7 +69,7 @@ public class MediaPagerAdapter extends RecyclerView.Adapter<MediaPagerAdapter.Me
                 videoIcon.setVisibility(View.VISIBLE);
                 Glide.with(itemView.getContext())
                         .load(item.getUrl()) // Load thumbnail from video URL
-                        .placeholder(R.color.gray_200) // Placeholder color
+                        .placeholder(R.color.md_theme_surfaceContainerHigh) // Placeholder color
                         .error(R.drawable.ic_launcher_foreground) // Error placeholder
                         .fitCenter() // Use fitCenter to avoid cropping thumbnail
                         .into(imageView);
@@ -93,7 +93,7 @@ public class MediaPagerAdapter extends RecyclerView.Adapter<MediaPagerAdapter.Me
                 videoIcon.setVisibility(View.GONE);
                 Glide.with(itemView.getContext())
                         .load(item.getUrl())
-                        .placeholder(R.color.gray_200)
+                        .placeholder(R.color.md_theme_surfaceContainerHigh)
                         .error(R.drawable.ic_launcher_foreground)
                         .fitCenter() // Use fitCenter to avoid cropping
                         .into(imageView);

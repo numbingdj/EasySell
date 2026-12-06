@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Payment Admin -->
+    <string name="payment_admin_title">Collection Accounts</string>
+    <string name="payment_nav_pending">Pending Payments</string>
+    <string name="payment_nav_review">Under Review</string>
+    <string name="payment_nav_history">History</string>
+    <string name="payment_nav_buckets">Collection Accounts</string>
+
+    <string name="payment_chip_pending_default">Pending 0</string>
+    <string name="payment_chip_review_default">Review 0</string>
+    <string name="payment_chip_history_default">History 0</string>
+
+    <string name="payment_sync_paused_title">Realtime paused</string>
+    <string name="payment_sync_paused_subtitle">Live updates are unavailable right now.</string>
+    <string name="payment_history_filter_hint">Filter history</string>
+    <string name="payment_action_add_bucket">Add Collection Account</string>
+    <string name="payment_action_refresh">Refresh</string>
+    <string name="payment_action_load_more">Load More</string>
+    <string name="payment_empty_default_title">No items</string>
+    <string name="payment_empty_default_hint">Pull down to refresh.</string>
+
+    <!-- Payment Order Item -->
+    <string name="payment_order_tap_hint">Tap to open order details</string>
+    <string name="payment_action_reconcile">Reconcile</string>
+    <string name="payment_action_dispute">Dispute</string>
+    <string name="payment_action_reopen">Reopen</string>
+    <string name="payment_action_unresolve">Unresolve</string>
+
+    <!-- Collection Account Ledger Item -->
+    <string name="payment_bucket_tap_hint">Tap to view matched orders</string>
+    <string name="payment_bucket_health_default">Health: -</string>
+    <string name="payment_action_edit">Edit</string>
+
+    <!-- Payment Detail -->
+    <string name="payment_detail_title">Payment Details</string>
+    <string name="payment_detail_order_id_label">Order ID</string>
+    <string name="payment_detail_amount_default">Amount: ₹0.00 | Collect: ₹0.00</string>
+    <string name="payment_detail_utr_default">Payment Reference: -</string>
+    <string name="payment_detail_created_default">Created: -</string>
+    <string name="payment_detail_screenshot_label">Payment Screenshot</string>
+    <string name="payment_detail_cd_proof">Payment proof screenshot</string>
+    <string name="payment_detail_bucket_title">Collection Account</string>
+    <string name="payment_detail_bucket_upi_default">UPI: -</string>
+    <string name="payment_detail_bucket_id_default">ID: -</string>
+    <string name="payment_detail_bucket_limits_default">Limit: ₹0.00 | Reserved: ₹0.00 | Collected: ₹0.00</string>
+    <string name="payment_detail_bucket_health_default">Health: 50% used • 50% free</string>
+    <string name="payment_detail_bucket_unavailable">Collection account details unavailable</string>
+    <string name="payment_detail_view_order">View Order Details</string>
+    <string name="payment_detail_view_bucket">View Collection Account Orders</string>
+    <string name="payment_detail_error_title">Failed to load payment details</string>
+
+    <!-- Fullscreen Payment Proof Dialog -->
+    <string name="payment_proof_cd_image">Payment proof image</string>
+    <string name="payment_proof_action_download">Download</string>
+    <string name="payment_proof_action_share">Share</string>
+    <string name="payment_proof_action_close">Close</string>
+
+    <!-- Bucket Orders -->
+    <string name="bucket_orders_title">Collection Account Orders</string>
+    <string name="bucket_orders_empty_title">No orders found</string>
+    <string name="bucket_orders_empty_hint">Orders paid into this collection account will appear here.</string>
+</resources>

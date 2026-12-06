@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Enhanced spacing and sizing for modern design -->
-
     <!-- Spacing Scale -->
     <dimen name="spacing_xs">4dp</dimen>
     <dimen name="spacing_sm">8dp</dimen>
@@ -18,6 +16,7 @@
     <dimen name="radius_lg">12dp</dimen>
     <dimen name="radius_xl">16dp</dimen>
     <dimen name="radius_2xl">20dp</dimen>
+    <dimen name="radius_sheet">28dp</dimen>
     <dimen name="radius_full">999dp</dimen>
 
     <!-- Typography -->
@@ -35,6 +34,7 @@
     <dimen name="icon_md">24dp</dimen>
     <dimen name="icon_lg">32dp</dimen>
     <dimen name="icon_xl">40dp</dimen>
+    <dimen name="touch_target_min">48dp</dimen>
 
     <!-- Button Sizes -->
     <dimen name="button_height">48dp</dimen>
@@ -45,13 +45,16 @@
     <dimen name="toolbar_height">56dp</dimen>
     <dimen name="toolbar_height_extended">112dp</dimen>
 
+    <!-- Search Bar -->
+    <dimen name="search_bar_height">52dp</dimen>
+    <dimen name="search_bar_radius">26dp</dimen>
+
     <!-- Card Sizes -->
     <dimen name="card_min_height">120dp</dimen>
     <dimen name="card_elevation">2dp</dimen>
+    <dimen name="card_stroke_width">1dp</dimen>
 
     <!-- FAB Sizes -->
     <dimen name="fab_size">56dp</dimen>
     <dimen name="fab_size_extended">48dp</dimen>
-
-
 </resources>

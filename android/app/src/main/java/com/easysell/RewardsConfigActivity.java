@@ -5,13 +5,19 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.easysell.databinding.ActivityRewardsConfigBinding;
+import com.easysell.databinding.ItemRewardBinding;
+import com.easysell.paymentadmin.PaymentAdminRepository;
+import com.easysell.paymentadmin.model.StoreClaimSyncResult;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
@@ -20,6 +26,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,7 +38,9 @@ public class RewardsConfigActivity extends AppCompatActivity {
 
     private ActivityRewardsConfigBinding binding;
     private FirebaseFirestore db;
+    private PaymentAdminRepository paymentAdminRepository;
     private String userId;
+    private String storeHandle = "";
 
     private List<Map<String, Object>> rewardItems = new ArrayList<>();
     private RewardAdapter adapter;
@@ -39,16 +48,21 @@ public class RewardsConfigActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
         binding = ActivityRewardsConfigBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyImeAndBottomInsetPadding(binding.saveFooter);
+
         db = FirebaseFirestore.getInstance();
+        paymentAdminRepository = new PaymentAdminRepository();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) { finish(); return; }
         userId = user.getUid();
 
-        binding.btnBack.setOnClickListener(v -> finish());
+        binding.toolbar.setNavigationOnClickListener(v -> finish());
         binding.btnAddReward.setOnClickListener(v -> showAddRewardDialog());
         binding.btnSave.setOnClickListener(v -> saveConfig());
 
@@ -97,6 +111,10 @@ public class RewardsConfigActivity extends AppCompatActivity {
         db.collection("users").document(userId).get()
                 .addOnSuccessListener(doc -> {
                     if (doc.exists()) {
+                        String handle = doc.getString("storeHandle");
+                        if (handle != null) {
+                            storeHandle = handle.trim().toLowerCase();
+                        }
                         Double ppr = doc.getDouble("rewardsPointsPerRupee");
                         Long minR = doc.getLong("rewardsMinRedeem");
                         Long wb = doc.getLong("rewardsWelcomeBonus");
@@ -148,21 +166,21 @@ public class RewardsConfigActivity extends AppCompatActivity {
         config.put("rewardsAllowCheckoutRedeem", binding.switchCheckoutRedeem.isChecked());
 
         binding.btnSave.setEnabled(false);
-        binding.btnSave.setText("Saving...");
+        binding.btnSave.setText(getString(R.string.rewards_saving));
 
-        db.collection("users").document(userId).update(config)
+        db.collection("users").document(userId).set(config, SetOptions.merge())
                 .addOnSuccessListener(v -> {
-                    // Save reward items
-                    saveRewardItems();
+                    // Save reward items and sync storefront rewards metadata
+                    saveRewardItems(config);
                 })
                 .addOnFailureListener(e -> {
                     binding.btnSave.setEnabled(true);
-                    binding.btnSave.setText("Save Settings");
+                    binding.btnSave.setText(getString(R.string.rewards_save_settings));
                     Toast.makeText(this, "Failed to save: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
 
-    private void saveRewardItems() {
+    private void saveRewardItems(Map<String, Object> config) {
         db.collection("users").document(userId).collection("reward_items")
                 .get()
                 .addOnSuccessListener(snap -> {
@@ -187,20 +205,43 @@ public class RewardsConfigActivity extends AppCompatActivity {
 
                     batch.commit()
                             .addOnSuccessListener(unused -> {
-                                binding.btnSave.setEnabled(true);
-                                binding.btnSave.setText("Save Settings");
-                                Toast.makeText(this, "Rewards saved!", Toast.LENGTH_SHORT).show();
-                                finish();
+                                Map<String, Object> storeMeta = new HashMap<>();
+                                storeMeta.put("rewardsPointsPerRupee", config.get("rewardsPointsPerRupee"));
+                                storeMeta.put("rewardsAllowCheckoutRedeem", config.get("rewardsAllowCheckoutRedeem"));
+                                paymentAdminRepository.syncCurrentSellerClaim(
+                                        storeHandle,
+                                        storeMeta,
+                                        new PaymentAdminRepository.ResultCallback<StoreClaimSyncResult>() {
+                                            @Override
+                                            public void onSuccess(StoreClaimSyncResult data) {
+                                                runOnUiThread(() -> {
+                                                    binding.btnSave.setEnabled(true);
+                                                    binding.btnSave.setText(getString(R.string.rewards_save_settings));
+                                                    Toast.makeText(RewardsConfigActivity.this, "Rewards saved!", Toast.LENGTH_SHORT).show();
+                                                    finish();
+                                                });
+                                            }
+
+                                            @Override
+                                            public void onError(String message, String code) {
+                                                runOnUiThread(() -> {
+                                                    binding.btnSave.setEnabled(true);
+                                                    binding.btnSave.setText(getString(R.string.rewards_save_settings));
+                                                    Toast.makeText(RewardsConfigActivity.this, "Rewards saved locally (storefront sync pending: " + message + ")", Toast.LENGTH_LONG).show();
+                                                    finish();
+                                                });
+                                            }
+                                        });
                             })
                             .addOnFailureListener(e -> {
                                 binding.btnSave.setEnabled(true);
-                                binding.btnSave.setText("Save Settings");
+                                binding.btnSave.setText(getString(R.string.rewards_save_settings));
                                 Toast.makeText(this, "Failed to save rewards: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                             });
                 })
                 .addOnFailureListener(e -> {
                     binding.btnSave.setEnabled(true);
-                    binding.btnSave.setText("Save Settings");
+                    binding.btnSave.setText(getString(R.string.rewards_save_settings));
                     Toast.makeText(this, "Failed to load rewards: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
@@ -299,16 +340,18 @@ public class RewardsConfigActivity extends AppCompatActivity {
             this.toggleListener = tog;
         }
 
+        @NonNull
         @Override
-        public VH onCreateViewHolder(android.view.ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_reward, parent, false);
-            return new VH(v);
+        public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            ItemRewardBinding itemBinding = ItemRewardBinding.inflate(
+                    LayoutInflater.from(parent.getContext()), parent, false);
+            return new VH(itemBinding);
         }
 
         @Override
-        public void onBindViewHolder(VH h, int position) {
+        public void onBindViewHolder(@NonNull VH h, int position) {
             Map<String, Object> item = items.get(position);
-            h.title.setText((String) item.getOrDefault("title", "Untitled"));
+            h.itemBinding.tvRewardTitle.setText((String) item.getOrDefault("title", "Untitled"));
 
             String type = (String) item.getOrDefault("type", "custom");
             String typeLabel;
@@ -318,28 +361,28 @@ public class RewardsConfigActivity extends AppCompatActivity {
                 case "free_shipping": typeLabel = "Free Shipping"; break;
                 default: typeLabel = "Custom Reward"; break;
             }
-            h.type.setText(typeLabel);
+            h.itemBinding.tvRewardType.setText(typeLabel);
 
             Long pts = item.get("pointsCost") instanceof Long ? (Long) item.get("pointsCost") : 0L;
-            h.points.setText(pts + " points");
+            h.itemBinding.tvPointsCost.setText(pts + " points");
 
             String desc = (String) item.getOrDefault("description", "");
             if (desc != null && !desc.isEmpty()) {
-                h.description.setText(desc);
-                h.description.setVisibility(View.VISIBLE);
+                h.itemBinding.tvRewardDescription.setText(desc);
+                h.itemBinding.tvRewardDescription.setVisibility(View.VISIBLE);
             } else {
-                h.description.setVisibility(View.GONE);
+                h.itemBinding.tvRewardDescription.setVisibility(View.GONE);
             }
 
             Boolean active = (Boolean) item.getOrDefault("active", true);
-            h.toggle.setOnCheckedChangeListener(null);
-            h.toggle.setChecked(active != null && active);
-            h.toggle.setOnCheckedChangeListener((b, c) -> {
+            h.itemBinding.switchActive.setOnCheckedChangeListener(null);
+            h.itemBinding.switchActive.setChecked(active != null && active);
+            h.itemBinding.switchActive.setOnCheckedChangeListener((b, c) -> {
                 int pos = h.getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) toggleListener.onToggle(pos, c);
             });
 
-            h.delete.setOnClickListener(v -> {
+            h.itemBinding.btnDelete.setOnClickListener(v -> {
                 int pos = h.getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) deleteListener.onDelete(pos);
             });
@@ -348,18 +391,11 @@ public class RewardsConfigActivity extends AppCompatActivity {
         @Override public int getItemCount() { return items.size(); }
 
         static class VH extends RecyclerView.ViewHolder {
-            android.widget.TextView title, type, points, description;
-            com.google.android.material.switchmaterial.SwitchMaterial toggle;
-            android.widget.ImageView delete;
+            final ItemRewardBinding itemBinding;
 
-            VH(View v) {
-                super(v);
-                title = v.findViewById(R.id.tv_reward_title);
-                type = v.findViewById(R.id.tv_reward_type);
-                points = v.findViewById(R.id.tv_points_cost);
-                description = v.findViewById(R.id.tv_reward_description);
-                toggle = v.findViewById(R.id.switch_active);
-                delete = v.findViewById(R.id.btn_delete);
+            VH(ItemRewardBinding itemBinding) {
+                super(itemBinding.getRoot());
+                this.itemBinding = itemBinding;
             }
         }
     }

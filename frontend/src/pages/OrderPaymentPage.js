@@ -68,9 +68,9 @@ const OrderPaymentPage = () => {
   const [bucketHealthChecked, setBucketHealthChecked] = useState(false);
   const [bucketHealthy, setBucketHealthy] = useState(true);
 
-  const pageBg = useColorModeValue('#F8F9FC', '#09090B');
-  const cardBg = useColorModeValue('white', '#111116');
-  const borderColor = useColorModeValue('gray.100', 'whiteAlpha.100');
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+  const cardBg = useColorModeValue('#FFFFFF', '#191C21');
+  const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
   const textColor = useColorModeValue('gray.800', 'white');
   const mutedColor = useColorModeValue('gray.500', 'gray.400');
 

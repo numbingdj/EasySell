@@ -1,39 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Material 3 Color System (Light) -->
+    <color name="md_theme_primary">#4F52F5</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#E4E6FF</color>
+    <color name="md_theme_onPrimaryContainer">#141766</color>
+
+    <color name="md_theme_secondary">#0284C7</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_secondaryContainer">#E0F2FE</color>
+    <color name="md_theme_onSecondaryContainer">#0C4A6E</color>
+
+    <color name="md_theme_tertiary">#059669</color>
+    <color name="md_theme_onTertiary">#FFFFFF</color>
+    <color name="md_theme_tertiaryContainer">#D1FAE5</color>
+    <color name="md_theme_onTertiaryContainer">#064E3B</color>
+
+    <color name="md_theme_error">#DC2626</color>
+    <color name="md_theme_onError">#FFFFFF</color>
+    <color name="md_theme_errorContainer">#FEE2E2</color>
+    <color name="md_theme_onErrorContainer">#7F1D1D</color>
+
+    <color name="md_theme_surface">#FAFBFC</color>
+    <color name="md_theme_onSurface">#1E293B</color>
+    <color name="md_theme_surfaceVariant">#F1F5F9</color>
+    <color name="md_theme_onSurfaceVariant">#475569</color>
+
+    <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
+    <color name="md_theme_surfaceContainerLow">#F8FAFC</color>
+    <color name="md_theme_surfaceContainer">#F1F5F9</color>
+    <color name="md_theme_surfaceContainerHigh">#E2E8F0</color>
+    <color name="md_theme_surfaceContainerHighest">#CBD5E1</color>
+
+    <color name="md_theme_outline">#94A3B8</color>
+    <color name="md_theme_outlineVariant">#E2E8F0</color>
+
+    <!-- Extended Semantic Roles -->
+    <color name="md_theme_warning">#B45309</color>
+    <color name="md_theme_warningContainer">#FFFBEB</color>
+    <color name="md_theme_onWarningContainer">#78350F</color>
+
+    <color name="md_theme_info">#2563EB</color>
+    <color name="md_theme_infoContainer">#DBEAFE</color>
+    <color name="md_theme_onInfoContainer">#1E3A8A</color>
+
+    <!-- Brand Gradient & Header Tokens -->
+    <color name="brand_gradient_start">#5B5FFF</color>
+    <color name="brand_gradient_mid">#7C7FFF</color>
+    <color name="brand_gradient_end">#4A4EE8</color>
+    <color name="header_icon_bg">#20FFFFFF</color>
+
+    <!-- Media Viewer & Scrim Tokens -->
+    <color name="media_viewer_background">#0F172A</color>
+    <color name="media_viewer_surface">#1E293B</color>
+    <color name="media_viewer_onSurface">#FFFFFF</color>
+    <color name="media_viewer_scrim">#80000000</color>
+    <color name="scrim_light">#40000000</color>
+
+    <!-- Fixed Print-Only PDF Ink -->
+    <color name="pdf_border_gray">#999999</color>
+
+    <!-- Core Base Colors -->
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
     <color name="transparent">#00000000</color>
 
-    <color name="primary">#5B5FFF</color>
-    <color name="primary_dark">#4A4EE8</color>
-    <color name="primary_light">#7C7FFF</color>
-    <color name="primary_50">#F0F0FF</color>
-
-
-
+    <!-- Backward-Compatible Semantic Aliases -->
+    <color name="primary">@color/md_theme_primary</color>
+    <color name="primary_dark">@color/brand_gradient_end</color>
+    <color name="primary_light">@color/brand_gradient_mid</color>
+    <color name="primary_50">@color/md_theme_primaryContainer</color>
     <color name="primary_lighter">#BEAFFA</color>
 
-    <color name="secondary">#0EA5E9</color>
+    <color name="secondary">@color/md_theme_secondary</color>
     <color name="secondary_light">#38BDF8</color>
-    <color name="accent">#10B981</color>
+    <color name="accent">@color/md_theme_tertiary</color>
 
-    <color name="light_blue">#CAE2E2</color>
-    <color name="text_on_accent">#FFFFFF</color>
+    <color name="light_blue">@color/md_theme_secondaryContainer</color>
+    <color name="text_on_accent">@color/md_theme_onPrimary</color>
 
-    <color name="success">#10B981</color>
-    <color name="visible">#10B981</color> <color name="warning">#D97706</color>
-    <color name="warning_light1">#FFFBEB</color> <color name="error">#EF4444</color>
-    <color name="info">#3B82F6</color>
+    <color name="success">@color/md_theme_tertiary</color>
+    <color name="visible">@color/md_theme_tertiary</color>
+    <color name="warning">@color/md_theme_warning</color>
+    <color name="warning_light1">@color/md_theme_warningContainer</color>
+    <color name="error">@color/md_theme_error</color>
+    <color name="info">@color/md_theme_info</color>
 
-    <color name="success_bg">#D1FAE5</color>  <color name="warning_bg">#FFFBEB</color>  <color name="error_bg">#FEE2E2</color>    <color name="info_bg">#DBEAFE</color>     <color name="gray_bg">#F3F4F6</color>
-    <color name="text_primary">#1E293B</color>
-    <color name="text_secondary">#475569</color>         <!-- Medium dark gray -->
-    <color name="text_tertiary">#64748B</color>
-    <color name="text_disabled">#CBD5E1</color>
-    <color name="text_on_primary">#FFFFFF</color>
+    <color name="success_bg">@color/md_theme_tertiaryContainer</color>
+    <color name="warning_bg">@color/md_theme_warningContainer</color>
+    <color name="error_bg">@color/md_theme_errorContainer</color>
+    <color name="info_bg">@color/md_theme_infoContainer</color>
+    <color name="gray_bg">@color/md_theme_surfaceContainer</color>
 
-    <color name="on_background">#1E293B</color>
+    <color name="text_primary">@color/md_theme_onSurface</color>
+    <color name="text_secondary">@color/md_theme_onSurfaceVariant</color>
+    <color name="text_tertiary">@color/md_theme_outline</color>
+    <color name="text_disabled">@color/md_theme_surfaceContainerHighest</color>
+    <color name="text_on_primary">@color/md_theme_onPrimary</color>
 
+    <color name="on_background">@color/md_theme_onSurface</color>
+
+    <!-- Neutral Gray Scale -->
     <color name="gray_50">#F9FAFB</color>
     <color name="gray_100">#F3F4F6</color>
     <color name="gray_200">#E5E7EB</color>
@@ -45,15 +112,15 @@
     <color name="gray_800">#1F2937</color>
     <color name="gray_900">#111827</color>
 
-    <color name="background">#FAFBFC</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="border">#E2E8F0</color>
-    <color name="divider">#F1F5F9</color>
+    <color name="background">@color/md_theme_surface</color>
+    <color name="surface">@color/md_theme_surfaceContainerLowest</color>
+    <color name="border">@color/md_theme_outlineVariant</color>
+    <color name="divider">@color/md_theme_surfaceContainer</color>
 
-    <color name="background_secondary">#F5F5F5</color>
-    <color name="surface_variant">#F3F4F6</color>
-    <color name="outline">#E2E8F0</color>
-    <color name="divider_light">#F1F5F9</color>
+    <color name="background_secondary">@color/md_theme_surfaceContainer</color>
+    <color name="surface_variant">@color/md_theme_surfaceContainer</color>
+    <color name="outline">@color/md_theme_outlineVariant</color>
+    <color name="divider_light">@color/md_theme_surfaceContainer</color>
 
-    <color name="overlay">#80000000</color>
+    <color name="overlay">@color/media_viewer_scrim</color>
 </resources>

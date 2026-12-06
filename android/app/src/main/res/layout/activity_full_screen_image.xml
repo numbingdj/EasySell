@@ -3,14 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black"
+    android:background="@color/media_viewer_background"
     tools:context=".FullScreenImageActivity">
 
     <ImageView
         android:id="@+id/full_screen_image_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="fitCenter"
-        android:contentDescription="Full Screen Image" />
+        android:contentDescription="@string/product_cd_fullscreen_image"
+        android:scaleType="fitCenter" />
 
 </FrameLayout>

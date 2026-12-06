@@ -124,7 +124,7 @@ public class CustomerPaymentHistoryAdapter extends RecyclerView.Adapter<Customer
 
     private void applyPaymentStatusChip(Context context, TextView chip, String status) {
         int bgRes = R.drawable.bg_chip_gray;
-        int textColorRes = R.color.text_secondary;
+        int textColorRes = R.color.md_theme_onSurfaceVariant;
 
         String normalized = status != null ? status.trim().toUpperCase(Locale.ROOT) : "";
         switch (normalized) {
@@ -132,26 +132,26 @@ public class CustomerPaymentHistoryAdapter extends RecyclerView.Adapter<Customer
             case "UTR_SUBMITTED":
             case "PAYMENT_UNDER_REVIEW":
                 bgRes = R.drawable.bg_chip_orange;
-                textColorRes = R.color.warning;
+                textColorRes = R.color.md_theme_onWarningContainer;
                 break;
             case "RECONCILED":
                 bgRes = R.drawable.bg_chip_green;
-                textColorRes = R.color.success;
+                textColorRes = R.color.md_theme_onTertiaryContainer;
                 break;
             case "DISPUTED":
                 bgRes = R.drawable.bg_chip_red;
-                textColorRes = R.color.error;
+                textColorRes = R.color.md_theme_onErrorContainer;
                 break;
             case "EXPIRED":
             case "CANCELLED_BY_BUYER":
             case "NOT_AVAILABLE":
                 bgRes = R.drawable.bg_chip_gray;
-                textColorRes = R.color.text_secondary;
+                textColorRes = R.color.md_theme_onSurfaceVariant;
                 break;
             default:
                 if (!normalized.isEmpty()) {
                     bgRes = R.drawable.bg_chip_blue;
-                    textColorRes = R.color.info;
+                    textColorRes = R.color.md_theme_onInfoContainer;
                 }
                 break;
         }

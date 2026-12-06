@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.easysell.databinding.ActivityRewardClaimRequestsBinding;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
@@ -45,9 +46,13 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
         binding = ActivityRewardClaimRequestsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.recyclerRequests);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
@@ -184,7 +189,7 @@ public class RewardClaimRequestsActivity extends AppCompatActivity implements Re
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);

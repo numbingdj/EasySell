@@ -4,7 +4,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { FiHome } from 'react-icons/fi';
 
 const NotFoundPage = () => {
-  const pageBg = useColorModeValue('#F8F9FC', '#09090B');
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
   const textColor = useColorModeValue('gray.800', 'white');
   const mutedColor = useColorModeValue('gray.500', 'gray.400');
 

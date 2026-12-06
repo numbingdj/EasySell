@@ -13,6 +13,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.easysell.databinding.ActivityCatalogueDetailBinding;
+import com.easysell.utils.EdgeToEdgeHelper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -37,8 +39,13 @@ public class CatalogueDetailActivity extends AppCompatActivity implements Produc
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableLight(this);
         binding = ActivityCatalogueDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.nestedScrollView);
+        EdgeToEdgeHelper.applyBottomInsetMargin(binding.fabAddProduct);
 
         catalogueId = getIntent().getStringExtra("CATALOGUE_ID");
         catalogueName = getIntent().getStringExtra("CATALOGUE_NAME");
@@ -96,7 +103,7 @@ public class CatalogueDetailActivity extends AppCompatActivity implements Produc
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -157,9 +164,10 @@ public class CatalogueDetailActivity extends AppCompatActivity implements Produc
         } else {
             deepLink = "https://" + storeHandle + "." + BuildConfig.STOREFRONT_BASE_DOMAIN + "/catalogue/" + catalogueId;
         }
-        String messageBody = String.format(
-                "Check out my catalogue \"%s\" on Easy Sell!\n\nBrowse my products here:\n%s",
+        String messageBody = getString(
+                R.string.catalog_share_message,
                 catalogueName != null ? catalogueName : "My Store",
+                getString(R.string.app_name),
                 deepLink);
 
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
@@ -243,11 +251,10 @@ public class CatalogueDetailActivity extends AppCompatActivity implements Produc
     }
 
     private void showDeleteProductConfirmation(Product product) {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Delete Product")
-                .setMessage(
-                        "Are you sure you want to delete '" + product.getTitle() + "'? This action cannot be undone.")
-                .setPositiveButton("Delete", (dialog, which) -> {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.product_delete_title)
+                .setMessage(getString(R.string.product_delete_message, product.getTitle()))
+                .setPositiveButton(R.string.action_delete, (dialog, which) -> {
                     db.collection("products").document(product.getId()).delete()
                             .addOnSuccessListener(
                                     aVoid -> Toast.makeText(this, "Product deleted", Toast.LENGTH_SHORT).show())
@@ -256,7 +263,7 @@ public class CatalogueDetailActivity extends AppCompatActivity implements Produc
                                 Toast.makeText(this, "Failed to delete product", Toast.LENGTH_SHORT).show();
                             });
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 

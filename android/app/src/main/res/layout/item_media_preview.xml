@@ -4,22 +4,36 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginEnd="@dimen/spacing_md"> <ImageView
-    android:id="@+id/preview_image_view"
-    android:layout_width="100dp" android:layout_height="100dp"
-    android:scaleType="centerCrop"
-    android:contentDescription="Media Preview"
-    tools:src="@tools:sample/avatars" />
+    android:layout_marginEnd="@dimen/spacing_md">
 
-    <ImageButton
+    <ImageView
+        android:id="@+id/preview_image_view"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:contentDescription="@string/product_cd_media"
+        android:scaleType="centerCrop"
+        tools:src="@tools:sample/avatars" />
+
+    <FrameLayout
         android:id="@+id/button_remove_media"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="@dimen/touch_target_min"
+        android:layout_height="@dimen/touch_target_min"
         android:layout_gravity="top|end"
-        android:background="@drawable/ic_remove_circle_background" android:src="@drawable/ic_close"
-        app:tint="@color/white"
-        android:scaleType="centerInside"
-        android:padding="4dp"
-        android:contentDescription="Remove Media" />
+        android:clickable="true"
+        android:contentDescription="@string/product_cd_remove_media"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="4dp"
+            android:background="@drawable/ic_remove_circle_background"
+            android:importantForAccessibility="no"
+            android:padding="4dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            app:tint="@color/media_viewer_onSurface" />
+    </FrameLayout>
 
 </FrameLayout>

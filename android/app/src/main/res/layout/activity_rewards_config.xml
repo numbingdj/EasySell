@@ -1,265 +1,255 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:fitsSystemWindows="true"
-    android:background="#F5F7FA">
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
 
     <!-- Toolbar -->
-    <LinearLayout
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/white"
-        android:elevation="2dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceContainerLowest"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
-        <ImageView
-            android:id="@+id/btn_back"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/black"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"/>
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="24dp"
-            android:text="Reward Program"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="@color/black"/>
-    </LinearLayout>
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationContentDescription="@string/cd_back"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:title="@string/rewards_config_title"
+            app:titleTextAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
+            app:titleTextColor="?attr/colorOnSurface" />
+    </com.google.android.material.appbar.AppBarLayout>
 
     <ScrollView
+        android:id="@+id/scroll_content"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="@dimen/spacing_xl">
 
             <!-- How It Works Card -->
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardFilled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#EDE7F6"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="@dimen/spacing_xl"
+                app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                app:cardCornerRadius="@dimen/radius_xl">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="@dimen/spacing_xl">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="💡 How It Works"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/primary"/>
+                        android:text="@string/rewards_how_it_works_title"
+                        android:textAppearance="@style/TextAppearance.EasySell.TitleMedium"
+                        android:textColor="?attr/colorOnPrimaryContainer"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="1. Set how many points customers earn per ₹ spent\n2. Create rewards they can claim with those points\n3. Customers collect &amp; redeem rewards when shopping!"
-                        android:textSize="13sp"
-                        android:textColor="#5E35B1"
-                        android:lineSpacingExtra="4dp"/>
+                        android:layout_marginTop="@dimen/spacing_sm"
+                        android:lineSpacingExtra="4dp"
+                        android:text="@string/rewards_how_it_works_steps"
+                        android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                        android:textColor="?attr/colorOnPrimaryContainer" />
 
                     <!-- Live Preview -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
+                        android:layout_marginTop="@dimen/spacing_md"
                         android:background="@drawable/bg_card_white"
-                        android:padding="12dp"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center_vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/spacing_md">
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Example"
-                            android:textSize="11sp"
-                            android:textColor="@color/gray_600"
-                            android:textStyle="bold"/>
+                            android:text="@string/rewards_example_label"
+                            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textStyle="bold" />
+
                         <TextView
                             android:id="@+id/tv_preview"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="₹1000 spent → 10 points earned"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/primary"/>
+                            android:text="@string/rewards_example_preview_default"
+                            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                            android:textColor="?attr/colorPrimary"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Points Settings -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="POINTS SETTINGS"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="@color/gray_600"
-                android:layout_marginBottom="8dp"
-                android:layout_marginStart="4dp"/>
+                android:layout_marginStart="@dimen/spacing_xs"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/rewards_section_points_settings"
+                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/white"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="@dimen/spacing_xl">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/spacing_lg">
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Points earned per ₹1 spent"
-                        app:helperText="e.g. 1 = customer gets 1 point per rupee"
-                        app:helperTextEnabled="true"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="@dimen/spacing_sm"
+                        android:hint="@string/rewards_hint_points_per_rupee"
+                        app:helperText="@string/rewards_helper_points_per_rupee"
+                        app:helperTextEnabled="true">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_points_per_rupee"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="numberDecimal"
-                            android:text="1"
-                            android:textColor="@color/black"/>
+                            android:text="@string/rewards_default_points_per_rupee"
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Minimum points to redeem"
-                        app:helperText="Customers need at least this many before claiming"
-                        app:helperTextEnabled="true"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="8dp">
+                        android:layout_marginBottom="@dimen/spacing_sm"
+                        android:hint="@string/rewards_hint_min_redeem"
+                        app:helperText="@string/rewards_helper_min_redeem"
+                        app:helperTextEnabled="true">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_min_redeem"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="number"
-                            android:text="100"
-                            android:textColor="@color/black"/>
+                            android:text="@string/rewards_default_min_redeem"
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Welcome bonus (first purchase)"
-                        app:helperText="0 = no welcome bonus"
-                        app:helperTextEnabled="true"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+                        android:hint="@string/rewards_hint_welcome_bonus"
+                        app:helperText="@string/rewards_helper_welcome_bonus"
+                        app:helperTextEnabled="true">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_welcome_bonus"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="number"
-                            android:text="0"
-                            android:textColor="@color/black"/>
+                            android:text="@string/rewards_default_welcome_bonus"
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F0F0F0" android:layout_marginVertical="16dp"/>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="@dimen/spacing_lg"
+                        android:background="?attr/colorOutlineVariant" />
 
                     <!-- Checkout Redemption Toggle -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Allow checkout redemption"
-                                android:textSize="15sp"
-                                android:textColor="@color/black"/>
+                                android:text="@string/rewards_checkout_redeem_title"
+                                android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
+                                android:textColor="?attr/colorOnSurface" />
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Buyers can claim rewards at checkout"
-                                android:textSize="12sp"
-                                android:textColor="@color/gray_600"/>
+                                android:text="@string/rewards_checkout_redeem_subtitle"
+                                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                                android:textColor="?attr/colorOnSurfaceVariant" />
                         </LinearLayout>
+
                         <com.google.android.material.switchmaterial.SwitchMaterial
                             android:id="@+id/switch_checkout_redeem"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:checked="true"/>
+                            android:checked="true" />
                     </LinearLayout>
 
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Rewards Catalog -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:layout_marginBottom="@dimen/spacing_sm"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="8dp">
+                android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_xs"
                     android:layout_weight="1"
-                    android:text="YOUR REWARDS"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/gray_600"
-                    android:layout_marginStart="4dp"/>
+                    android:text="@string/rewards_section_your_rewards"
+                    android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textStyle="bold" />
 
-                <TextView
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_add_reward"
+                    style="@style/ButtonTertiary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="+ Add Reward"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/primary"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="8dp"/>
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/rewards_action_add"
+                    android:textColor="?attr/colorPrimary" />
             </LinearLayout>
 
             <!-- Empty State -->
@@ -267,32 +257,35 @@
                 android:id="@+id/empty_rewards"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
                 android:gravity="center"
-                android:padding="32dp"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_3xl"
                 android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_card_giftcard"
+                    app:tint="?attr/colorPrimary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🎁"
-                    android:textSize="40sp"/>
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/rewards_empty_title"
+                    android:textAppearance="@style/TextAppearance.EasySell.TitleMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textStyle="bold" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="No rewards yet"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/black"
-                    android:layout_marginTop="8dp"/>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tap '+ Add Reward' to create your first one!\ne.g. Gift hamper, ₹100 off, free shipping"
-                    android:textSize="13sp"
-                    android:textColor="@color/gray_600"
+                    android:layout_marginTop="@dimen/spacing_xs"
                     android:gravity="center"
-                    android:layout_marginTop="4dp"/>
+                    android:text="@string/rewards_empty_subtitle"
+                    android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
             <!-- Rewards RecyclerView -->
@@ -300,31 +293,28 @@
                 android:id="@+id/rv_rewards"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
                 android:clipToPadding="false"
-                android:paddingBottom="80dp"/>
+                android:nestedScrollingEnabled="false"
+                android:paddingBottom="@dimen/spacing_lg" />
 
         </LinearLayout>
     </ScrollView>
 
     <!-- Save Button -->
     <LinearLayout
+        android:id="@+id/save_footer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:background="@color/white"
-        android:elevation="8dp">
+        android:background="?attr/colorSurfaceContainerLowest"
+        android:elevation="8dp"
+        android:padding="@dimen/spacing_lg">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_save"
+            style="@style/ButtonPrimary"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Save Settings"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@color/white"
-            app:cornerRadius="12dp"
-            android:backgroundTint="@color/primary"/>
+            android:layout_height="@dimen/button_height_lg"
+            android:text="@string/rewards_save_settings" />
     </LinearLayout>
 
 </LinearLayout>

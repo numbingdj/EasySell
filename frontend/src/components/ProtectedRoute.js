@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { isStorePublic } from '../utils/storeAccess';
 import { Center, VStack, Heading, Text, Button, Icon } from '@chakra-ui/react';
 import { FiClock, FiLock } from 'react-icons/fi';
 
@@ -17,7 +18,7 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (storeConfig?.storeMode === 'public') {
+  if (isStorePublic(storeConfig)) {
     return children;
   }
 

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Header & Greeting -->
+    <string name="home_greeting_hello">Hello,</string>
+    <string name="home_default_seller_name">Seller</string>
+    <string name="home_cd_profile">Seller profile</string>
+    <string name="home_cd_preview_store">Preview storefront</string>
+    <string name="home_cd_more_actions">More actions</string>
+
+    <!-- Search & Filter -->
+    <string name="home_search_hint">Search categories…</string>
+    <string name="home_cd_clear_search">Clear search</string>
+    <string name="home_cd_sort_filter">Sort and filter categories</string>
+    <string name="home_reset_filter">Reset</string>
+
+    <!-- Overview KPIs -->
+    <string name="home_section_overview">Overview</string>
+    <string name="home_kpi_categories">Categories</string>
+    <string name="home_kpi_orders">Orders</string>
+    <string name="home_kpi_requests">Requests</string>
+    <string name="home_kpi_default_zero">0</string>
+    <string name="home_kpi_error_bang">!</string>
+    <string name="home_kpi_unavailable">-</string>
+
+    <!-- Quick Tools -->
+    <string name="home_section_quick_tools">Quick Tools</string>
+    <string name="home_tool_analytics_title">Analytics</string>
+    <string name="home_tool_analytics_subtitle">Sales &amp; trends</string>
+    <string name="home_tool_payments_title">Payments</string>
+    <string name="home_tool_payments_subtitle">Verify &amp; ledger</string>
+    <string name="home_tool_rewards_title">Rewards</string>
+    <string name="home_tool_rewards_subtitle">Claims &amp; rules</string>
+
+    <!-- Share Store Banner -->
+    <string name="home_share_store_title">Share Your Store</string>
+    <string name="home_store_url_unconfigured">Tap to configure store link</string>
+    <string name="home_cd_copy_store_link">Copy store link</string>
+    <string name="home_store_link_copied">Store link copied</string>
+    <string name="home_share_subject">Check out my store!</string>
+    <string name="home_share_store_message">Check out my store on %1$s!\n%2$s</string>
+    <string name="home_share_chooser_title">Share your store via</string>
+
+    <!-- Categories Section & Items -->
+    <string name="home_section_categories">Categories</string>
+    <string name="home_categories_subtitle_format">%1$d shown · %2$s</string>
+    <string name="home_tap_to_view_items">Tap to view items</string>
+    <string name="home_created_date_format">Created %1$s</string>
+    <string name="home_cd_category_cover">Category cover image</string>
+    <string name="home_cd_category_options">Category options</string>
+    <string name="home_new_category">New Category</string>
+    <string name="home_cd_add_category">Add category</string>
+
+    <!-- Empty States -->
+    <string name="home_empty_title">No categories yet</string>
+    <string name="home_empty_subtitle">Create your first category to start organizing products.</string>
+    <string name="home_empty_filtered_title">No matching categories</string>
+    <string name="home_empty_filtered_subtitle">Try a different search term or reset your active filter.</string>
+    <string name="home_empty_reset_action">Reset filter</string>
+
+    <!-- Sort Options & Filter Sheet -->
+    <string name="home_filter_sheet_title">Sort Categories</string>
+    <string name="home_sort_newest">Newest First</string>
+    <string name="home_sort_oldest">Oldest First</string>
+    <string name="home_sort_name_asc">Name A–Z</string>
+    <string name="home_sort_name_desc">Name Z–A</string>
+
+    <!-- Overflow Sheet -->
+    <string name="home_overflow_title">Store Actions</string>
+    <string name="home_overflow_share_store">Share Store</string>
+    <string name="home_overflow_payment_admin">Payment Admin</string>
+    <string name="home_overflow_rewards_config">Rewards Config</string>
+    <string name="home_overflow_sign_out">Sign Out</string>
+
+    <!-- Category Options Sheet & Dialogs -->
+    <string name="home_category_actions_title">Category Actions</string>
+    <string name="home_category_action_open">Open Category</string>
+    <string name="home_category_action_delete">Delete Category</string>
+    <string name="home_delete_category_title">Delete Category</string>
+    <string name="home_delete_category_message">Are you sure you want to delete \'%1$s\'? This action cannot be undone.</string>
+    <string name="home_delete_category_success">Category and products deleted</string>
+    <string name="home_delete_category_error">Failed to delete category</string>
+
+    <string name="home_sign_out_title">Sign Out</string>
+    <string name="home_sign_out_message">Are you sure you want to sign out?</string>
+    <string name="home_signed_out_toast">Signed out</string>
+
+    <!-- Feedback & Permissions -->
+    <string name="home_notifications_disabled">Notifications disabled. You won\'t receive order alerts.</string>
+    <string name="home_store_handle_missing_share">Store handle not configured. Set it in Profile settings.</string>
+    <string name="home_store_handle_missing_payments">Set your Store Link Prefix in Profile first.</string>
+    <string name="home_store_handle_missing_preview">Please set your Store Link Prefix in Profile first.</string>
+    <string name="home_no_browser_found">No browser app found.</string>
+</resources>

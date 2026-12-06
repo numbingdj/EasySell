@@ -24,7 +24,7 @@ Follow these steps before deploying or pushing live configuration:
 1. **Web App (`frontend/`):**
    - In `<new-project-id>` Firebase Console -> **Project Settings -> Add App -> Web**.
    - Put the new values into Vercel Environment Variables (and local `frontend/.env`, gitignored) using `REACT_APP_FIREBASE_*` keys from `frontend/.env.example`.
-   - In GCP Console -> **APIs & Services -> Credentials**, restrict the new Web API key by **HTTP referrers** (`https://store.bydj.dev/*`, `https://*.store.bydj.dev/*`, plus your custom domains) and restrict APIs to Firebase Auth, Firestore, Installations, and FCM.
+   - In GCP Console -> **APIs & Services -> Credentials**, restrict the new Web API key by **HTTP referrers** (`https://store.mmproperty.in/*`, `https://*.store.mmproperty.in/*`, plus your custom domains) and restrict APIs to Firebase Auth, Firestore, Installations, and FCM.
 2. **Android App (`android/`):**
    - Register `com.easysell` (and `com.easysell.dev` for the `dev` flavor) in `<new-project-id>` Firebase Console, adding your **debug + release / Play App Signing SHA-1 and SHA-256** fingerprints.
    - Download the new `google-services.json` into `android/app/google-services.json` (gitignored; never commit real keys if keeping repo project-agnostic).

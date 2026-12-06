@@ -1,18 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    android:background="@color/background">
+    android:background="?attr/colorSurface">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fitsSystemWindows="true"
-        android:background="@color/white"
+        android:background="?attr/colorSurface"
         app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -20,25 +17,26 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:paddingHorizontal="@dimen/spacing_md"
-            app:title="Catalogue"
+            app:navigationContentDescription="@string/cd_back"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:title="@string/catalog_default_title"
             app:titleTextAppearance="@style/TextHeadline2"
-            app:titleTextColor="@color/on_background"
-            app:navigationIcon="@drawable/ic_menu"
-            app:navigationIconTint="@color/on_background"
-            app:menu="@menu/main_menu" />
+            app:titleTextColor="?attr/colorOnSurface" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/nested_scroll_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="96dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:clipToPadding="false"
-            android:paddingBottom="120dp">
+            android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -47,11 +45,11 @@
                 android:padding="@dimen/spacing_lg">
 
                 <com.google.android.material.card.MaterialCardView
+                    style="@style/CardElevated"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/CardElevated"
                     android:layout_marginBottom="@dimen/spacing_md"
-                    app:cardBackgroundColor="@color/primary">
+                    app:cardBackgroundColor="?attr/colorPrimary">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -62,9 +60,9 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
+                            android:layout_marginBottom="@dimen/spacing_lg"
                             android:gravity="center_vertical"
-                            android:layout_marginBottom="@dimen/spacing_lg">
+                            android:orientation="horizontal">
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -73,53 +71,53 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    style="@style/TextCaption"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Catalogue Overview"
-                                    android:textColor="@color/white"
+                                    android:layout_marginBottom="4dp"
                                     android:alpha="0.9"
-                                    style="@style/TextCaption"
-                                    android:layout_marginBottom="4dp" />
+                                    android:text="@string/catalog_overview_label"
+                                    android:textColor="?attr/colorOnPrimary" />
 
                                 <TextView
+                                    style="@style/TextHeadline2"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Your Store Stats"
-                                    android:textColor="@color/white"
-                                    style="@style/TextHeadline2" />
+                                    android:text="@string/catalog_store_stats"
+                                    android:textColor="?attr/colorOnPrimary" />
                             </LinearLayout>
 
                             <View
                                 android:layout_width="48dp"
                                 android:layout_height="48dp"
-                                android:background="@drawable/stats_accent_bg"
-                                android:alpha="0.15" />
+                                android:alpha="0.15"
+                                android:background="@drawable/stats_accent_bg" />
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
+                            android:layout_marginBottom="@dimen/spacing_lg"
                             android:gravity="center_vertical"
-                            android:layout_marginBottom="@dimen/spacing_lg">
+                            android:orientation="horizontal">
 
                             <TextView
                                 android:id="@+id/text_total_products_count"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/spacing_md"
                                 android:text="--"
-                                android:textColor="@color/white"
+                                android:textColor="?attr/colorOnPrimary"
                                 android:textSize="36sp"
-                                android:textStyle="bold"
-                                android:layout_marginEnd="@dimen/spacing_md" />
+                                android:textStyle="bold" />
 
                             <TextView
+                                style="@style/TextBody2"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Products\nListed"
-                                android:textColor="@color/white"
                                 android:alpha="0.9"
-                                style="@style/TextBody2" />
+                                android:text="@string/catalog_products_listed"
+                                android:textColor="?attr/colorOnPrimary" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -129,33 +127,33 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btn_preview_catalogue"
-                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
                                 android:layout_height="52dp"
-                                android:layout_weight="1"
                                 android:layout_marginEnd="8dp"
-                                android:text="Preview"
-                                android:textColor="@color/white"
-                                app:strokeColor="@color/white"
-                                app:strokeWidth="1dp"
+                                android:layout_weight="1"
+                                android:text="@string/catalog_preview"
+                                android:textColor="?attr/colorOnPrimary"
+                                app:cornerRadius="8dp"
                                 app:icon="@drawable/ic_visibility"
-                                app:iconTint="@color/white"
-                                app:cornerRadius="8dp"/>
+                                app:iconTint="?attr/colorOnPrimary"
+                                app:strokeColor="?attr/colorOnPrimary"
+                                app:strokeWidth="1dp" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btn_share_catalogue"
-                                style="@style/Widget.MaterialComponents.Button"
+                                style="@style/Widget.Material3.Button"
                                 android:layout_width="0dp"
                                 android:layout_height="52dp"
-                                android:layout_weight="1.2"
                                 android:layout_marginStart="8dp"
-                                android:text="Share Link"
-                                android:textColor="@color/primary"
+                                android:layout_weight="1.2"
+                                android:text="@string/catalog_share_link"
+                                android:textColor="?attr/colorPrimary"
                                 android:textStyle="bold"
-                                app:backgroundTint="@color/white"
+                                app:backgroundTint="?attr/colorOnPrimary"
+                                app:cornerRadius="8dp"
                                 app:icon="@drawable/ic_share"
-                                app:iconTint="@color/primary"
-                                app:cornerRadius="8dp"/>
+                                app:iconTint="?attr/colorPrimary" />
                         </LinearLayout>
 
                     </LinearLayout>
@@ -165,8 +163,8 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/divider_light"
-                android:layout_marginHorizontal="@dimen/spacing_lg" />
+                android:layout_marginHorizontal="@dimen/spacing_lg"
+                android:background="?attr/colorOutlineVariant" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -175,24 +173,24 @@
                 android:padding="@dimen/spacing_lg">
 
                 <TextView
+                    style="@style/TextHeadline2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Your Products"
-                    style="@style/TextHeadline2"
-                    android:layout_marginBottom="@dimen/spacing_sm" />
+                    android:layout_marginBottom="@dimen/spacing_sm"
+                    android:text="@string/catalog_your_products" />
 
                 <TextView
+                    style="@style/TextBody2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Manage inventory and visibility"
-                    style="@style/TextBody2" />
+                    android:text="@string/catalog_manage_inventory" />
             </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/products_recycler_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/background"
+                android:background="?attr/colorSurface"
                 android:clipToPadding="false"
                 android:paddingHorizontal="@dimen/spacing_md"
                 android:paddingVertical="@dimen/spacing_md" />
@@ -201,8 +199,8 @@
                 android:id="@+id/empty_state_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
                 android:gravity="center"
+                android:orientation="vertical"
                 android:padding="@dimen/spacing_3xl"
                 android:visibility="gone">
 
@@ -211,25 +209,29 @@
                     android:layout_height="100dp"
                     android:layout_marginBottom="@dimen/spacing_2xl"
                     android:background="@drawable/empty_state_circle_bg">
+
                     <ImageView
                         android:layout_width="50dp"
                         android:layout_height="50dp"
                         android:layout_gravity="center"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_empty_products"
-                        app:tint="@color/primary" />
+                        app:tint="?attr/colorPrimary" />
                 </FrameLayout>
+
                 <TextView
+                    style="@style/TextHeadline2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="No products yet"
-                    style="@style/TextHeadline2"
-                    android:layout_marginBottom="8dp"/>
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/catalog_no_products" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/button_add_first_product"
                     style="@style/ButtonPrimary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Add Your First Product" />
+                    android:text="@string/catalog_add_first_product" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
@@ -240,10 +242,10 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/spacing_2xl"
-        android:text="Add Product"
+        android:text="@string/catalog_add_product"
+        android:textColor="?attr/colorOnPrimary"
+        app:backgroundTint="?attr/colorPrimary"
         app:icon="@drawable/ic_add"
-        app:iconTint="@android:color/white"
-        app:backgroundTint="@color/accent"
-        android:textColor="@color/text_on_accent" />
+        app:iconTint="?attr/colorOnPrimary" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

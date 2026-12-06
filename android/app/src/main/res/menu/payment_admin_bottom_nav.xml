@@ -2,21 +2,21 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_pending"
-        android:icon="@android:drawable/ic_menu_recent_history"
-        android:title="Pending Payments" />
+        android:icon="@drawable/ic_pending_actions"
+        android:title="@string/payment_nav_pending" />
 
     <item
         android:id="@+id/nav_review"
-        android:icon="@android:drawable/ic_menu_info_details"
-        android:title="Under Review" />
+        android:icon="@drawable/ic_fact_check"
+        android:title="@string/payment_nav_review" />
 
     <item
         android:id="@+id/nav_history"
-        android:icon="@android:drawable/ic_menu_agenda"
-        android:title="History" />
+        android:icon="@drawable/ic_history"
+        android:title="@string/payment_nav_history" />
 
     <item
         android:id="@+id/nav_buckets"
-        android:icon="@android:drawable/ic_menu_sort_by_size"
-        android:title="Collection Accounts" />
+        android:icon="@drawable/ic_account_balance"
+        android:title="@string/payment_nav_buckets" />
 </menu>

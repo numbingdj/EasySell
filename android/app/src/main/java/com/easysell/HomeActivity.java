@@ -1,13 +1,18 @@
 package com.easysell;
 
 import android.Manifest;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
 
@@ -16,76 +21,95 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.easysell.databinding.ActivityHomeBinding;
+import com.easysell.databinding.BottomSheetCatalogueActionsBinding;
+import com.easysell.databinding.BottomSheetHomeFilterBinding;
+import com.easysell.databinding.BottomSheetHomeOverflowBinding;
+import com.easysell.utils.EdgeToEdgeHelper;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.AggregateSource;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.Query;
-import com.google.firebase.messaging.FirebaseMessaging; // REQUIRED FOR NOTIFICATIONS
-import com.bumptech.glide.Glide;
+import com.google.firebase.firestore.WriteBatch;
+import com.google.firebase.messaging.FirebaseMessaging;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.OnCatalogueClickListener {
+public class HomeActivity extends AppCompatActivity implements
+        CatalogueAdapter.OnCatalogueClickListener,
+        HomeHeaderAdapter.OnHeaderActionListener,
+        HomeEmptyAdapter.OnEmptyActionListener {
 
     private static final String TAG = "HomeActivity";
-    private ActivityHomeBinding binding;
-    // Removed googleSignInClient
-    private FirebaseFirestore db;
-    private CatalogueAdapter adapter;
-    private List<Catalogue> catalogueList;
 
-    // Listeners for Real-time updates
+    private ActivityHomeBinding binding;
+    private FirebaseFirestore db;
+
+    private HomeHeaderAdapter headerAdapter;
+    private CatalogueAdapter catalogueAdapter;
+    private HomeEmptyAdapter emptyAdapter;
+    private final List<Catalogue> allCatalogues = new ArrayList<>();
+
     private ListenerRegistration catalogueListener;
-    private ListenerRegistration orderCountListener;
     private ListenerRegistration requestCountListener;
 
     private FirebaseUser currentAccount;
     private String currentStoreHandle = "";
     private String subscribedNotificationsHandle = "";
 
-    // --- 1. PERMISSION LAUNCHER ---
+    private String currentQuery = "";
+    private CatalogueFilterHelper.SortOrder currentSortOrder = CatalogueFilterHelper.SortOrder.NEWEST;
+
+    private boolean isRefreshingProfile = false;
+    private boolean isRefreshingOrders = false;
+    private boolean isRefreshingCatalogues = false;
+
     private final ActivityResultLauncher<String> requestPermissionLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), isGranted -> {
+            new ActivityResultContracts.RequestPermission(),
+            isGranted -> {
                 if (isGranted) {
                     Log.d(TAG, "Notification permission granted");
-                    // Fix: Initialize subscriptions immediately after permission
                     initNotifications();
                 } else {
-                    Toast.makeText(this, "Notifications disabled. You won't receive order alerts.", Toast.LENGTH_LONG)
-                            .show();
+                    Toast.makeText(this, R.string.home_notifications_disabled, Toast.LENGTH_LONG).show();
                 }
-            });
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableBrandHeader(this);
         super.onCreate(savedInstanceState);
         binding = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Setup Toolbar
-        setSupportActionBar(binding.toolbar);
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.headerContainer);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.homeRecyclerView);
+        EdgeToEdgeHelper.applyBottomInsetMargin(binding.fabAddCategory);
 
-        // Initialize Firebase
         db = FirebaseFirestore.getInstance();
 
-        // Initialize Firebase Auth is handled via FirebaseAuth.getInstance() when
-        // needed
-
-        // --- 2. SETUP NOTIFICATIONS ---
         askNotificationPermission();
-
-        // --- CLICK LISTENERS ---
-        setupClickListeners();
-
         setupRecyclerView();
+        setupSwipeRefresh();
+        setupClickListeners();
+        setupSearchInput();
 
-        // --- HANDLE NOTIFICATION CLICKS ---
+        applyCatalogueFilterAndSort();
         handleNotificationIntent(getIntent());
     }
 
@@ -99,8 +123,9 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
     private void handleNotificationIntent(Intent intent) {
         if (intent != null && intent.getExtras() != null) {
             String type = intent.getStringExtra("type");
-            if (type == null)
+            if (type == null) {
                 return;
+            }
 
             if ("order".equals(type)) {
                 String orderId = intent.getStringExtra("orderId");
@@ -114,35 +139,24 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
                     startActivity(orderIntent);
                 }
             } else if ("user".equals(type)) {
-                Intent requestIntent = new Intent(this, UserRequestsActivity.class);
-                startActivity(requestIntent);
+                startActivity(new Intent(this, UserRequestsActivity.class));
             }
         }
     }
 
-    // --- 3. NOTIFICATION LOGIC (CRITICAL FIX) ---
     private void askNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this,
-                    Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-                // Permission already granted, subscribe to topics
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED) {
                 initNotifications();
-            } else if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             } else {
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             }
         } else {
-            // For older Android versions, permission is granted at install time
             initNotifications();
         }
     }
 
-    /**
-     * Subscribes the device to the backend topics ("admin_orders" and
-     * "admin_new_users").
-     * Without this, the backend sends messages into the void.
-     */
     private void initNotifications() {
         if (currentStoreHandle == null || currentStoreHandle.isEmpty()) {
             return;
@@ -155,29 +169,25 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
         String ordersTopic = "admin_orders_" + currentStoreHandle;
         String usersTopic = "admin_new_users_" + currentStoreHandle;
 
-        // Subscribe to store-specific Orders topic
         FirebaseMessaging.getInstance().subscribeToTopic(ordersTopic)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-                        Log.d(TAG, "✅ Subscribed to " + ordersTopic);
+                        Log.d(TAG, "Subscribed to " + ordersTopic);
                     } else {
-                        Log.e(TAG, "❌ Failed to subscribe to " + ordersTopic, task.getException());
+                        Log.e(TAG, "Failed to subscribe to " + ordersTopic, task.getException());
                     }
                 });
 
-        // Subscribe to store-specific New Users topic
         FirebaseMessaging.getInstance().subscribeToTopic(usersTopic)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-                        Log.d(TAG, "✅ Subscribed to " + usersTopic);
+                        Log.d(TAG, "Subscribed to " + usersTopic);
                     }
                 });
 
-        // Cleanup: Unsubscribe from the old global topics
         FirebaseMessaging.getInstance().unsubscribeFromTopic("admin_orders");
         FirebaseMessaging.getInstance().unsubscribeFromTopic("admin_new_users");
 
-        // 3. Log Token for Debugging
         FirebaseMessaging.getInstance().getToken()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
@@ -186,84 +196,173 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
                 });
     }
 
+    private void setupRecyclerView() {
+        headerAdapter = new HomeHeaderAdapter(this);
+        catalogueAdapter = new CatalogueAdapter(this);
+        emptyAdapter = new HomeEmptyAdapter(this);
+
+        ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, catalogueAdapter, emptyAdapter);
+        binding.homeRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        binding.homeRecyclerView.setAdapter(concatAdapter);
+
+        binding.homeRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 6 && binding.fabAddCategory.isExtended()) {
+                    binding.fabAddCategory.shrink();
+                } else if (dy < -6 && !binding.fabAddCategory.isExtended()) {
+                    binding.fabAddCategory.extend();
+                }
+            }
+        });
+    }
+
+    private void setupSwipeRefresh() {
+        int primaryColor = MaterialColors.getColor(
+                binding.swipeRefresh,
+                androidx.appcompat.R.attr.colorPrimary,
+                ContextCompat.getColor(this, R.color.md_theme_primary)
+        );
+        binding.swipeRefresh.setColorSchemeColors(primaryColor);
+        binding.swipeRefresh.setOnRefreshListener(this::refreshDashboard);
+    }
+
+    private void refreshDashboard() {
+        currentAccount = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentAccount == null || currentAccount.getUid() == null) {
+            isRefreshingProfile = false;
+            isRefreshingOrders = false;
+            isRefreshingCatalogues = false;
+            binding.swipeRefresh.setRefreshing(false);
+            signOutAndGoToLogin();
+            return;
+        }
+
+        isRefreshingProfile = true;
+        isRefreshingOrders = true;
+        isRefreshingCatalogues = true;
+
+        updateProfileUI(currentAccount);
+        attachOrderCountListener();
+
+        detachCatalogueListener();
+        attachCatalogueListener();
+
+        detachRequestCountListener();
+        attachRequestCountListener();
+    }
+
+    private void updateSwipeRefreshState() {
+        if (!isRefreshingProfile && !isRefreshingOrders && !isRefreshingCatalogues && binding != null) {
+            binding.swipeRefresh.setRefreshing(false);
+        }
+    }
+
     private void setupClickListeners() {
-        binding.fabAddCategory.setOnClickListener(view -> {
-            Intent intent = new Intent(HomeActivity.this, AddCatalogueActivity.class);
-            startActivity(intent);
-        });
+        binding.fabAddCategory.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, AddCatalogueActivity.class)));
 
-        binding.ordersCard.setOnClickListener(view -> {
-            Intent intent = new Intent(HomeActivity.this, OrdersActivity.class);
-            startActivity(intent);
-        });
+        binding.profileIcon.setOnClickListener(v ->
+                startActivity(new Intent(HomeActivity.this, ProfileActivity.class)));
 
-        binding.requestsCard.setOnClickListener(view -> {
-            Intent intent = new Intent(HomeActivity.this, UserRequestsActivity.class);
-            startActivity(intent);
-        });
+        binding.previewIcon.setOnClickListener(v -> openStorefrontPreview());
+        binding.moreActionsButton.setOnClickListener(v -> showOverflowBottomSheet());
+        binding.filterIcon.setOnClickListener(v -> showFilterBottomSheet());
+        binding.clearSearchButton.setOnClickListener(v -> binding.searchInput.setText(""));
+    }
 
-        binding.analyticsCard.setOnClickListener(view -> {
-            Intent intent = new Intent(HomeActivity.this, AnalyticsActivity.class);
-            startActivity(intent);
-        });
+    private void setupSearchInput() {
+        binding.searchInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
 
-        binding.paymentAdminCard.setOnClickListener(view -> {
-            openPaymentAdmin();
-        });
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                currentQuery = s == null ? "" : s.toString();
+                binding.clearSearchButton.setVisibility(
+                        currentQuery.trim().isEmpty() ? View.GONE : View.VISIBLE
+                );
+                applyCatalogueFilterAndSort();
+            }
 
-        binding.rewardClaimsCard.setOnClickListener(view -> {
-            Intent intent = new Intent(HomeActivity.this, RewardClaimRequestsActivity.class);
-            startActivity(intent);
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
         });
+    }
 
-        binding.profileIcon.setOnClickListener(view -> {
-            Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
-            startActivity(intent);
-        });
+    private void applyCatalogueFilterAndSort() {
+        List<Catalogue> filtered = CatalogueFilterHelper.filterAndSort(
+                allCatalogues,
+                currentQuery,
+                currentSortOrder
+        );
+        catalogueAdapter.submitCatalogues(filtered);
 
-        binding.logoutIcon.setOnClickListener(view -> showSignOutConfirmationDialog());
-        binding.previewIcon.setOnClickListener(view -> openStorefrontPreview());
-        binding.shareIcon.setOnClickListener(view -> shareStoreUrl());
-        binding.shareStoreBanner.setOnClickListener(view -> {
-            view.animate()
-                    .scaleX(0.985f)
-                    .scaleY(0.985f)
-                    .setDuration(90)
-                    .withEndAction(() -> view.animate().scaleX(1f).scaleY(1f).setDuration(90).start())
-                    .start();
-            shareStoreUrl();
-        });
+        boolean hasActiveFilter = !currentQuery.trim().isEmpty()
+                || currentSortOrder != CatalogueFilterHelper.SortOrder.NEWEST;
+        String subtitle = getString(
+                R.string.home_categories_subtitle_format,
+                filtered.size(),
+                getSortLabel(currentSortOrder)
+        );
+        headerAdapter.setCategoriesHeaderState(subtitle, hasActiveFilter);
 
-        binding.viewAllText.setOnClickListener(v -> {
-            v.animate().alpha(0.75f).setDuration(70)
-                    .withEndAction(() -> v.animate().alpha(1f).setDuration(70).start())
-                    .start();
-            binding.categoriesRecyclerView.smoothScrollToPosition(0);
-        });
+        boolean isEmpty = filtered.isEmpty();
+        boolean isFilteredEmpty = isEmpty && !allCatalogues.isEmpty();
+        emptyAdapter.updateState(isEmpty, isFilteredEmpty);
+    }
+
+    private String getSortLabel(CatalogueFilterHelper.SortOrder sortOrder) {
+        if (sortOrder == null) {
+            return getString(R.string.home_sort_newest);
+        }
+        switch (sortOrder) {
+            case OLDEST:
+                return getString(R.string.home_sort_oldest);
+            case NAME_ASC:
+                return getString(R.string.home_sort_name_asc);
+            case NAME_DESC:
+                return getString(R.string.home_sort_name_desc);
+            case NEWEST:
+            default:
+                return getString(R.string.home_sort_newest);
+        }
     }
 
     private void shareStoreUrl() {
         if (currentStoreHandle == null || currentStoreHandle.isEmpty()) {
-            Toast.makeText(this, "Store handle not configured. Set it in Profile settings.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.home_store_handle_missing_share, Toast.LENGTH_SHORT).show();
             return;
         }
         String url = "https://" + currentStoreHandle + "." + BuildConfig.STOREFRONT_BASE_DOMAIN;
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType("text/plain");
-        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Check out my store!");
-        shareIntent.putExtra(Intent.EXTRA_TEXT, "Check out my store on Vyparsetu! \n" + url);
-        startActivity(Intent.createChooser(shareIntent, "Share your store via"));
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.home_share_subject));
+        shareIntent.putExtra(
+                Intent.EXTRA_TEXT,
+                getString(R.string.home_share_store_message, getString(R.string.app_name), url)
+        );
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.home_share_chooser_title)));
     }
 
     private void updateProfileUI(FirebaseUser account) {
-        if (account == null)
+        if (account == null) {
+            isRefreshingProfile = false;
+            updateSwipeRefreshState();
             return;
+        }
 
-        // Fetch the latest data from Firestore (Matches ProfileActivity logic)
         db.collection("users").document(account.getUid()).get()
                 .addOnSuccessListener(document -> {
+                    isRefreshingProfile = false;
+                    updateSwipeRefreshState();
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
                     if (document.exists()) {
-                        // 1. Get Name (Try Business Name -> Owner Name -> Google Name)
                         String businessName = document.getString("businessName");
                         String ownerName = document.getString("ownerName");
                         String googleName = account.getDisplayName();
@@ -273,50 +372,73 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
                         } else if (ownerName != null && !ownerName.isEmpty()) {
                             binding.profileName.setText(ownerName);
                         } else {
-                            binding.profileName.setText(googleName != null ? googleName : "Seller");
+                            binding.profileName.setText(
+                                    googleName != null && !googleName.isEmpty()
+                                            ? googleName
+                                            : getString(R.string.home_default_seller_name)
+                            );
                         }
 
-                        // 2. Get Profile Image (Try Firestore URL -> Google URL)
                         String firestoreUrl = document.getString("profileImageUrl");
-
                         if (firestoreUrl != null && !firestoreUrl.isEmpty()) {
                             loadProfileImage(firestoreUrl);
                         } else if (account.getPhotoUrl() != null) {
                             loadProfileImage(account.getPhotoUrl().toString());
-                        }
-
-                        // 3. Get Store Handle
-                        String handle = document.getString("storeHandle");
-                        if (handle != null && !handle.isEmpty()) {
-                            currentStoreHandle = handle;
-                            binding.shareStoreUrl.setText(handle + "." + BuildConfig.STOREFRONT_BASE_DOMAIN);
                         } else {
-                            currentStoreHandle = "";
+                            resetProfileImage();
                         }
 
-                        // Attach request listener and init notifications now that store handle is known
+                        String previousHandle = currentStoreHandle;
+                        String handle = document.getString("storeHandle");
+                        currentStoreHandle = (handle != null && !handle.trim().isEmpty()) ? handle.trim() : "";
+
+                        if (!currentStoreHandle.equals(previousHandle)) {
+                            detachRequestCountListener();
+                            if (currentStoreHandle.isEmpty()) {
+                                headerAdapter.setRequestsCount(getString(R.string.home_kpi_default_zero), 0);
+                            }
+                        }
+
+                        headerAdapter.setStoreHandle(currentStoreHandle);
                         initNotifications();
-                        if (requestCountListener == null) {
+                        if (requestCountListener == null && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
                             attachRequestCountListener();
                         }
                     } else {
-                        // First time login or no profile set yet, use Google defaults
-                        binding.profileName.setText(account.getDisplayName());
+                        String googleName = account.getDisplayName();
+                        binding.profileName.setText(
+                                googleName != null && !googleName.isEmpty()
+                                        ? googleName
+                                        : getString(R.string.home_default_seller_name)
+                        );
                         if (account.getPhotoUrl() != null) {
                             loadProfileImage(account.getPhotoUrl().toString());
+                        } else {
+                            resetProfileImage();
                         }
+                        currentStoreHandle = "";
+                        detachRequestCountListener();
+                        headerAdapter.setStoreHandle("");
+                        headerAdapter.setRequestsCount(getString(R.string.home_kpi_default_zero), 0);
                     }
                 })
                 .addOnFailureListener(e -> {
-                    // If fetch fails, fall back to Google defaults
+                    isRefreshingProfile = false;
+                    updateSwipeRefreshState();
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     Log.e(TAG, "Failed to fetch profile", e);
-                    binding.profileName.setText(account.getDisplayName());
+                    String googleName = account.getDisplayName();
+                    binding.profileName.setText(
+                            googleName != null && !googleName.isEmpty()
+                                    ? googleName
+                                    : getString(R.string.home_default_seller_name)
+                    );
                 });
     }
 
-    // Helper to load image with clean styling
     private void loadProfileImage(String url) {
-        // Remove tint and padding so the image looks like a proper photo
         binding.profileIcon.setImageTintList(null);
         binding.profileIcon.setPadding(0, 0, 0, 0);
 
@@ -327,19 +449,26 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
                 .into(binding.profileIcon);
     }
 
+    private void resetProfileImage() {
+        Glide.with(this).clear(binding.profileIcon);
+        binding.profileIcon.setImageResource(R.drawable.ic_person);
+        binding.profileIcon.setImageTintList(
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.md_theme_onPrimary))
+        );
+        int paddingPx = Math.round(12 * getResources().getDisplayMetrics().density);
+        binding.profileIcon.setPadding(paddingPx, paddingPx, paddingPx, paddingPx);
+    }
+
     @Override
     protected void onStart() {
         super.onStart();
-        // Check for signed-in user EVERY time the activity starts to ensure security
         currentAccount = FirebaseAuth.getInstance().getCurrentUser();
         if (currentAccount == null) {
             Log.w(TAG, "User not signed in onStart, redirecting to login.");
             signOutAndGoToLogin();
         } else {
             Log.d(TAG, "User " + currentAccount.getEmail() + " signed in. Loading data.");
-
             updateProfileUI(currentAccount);
-            // Attach all listeners to fetch live data
             attachCatalogueListener();
             attachOrderCountListener();
             attachRequestCountListener();
@@ -349,24 +478,23 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
     @Override
     protected void onStop() {
         super.onStop();
-        // Detach all listeners when the activity is no longer visible to save
-        // battery/data
         detachCatalogueListener();
-        detachOrderCountListener();
         detachRequestCountListener();
+        isRefreshingProfile = false;
+        isRefreshingOrders = false;
+        isRefreshingCatalogues = false;
+        if (binding != null) {
+            binding.swipeRefresh.setRefreshing(false);
+        }
     }
 
-    private void setupRecyclerView() {
-        catalogueList = new ArrayList<>();
-        adapter = new CatalogueAdapter(catalogueList, this);
-        binding.categoriesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
-        binding.categoriesRecyclerView.setHasFixedSize(true);
-        binding.categoriesRecyclerView.setAdapter(adapter);
-    }
-
-    // --- LISTENER 1: CATALOGUES ---
     private void attachCatalogueListener() {
-        if (currentAccount != null && currentAccount.getUid() != null && catalogueListener == null) {
+        if (currentAccount == null || currentAccount.getUid() == null) {
+            isRefreshingCatalogues = false;
+            updateSwipeRefreshState();
+            return;
+        }
+        if (catalogueListener == null) {
             String userId = currentAccount.getUid();
             Log.d(TAG, "Attaching catalogue listener for userId: " + userId);
 
@@ -375,54 +503,66 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
                     .orderBy("createdAt", Query.Direction.DESCENDING);
 
             catalogueListener = query.addSnapshotListener((snapshots, e) -> {
+                isRefreshingCatalogues = false;
+                updateSwipeRefreshState();
+
                 if (e != null) {
                     Log.w(TAG, "Catalogue listen failed.", e);
                     return;
                 }
 
-                catalogueList.clear();
+                allCatalogues.clear();
                 if (snapshots != null) {
-                    catalogueList.addAll(snapshots.toObjects(Catalogue.class));
-                    binding.totalCategoriesText.setText(String.valueOf(snapshots.size()));
-                }
-                adapter.notifyDataSetChanged();
-
-                if (catalogueList.isEmpty()) {
-                    binding.emptyViewContainer.setVisibility(View.VISIBLE);
-                    binding.categoriesRecyclerView.setVisibility(View.GONE);
+                    allCatalogues.addAll(snapshots.toObjects(Catalogue.class));
+                    headerAdapter.setCategoriesCount(snapshots.size());
                 } else {
-                    binding.emptyViewContainer.setVisibility(View.GONE);
-                    binding.categoriesRecyclerView.setVisibility(View.VISIBLE);
+                    headerAdapter.setCategoriesCount(0);
                 }
+                applyCatalogueFilterAndSort();
             });
+        } else {
+            isRefreshingCatalogues = false;
+            updateSwipeRefreshState();
         }
     }
 
     private void attachOrderCountListener() {
-        if (currentAccount != null && currentAccount.getUid() != null) {
-            String userId = currentAccount.getUid();
-            db.collectionGroup("orders")
-                    .whereEqualTo("sellerId", userId)
-                    .count()
-                    .get(com.google.firebase.firestore.AggregateSource.SERVER)
-                    .addOnSuccessListener(snapshot -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        binding.totalOrdersText.setText(String.valueOf(snapshot.getCount()));
-                    })
-                    .addOnFailureListener(e -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        Log.e(TAG, "Order count query failed.", e);
-                        if (e instanceof FirebaseFirestoreException
-                                && ((FirebaseFirestoreException) e).getCode() == FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
-                            binding.totalOrdersText.setText("!");
-                        } else {
-                            binding.totalOrdersText.setText("0");
-                        }
-                    });
+        if (currentAccount == null || currentAccount.getUid() == null) {
+            isRefreshingOrders = false;
+            updateSwipeRefreshState();
+            return;
         }
+
+        String userId = currentAccount.getUid();
+        db.collectionGroup("orders")
+                .whereEqualTo("sellerId", userId)
+                .count()
+                .get(AggregateSource.SERVER)
+                .addOnSuccessListener(snapshot -> {
+                    isRefreshingOrders = false;
+                    updateSwipeRefreshState();
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    headerAdapter.setOrdersCountText(String.valueOf(snapshot.getCount()));
+                })
+                .addOnFailureListener(e -> {
+                    isRefreshingOrders = false;
+                    updateSwipeRefreshState();
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    Log.e(TAG, "Order count query failed.", e);
+                    if (e instanceof FirebaseFirestoreException
+                            && ((FirebaseFirestoreException) e).getCode()
+                            == FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
+                        headerAdapter.setOrdersCountText(getString(R.string.home_kpi_error_bang));
+                    } else {
+                        headerAdapter.setOrdersCountText(getString(R.string.home_kpi_default_zero));
+                    }
+                });
     }
 
-    // --- LISTENER 3: PENDING REQUESTS ---
     private void attachRequestCountListener() {
         if (requestCountListener == null && currentStoreHandle != null && !currentStoreHandle.isEmpty()) {
             requestCountListener = db.collection("store_access_requests")
@@ -430,36 +570,27 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
                     .addSnapshotListener((snapshots, e) -> {
                         if (e != null) {
                             Log.w(TAG, "Request count listen failed.", e);
-                            binding.totalRequestsText.setText("-");
+                            headerAdapter.setRequestsCount(getString(R.string.home_kpi_unavailable), 0);
                             return;
                         }
 
                         int pendingCount = 0;
                         if (snapshots != null) {
-                            // Filter pending requests in-memory to avoid needing a composite index
                             for (DocumentSnapshot doc : snapshots) {
                                 if ("pending".equals(doc.getString("status"))) {
                                     pendingCount++;
                                 }
                             }
                         }
-                        binding.totalRequestsText.setText(String.valueOf(pendingCount));
+                        headerAdapter.setRequestsCount(String.valueOf(pendingCount), pendingCount);
                     });
         }
     }
 
-    // --- DETACH METHODS ---
     private void detachCatalogueListener() {
         if (catalogueListener != null) {
             catalogueListener.remove();
             catalogueListener = null;
-        }
-    }
-
-    private void detachOrderCountListener() {
-        if (orderCountListener != null) {
-            orderCountListener.remove();
-            orderCountListener = null;
         }
     }
 
@@ -470,7 +601,6 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
         }
     }
 
-    // --- NAVIGATION ---
     @Override
     public void onCatalogueClick(Catalogue catalogue) {
         Intent intent = new Intent(this, CatalogueDetailActivity.class);
@@ -482,24 +612,110 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
 
     @Override
     public void onOptionsClick(Catalogue catalogue, View anchor) {
-        androidx.appcompat.widget.PopupMenu popup = new androidx.appcompat.widget.PopupMenu(this, anchor);
-        popup.getMenu().add("Delete Catalogue");
-        popup.setOnMenuItemClickListener(item -> {
-            if (item.getTitle().equals("Delete Catalogue")) {
-                showDeleteCatalogueConfirmation(catalogue);
-            }
-            return true;
+        showCatalogueActionsBottomSheet(catalogue);
+    }
+
+    private void showCatalogueActionsBottomSheet(Catalogue catalogue) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        BottomSheetCatalogueActionsBinding sheetBinding =
+                BottomSheetCatalogueActionsBinding.inflate(getLayoutInflater());
+        dialog.setContentView(sheetBinding.getRoot());
+
+        String title = catalogue.getName();
+        if (title != null && !title.trim().isEmpty()) {
+            sheetBinding.sheetCategoryTitle.setText(title);
+        } else {
+            sheetBinding.sheetCategoryTitle.setText(R.string.home_category_actions_title);
+        }
+
+        sheetBinding.actionOpenCategory.setOnClickListener(v -> {
+            dialog.dismiss();
+            onCatalogueClick(catalogue);
         });
-        popup.show();
+
+        sheetBinding.actionDeleteCategory.setOnClickListener(v -> {
+            dialog.dismiss();
+            showDeleteCatalogueConfirmation(catalogue);
+        });
+
+        dialog.show();
+    }
+
+    private void showFilterBottomSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        BottomSheetHomeFilterBinding sheetBinding =
+                BottomSheetHomeFilterBinding.inflate(getLayoutInflater());
+        dialog.setContentView(sheetBinding.getRoot());
+
+        switch (currentSortOrder) {
+            case OLDEST:
+                sheetBinding.radioSortOldest.setChecked(true);
+                break;
+            case NAME_ASC:
+                sheetBinding.radioSortNameAsc.setChecked(true);
+                break;
+            case NAME_DESC:
+                sheetBinding.radioSortNameDesc.setChecked(true);
+                break;
+            case NEWEST:
+            default:
+                sheetBinding.radioSortNewest.setChecked(true);
+                break;
+        }
+
+        sheetBinding.sortRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == R.id.radio_sort_oldest) {
+                currentSortOrder = CatalogueFilterHelper.SortOrder.OLDEST;
+            } else if (checkedId == R.id.radio_sort_name_asc) {
+                currentSortOrder = CatalogueFilterHelper.SortOrder.NAME_ASC;
+            } else if (checkedId == R.id.radio_sort_name_desc) {
+                currentSortOrder = CatalogueFilterHelper.SortOrder.NAME_DESC;
+            } else {
+                currentSortOrder = CatalogueFilterHelper.SortOrder.NEWEST;
+            }
+            applyCatalogueFilterAndSort();
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    private void showOverflowBottomSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        BottomSheetHomeOverflowBinding sheetBinding =
+                BottomSheetHomeOverflowBinding.inflate(getLayoutInflater());
+        dialog.setContentView(sheetBinding.getRoot());
+
+        sheetBinding.actionShareStore.setOnClickListener(v -> {
+            dialog.dismiss();
+            shareStoreUrl();
+        });
+
+        sheetBinding.actionPaymentAdmin.setOnClickListener(v -> {
+            dialog.dismiss();
+            openPaymentAdmin();
+        });
+
+        sheetBinding.actionRewardsConfig.setOnClickListener(v -> {
+            dialog.dismiss();
+            startActivity(new Intent(HomeActivity.this, RewardsConfigActivity.class));
+        });
+
+        sheetBinding.actionSignOut.setOnClickListener(v -> {
+            dialog.dismiss();
+            showSignOutConfirmationDialog();
+        });
+
+        dialog.show();
     }
 
     private void showDeleteCatalogueConfirmation(Catalogue catalogue) {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Delete Catalogue")
-                .setMessage(
-                        "Are you sure you want to delete '" + catalogue.getName() + "'? This action cannot be undone.")
-                .setPositiveButton("Delete", (dialog, which) -> deleteCatalogue(catalogue))
-                .setNegativeButton("Cancel", null)
+        String name = catalogue.getName() != null ? catalogue.getName() : "";
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.home_delete_category_title)
+                .setMessage(getString(R.string.home_delete_category_message, name))
+                .setPositiveButton(R.string.action_delete, (dialog, which) -> deleteCatalogue(catalogue))
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 
@@ -507,80 +723,67 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
         String catId = catalogue.getId();
         db.collection("products").whereEqualTo("catalogueId", catId).get()
                 .addOnSuccessListener(productsSnap -> {
-                    com.google.firebase.firestore.WriteBatch batch = db.batch();
-                    for (com.google.firebase.firestore.DocumentSnapshot doc : productsSnap.getDocuments()) {
+                    WriteBatch batch = db.batch();
+                    for (DocumentSnapshot doc : productsSnap.getDocuments()) {
                         batch.delete(doc.getReference());
                     }
                     batch.delete(db.collection("catalogues").document(catId));
                     batch.commit()
-                            .addOnSuccessListener(aVoid -> Toast.makeText(this, "Catalogue and products deleted", Toast.LENGTH_SHORT).show())
+                            .addOnSuccessListener(aVoid -> Toast.makeText(
+                                    this,
+                                    R.string.home_delete_category_success,
+                                    Toast.LENGTH_SHORT
+                            ).show())
                             .addOnFailureListener(e -> {
-                                Toast.makeText(this, "Failed to delete catalogue", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(
+                                        this,
+                                        R.string.home_delete_category_error,
+                                        Toast.LENGTH_SHORT
+                                ).show();
                                 Log.e(TAG, "Error deleting catalogue", e);
                             });
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Failed to delete catalogue", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.home_delete_category_error, Toast.LENGTH_SHORT).show();
                     Log.e(TAG, "Error querying catalogue products", e);
                 });
     }
 
-    // --- MENU & SIGN OUT ---
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.main_menu, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_payment_admin) {
-            openPaymentAdmin();
-            return true;
-        }
-        if (item.getItemId() == R.id.action_sign_out) {
-            signOutAndGoToLogin();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
     private void openPaymentAdmin() {
         if (currentStoreHandle == null || currentStoreHandle.trim().isEmpty()) {
-            Toast.makeText(this, "Set your Store Link Prefix in Profile first.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.home_store_handle_missing_payments, Toast.LENGTH_LONG).show();
             return;
         }
         Intent intent = new Intent(this, PaymentAdminActivity.class);
-        intent.putExtra("STORE_HANDLE", currentStoreHandle.trim().toLowerCase());
+        intent.putExtra("STORE_HANDLE", currentStoreHandle.trim().toLowerCase(Locale.ROOT));
         startActivity(intent);
     }
 
     private void openStorefrontPreview() {
-        if (currentStoreHandle.isEmpty()) {
-            Toast.makeText(this, "Please set your Store Link Prefix in Profile first.", Toast.LENGTH_LONG).show();
+        if (currentStoreHandle == null || currentStoreHandle.isEmpty()) {
+            Toast.makeText(this, R.string.home_store_handle_missing_preview, Toast.LENGTH_LONG).show();
             return;
         }
         String url = "https://" + currentStoreHandle + "." + BuildConfig.STOREFRONT_BASE_DOMAIN;
         try {
-            Intent browserIntent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+            Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             startActivity(browserIntent);
         } catch (Exception e) {
-            Toast.makeText(this, "No browser app found.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.home_no_browser_found, Toast.LENGTH_SHORT).show();
         }
     }
 
     private void showSignOutConfirmationDialog() {
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Sign Out")
-                .setMessage("Are you sure you want to sign out?")
-                .setPositiveButton("Sign Out", (dialog, which) -> signOutAndGoToLogin())
-                .setNegativeButton("Cancel", null)
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.home_sign_out_title)
+                .setMessage(R.string.home_sign_out_message)
+                .setPositiveButton(R.string.home_overflow_sign_out, (dialog, which) -> signOutAndGoToLogin())
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 
     private void signOutAndGoToLogin() {
         detachCatalogueListener();
-        detachOrderCountListener();
         detachRequestCountListener();
 
         if (currentStoreHandle != null && !currentStoreHandle.isEmpty()) {
@@ -599,11 +802,86 @@ public class HomeActivity extends AppCompatActivity implements CatalogueAdapter.
 
         FirebaseAuth.getInstance().signOut();
         SessionManager.getInstance().clear();
-        Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.home_signed_out_toast, Toast.LENGTH_SHORT).show();
 
         Intent intent = new Intent(HomeActivity.this, SignInActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
+    }
+
+    // --- HomeHeaderAdapter.OnHeaderActionListener ---
+
+    @Override
+    public void onCategoriesCardClick() {
+        if (catalogueAdapter.getItemCount() > 0) {
+            binding.homeRecyclerView.smoothScrollToPosition(1);
+        }
+    }
+
+    @Override
+    public void onOrdersCardClick() {
+        startActivity(new Intent(this, OrdersActivity.class));
+    }
+
+    @Override
+    public void onRequestsCardClick() {
+        startActivity(new Intent(this, UserRequestsActivity.class));
+    }
+
+    @Override
+    public void onAnalyticsCardClick() {
+        startActivity(new Intent(this, AnalyticsActivity.class));
+    }
+
+    @Override
+    public void onPaymentAdminCardClick() {
+        openPaymentAdmin();
+    }
+
+    @Override
+    public void onRewardClaimsCardClick() {
+        startActivity(new Intent(this, RewardClaimRequestsActivity.class));
+    }
+
+    @Override
+    public void onShareStoreBannerClick() {
+        if (currentStoreHandle == null || currentStoreHandle.isEmpty()) {
+            startActivity(new Intent(this, EditProfileActivity.class));
+        } else {
+            shareStoreUrl();
+        }
+    }
+
+    @Override
+    public void onCopyStoreLinkClick() {
+        if (currentStoreHandle == null || currentStoreHandle.isEmpty()) {
+            startActivity(new Intent(this, EditProfileActivity.class));
+            return;
+        }
+        String url = "https://" + currentStoreHandle + "." + BuildConfig.STOREFRONT_BASE_DOMAIN;
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("store_url", url));
+            Toast.makeText(this, R.string.home_store_link_copied, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    public void onResetFilterClick() {
+        currentQuery = "";
+        currentSortOrder = CatalogueFilterHelper.SortOrder.NEWEST;
+        if (binding.searchInput.getText() != null && binding.searchInput.getText().length() > 0) {
+            binding.searchInput.setText("");
+        } else {
+            applyCatalogueFilterAndSort();
+        }
+    }
+
+    // --- HomeEmptyAdapter.OnEmptyActionListener ---
+
+    @Override
+    public void onNewCategoryClick() {
+        startActivity(new Intent(this, AddCatalogueActivity.class));
     }
 }

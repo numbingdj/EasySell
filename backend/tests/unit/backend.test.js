@@ -5,7 +5,8 @@ const { toPaise, fromPaise, isPositiveFiniteRupees, isWholeRupees } = require('.
 const { sendError, buildError } = require('../../src/constants/paymentErrors');
 const { pickRandomAvailableSuffix, suffixToDocId } = require('../../src/services/suffixEngineService');
 const { validatePaymentProofUrl, validateUtr } = require('../../src/services/utrService');
-const { areVariantsEqual, resolveUnitPrice } = require('../../src/services/storefrontOrderService');
+const { areVariantsEqual, resolveUnitPrice, assertStorefrontBuyerAccess } = require('../../src/services/storefrontOrderService');
+const { buildStoreDoc, normalizeStoreMode } = require('../../src/services/userClaimsService');
 const requireRole = require('../../src/middleware/requireRole');
 const requireStoreScope = require('../../src/middleware/requireStoreScope');
 const { isOriginAllowed } = require('../../src/app');
@@ -146,7 +147,7 @@ test('requireRole enforces buyer vs admin separation', () => {
 
 test('CORS allowlist accepts configured origins, Vercel deployment origins, and storefront subdomains, rejects unknown origins', () => {
   assert.equal(isOriginAllowed('http://localhost:3000'), true);
-  assert.equal(isOriginAllowed('https://mystore.store.bydj.dev'), true);
+  assert.equal(isOriginAllowed('https://mystore.store.mmproperty.in'), true);
   assert.equal(isOriginAllowed('https://evil.example.com'), false);
 
   const prevVercelUrl = process.env.VERCEL_URL;
@@ -161,4 +162,87 @@ test('CORS allowlist accepts configured origins, Vercel deployment origins, and 
       process.env.VERCEL_URL = prevVercelUrl;
     }
   }
+});
+
+test('buildStoreDoc normalizes private storeMode and projects public store metadata', () => {
+  assert.equal(normalizeStoreMode('PRIVATE'), 'private');
+  assert.equal(normalizeStoreMode('unknown', 'public'), 'public');
+
+  const doc = buildStoreDoc({
+    uid: 'seller_1',
+    scoped: 'myshop',
+    userData: {
+      businessName: 'My Shop LLP',
+      storeMode: 'public',
+      requestProductEnabled: false,
+      phone: '9999988888',
+    },
+    publicStoreMeta: {
+      storeMode: 'private',
+      requestProductEnabled: true,
+      rewardsPointsPerRupee: 2,
+    },
+  });
+
+  assert.equal(doc.ownerUid, 'seller_1');
+  assert.equal(doc.storeHandle, 'myshop');
+  assert.equal(doc.storeMode, 'private');
+  assert.equal(doc.businessName, 'My Shop LLP');
+  assert.equal(doc.storeName, 'My Shop LLP');
+  assert.equal(doc.requestProductEnabled, true);
+  assert.equal(doc.rewardsPointsPerRupee, 2);
+  assert.equal(doc.contactPhone, '9999988888');
+});
+
+test('assertStorefrontBuyerAccess blocks unapproved buyers on private stores and allows approved/public', async () => {
+  const makeMockDb = (docMap) => ({
+    collection: () => ({
+      doc: (id) => ({
+        get: async () => (
+          docMap[id]
+            ? { exists: true, data: () => docMap[id] }
+            : { exists: false, data: () => null }
+        ),
+      }),
+    }),
+  });
+
+  const mockDb = makeMockDb({
+    buyer_pending_myshop: { status: 'pending' },
+    buyer_approved_myshop: { status: 'approved' },
+  });
+
+  await assert.doesNotReject(() => assertStorefrontBuyerAccess({
+    db: mockDb,
+    sellerData: { storeMode: 'public' },
+    buyerId: 'any_buyer',
+    storeHandle: 'myshop',
+  }));
+
+  await assert.rejects(
+    () => assertStorefrontBuyerAccess({
+      db: mockDb,
+      sellerData: { storeMode: 'private' },
+      buyerId: 'buyer_pending',
+      storeHandle: 'myshop',
+    }),
+    (err) => err?.code === 'FORBIDDEN'
+  );
+
+  await assert.rejects(
+    () => assertStorefrontBuyerAccess({
+      db: mockDb,
+      sellerData: { storeMode: 'private' },
+      buyerId: 'missing_buyer',
+      storeHandle: 'myshop',
+    }),
+    (err) => err?.code === 'FORBIDDEN'
+  );
+
+  await assert.doesNotReject(() => assertStorefrontBuyerAccess({
+    db: mockDb,
+    sellerData: { storeMode: 'private' },
+    buyerId: 'buyer_approved',
+    storeHandle: 'myshop',
+  }));
 });

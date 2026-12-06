@@ -3,40 +3,47 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/background">
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/surface"
-        android:elevation="2dp"
-        app:title="Collection Accounts"
-        app:titleTextColor="@color/text_primary"
-        app:navigationIconTint="@color/text_primary" />
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceContainerLowest"
+        app:elevation="0dp"
+        app:liftOnScroll="true">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:title="@string/payment_admin_title"
+            app:titleTextColor="?attr/colorOnSurface" />
+    </com.google.android.material.appbar.AppBarLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingEnd="16dp"
         android:paddingTop="10dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="4dp">
 
         <TextView
             android:id="@+id/textChipPendingCount"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginEnd="6dp"
+            android:layout_weight="1"
             android:background="@drawable/bg_chip_orange"
             android:gravity="center"
             android:paddingHorizontal="10dp"
             android:paddingVertical="6dp"
-            android:text="Pending 0"
-            android:textColor="@color/warning"
+            android:text="@string/payment_chip_pending_default"
+            android:textColor="?attr/colorOnWarningContainer"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -44,14 +51,14 @@
             android:id="@+id/textChipReviewCount"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginEnd="6dp"
+            android:layout_weight="1"
             android:background="@drawable/bg_chip_blue"
             android:gravity="center"
             android:paddingHorizontal="10dp"
             android:paddingVertical="6dp"
-            android:text="Review 0"
-            android:textColor="@color/info"
+            android:text="@string/payment_chip_review_default"
+            android:textColor="?attr/colorOnInfoContainer"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -64,8 +71,8 @@
             android:gravity="center"
             android:paddingHorizontal="10dp"
             android:paddingVertical="6dp"
-            android:text="History 0"
-            android:textColor="@color/success"
+            android:text="@string/payment_chip_history_default"
+            android:textColor="?attr/colorOnTertiaryContainer"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -76,7 +83,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="8dp"
-        android:background="@color/warning_bg"
+        android:background="?attr/colorWarningContainer"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
@@ -93,8 +100,8 @@
                 android:id="@+id/textSyncStateTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Realtime paused"
-                android:textColor="@color/warning"
+                android:text="@string/payment_sync_paused_title"
+                android:textColor="?attr/colorOnWarningContainer"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -103,28 +110,35 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Live updates are unavailable right now."
-                android:textColor="@color/text_secondary"
+                android:text="@string/payment_sync_paused_subtitle"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonRetrySync"
             style="@style/ButtonSecondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Retry"
-            android:textAllCaps="false" />
+            android:text="@string/action_retry" />
     </LinearLayout>
 
-    <Spinner
-        android:id="@+id/spinnerHistoryFilter"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/historyFilterLayout"
+        style="@style/TextInputLayout.ExposedDropdownMenu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_chip_gray"
-        android:visibility="gone" />
+        android:hint="@string/payment_history_filter_hint"
+        android:visibility="gone">
+
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+            android:id="@+id/spinnerHistoryFilter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="none" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout
         android:id="@+id/layoutBucketLedgerControls"
@@ -136,12 +150,12 @@
         android:paddingTop="12dp"
         android:visibility="gone">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonCreateBucket"
             style="@style/ButtonPrimary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Add Collection Account" />
+            android:text="@string/payment_action_add_bucket" />
     </LinearLayout>
 
     <ProgressBar
@@ -168,8 +182,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="No items"
-            android:textColor="@color/text_primary"
+            android:text="@string/payment_empty_default_title"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -179,18 +193,17 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="Pull down to refresh."
-            android:textColor="@color/text_secondary"
+            android:text="@string/payment_empty_default_hint"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="13sp" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonEmptyAction"
             style="@style/ButtonSecondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Retry"
-            android:textAllCaps="false"
+            android:text="@string/action_retry"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -204,44 +217,50 @@
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
             android:paddingHorizontal="12dp"
             android:paddingTop="12dp"
-            android:paddingBottom="8dp"
-            android:clipToPadding="false" />
+            android:paddingBottom="8dp" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutlineVariant" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceContainerLowest"
         android:gravity="end"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
         android:paddingTop="8dp"
-        android:paddingBottom="12dp"
-        android:background="@color/surface">
+        android:paddingBottom="8dp">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonRefresh"
             style="@style/ButtonSecondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Refresh" />
+            android:text="@string/payment_action_refresh" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonLoadMore"
             style="@style/ButtonTertiary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="Load More"
+            android:text="@string/payment_action_load_more"
             android:visibility="gone" />
     </LinearLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavigation"
+        style="@style/Widget.Material3.BottomNavigationView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
+        android:background="?attr/colorSurfaceContainer"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/payment_admin_bottom_nav" />
 

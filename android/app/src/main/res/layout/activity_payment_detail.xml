@@ -3,16 +3,25 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/background">
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/surface"
-        app:titleTextColor="@color/text_primary"
-        app:navigationIconTint="@color/text_primary" />
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceContainerLowest"
+        app:elevation="0dp"
+        app:liftOnScroll="true">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:title="@string/payment_detail_title"
+            app:titleTextColor="?attr/colorOnSurface" />
+    </com.google.android.material.appbar.AppBarLayout>
 
     <ProgressBar
         android:id="@+id/progressBar"
@@ -27,6 +36,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:visibility="gone">
 
         <LinearLayout
@@ -34,20 +44,16 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingEnd="16dp"
             android:paddingTop="16dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
             <!-- Payment Details Card -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/border"
-                app:strokeWidth="1dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -58,8 +64,8 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -71,17 +77,17 @@
                                 android:id="@+id/textOrderId"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Order ID"
-                                android:textStyle="bold"
-                                android:textColor="@color/text_primary"
-                                android:textSize="16sp" />
+                                android:text="@string/payment_detail_order_id_label"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:text="Payment Details"
-                                android:textColor="@color/text_tertiary"
+                                android:text="@string/payment_detail_title"
+                                android:textColor="?attr/colorOnSurfaceVariant"
                                 android:textSize="12sp" />
                         </LinearLayout>
 
@@ -90,11 +96,13 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
-                            android:textColor="@color/text_on_primary"
-                            android:textStyle="bold"
+                            android:textColor="@color/md_theme_onPrimary"
                             android:textSize="12sp"
-                            app:chipBackgroundColor="@color/info"
-                            app:chipCornerRadius="4dp" />
+                            android:textStyle="bold"
+                            app:chipBackgroundColor="?attr/colorInfo"
+                            app:chipCornerRadius="@dimen/radius_md"
+                            app:chipStrokeWidth="0dp"
+                            app:ensureMinTouchTargetSize="false" />
                     </LinearLayout>
 
                     <View
@@ -102,47 +110,47 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="12dp"
                         android:layout_marginBottom="12dp"
-                        android:background="@color/border" />
+                        android:background="?attr/colorOutlineVariant" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:gravity="start">
+                        android:gravity="start"
+                        android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/textAmount"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Amount: ₹0.00 | Collect: ₹0.00"
-                            android:textColor="@color/text_primary"
-                            android:textSize="13sp"
-                            android:layout_marginBottom="4dp" />
+                            android:layout_marginBottom="4dp"
+                            android:text="@string/payment_detail_amount_default"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="13sp" />
 
                         <TextView
                             android:id="@+id/textUtr"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Payment Reference: -"
-                            android:textColor="@color/text_primary"
-                            android:textSize="13sp"
-                            android:layout_marginBottom="4dp" />
+                            android:layout_marginBottom="4dp"
+                            android:text="@string/payment_detail_utr_default"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="13sp" />
 
                         <TextView
                             android:id="@+id/textCreatedAt"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Created: -"
-                            android:textSize="12sp"
-                            android:textColor="@color/text_tertiary" />
+                            android:text="@string/payment_detail_created_default"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/textProofLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:text="Payment Screenshot"
-                            android:textColor="@color/text_secondary"
+                            android:text="@string/payment_detail_screenshot_label"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:textSize="12sp"
                             android:visibility="gone" />
 
@@ -152,7 +160,7 @@
                             android:layout_height="220dp"
                             android:layout_marginTop="6dp"
                             android:adjustViewBounds="true"
-                            android:contentDescription="Payment proof screenshot"
+                            android:contentDescription="@string/payment_detail_cd_proof"
                             android:scaleType="centerCrop"
                             android:src="@drawable/ic_image_placeholder"
                             android:visibility="gone" />
@@ -166,39 +174,39 @@
                         android:gravity="end"
                         android:orientation="horizontal">
 
-                        <Button
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/buttonReconcile"
                             style="@style/ButtonSuccess"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Reconcile"
+                            android:text="@string/payment_action_reconcile"
                             android:visibility="gone" />
 
-                        <Button
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/buttonDispute"
                             style="@style/ButtonDanger"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="Dispute"
+                            android:text="@string/payment_action_dispute"
                             android:visibility="gone" />
 
-                        <Button
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/buttonReopen"
                             style="@style/ButtonSecondary"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="Reopen"
+                            android:text="@string/payment_action_reopen"
                             android:visibility="gone" />
 
-                        <Button
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/buttonUnresolve"
                             style="@style/ButtonSecondary"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:text="Unresolve"
+                            android:text="@string/payment_action_unresolve"
                             android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
@@ -207,14 +215,10 @@
             <!-- Collection Account Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/bucketCard"
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/border"
-                app:strokeWidth="1dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -226,18 +230,18 @@
                         android:id="@+id/textBucketName"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Collection Account"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary"
-                        android:textSize="16sp" />
+                        android:text="@string/payment_detail_bucket_title"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/textBucketUpi"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="UPI: -"
-                        android:textColor="@color/text_secondary"
+                        android:text="@string/payment_detail_bucket_upi_default"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="13sp" />
 
                     <TextView
@@ -245,8 +249,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="ID: -"
-                        android:textColor="@color/text_tertiary"
+                        android:text="@string/payment_detail_bucket_id_default"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="12sp" />
 
                     <View
@@ -254,16 +258,16 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="12dp"
                         android:layout_marginBottom="12dp"
-                        android:background="@color/border" />
+                        android:background="?attr/colorOutlineVariant" />
 
                     <TextView
                         android:id="@+id/textBucketLimits"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Limit: ₹0.00 | Reserved: ₹0.00 | Collected: ₹0.00"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        android:layout_marginBottom="8dp" />
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/payment_detail_bucket_limits_default"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="13sp" />
 
                     <ProgressBar
                         android:id="@+id/progressBucketHealth"
@@ -278,8 +282,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Health: 50% used • 50% free"
-                        android:textColor="@color/text_secondary"
+                        android:text="@string/payment_detail_bucket_health_default"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -290,36 +294,36 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:padding="16dp"
-                android:text="Collection account details unavailable"
-                android:textColor="@color/text_tertiary"
-                android:textSize="13sp"
+                android:background="@drawable/bg_chip_gray"
                 android:gravity="center"
-                android:visibility="gone"
-                android:background="@drawable/bg_chip_gray" />
+                android:padding="16dp"
+                android:text="@string/payment_detail_bucket_unavailable"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp"
+                android:visibility="gone" />
 
             <!-- Navigation Buttons -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center_horizontal">
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonViewOrder"
                     style="@style/ButtonPrimary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="View Order Details"
+                    android:text="@string/payment_detail_view_order"
                     app:icon="@drawable/ic_arrow_forward" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonViewBucket"
                     style="@style/ButtonSecondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="View Collection Account Orders"
+                    android:text="@string/payment_detail_view_bucket"
                     app:icon="@drawable/ic_arrow_forward" />
             </LinearLayout>
         </LinearLayout>
@@ -340,19 +344,19 @@
             android:id="@+id/errorTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Failed to load payment details"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
+            android:gravity="center"
+            android:text="@string/payment_detail_error_title"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="16sp"
-            android:gravity="center" />
+            android:textStyle="bold" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonRetry"
             style="@style/ButtonPrimary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Retry" />
+            android:text="@string/action_retry" />
     </LinearLayout>
 
 </LinearLayout>

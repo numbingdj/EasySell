@@ -4,178 +4,174 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="24dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Add a Reward"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="@color/black"
-        android:layout_marginBottom="4dp"/>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Create something exciting your customers can earn!"
-        android:textSize="13sp"
-        android:textColor="@color/gray_600"
-        android:layout_marginBottom="24dp"/>
-
-    <com.google.android.material.textfield.TextInputLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Reward Name"
-        app:helperText="e.g. Gift Hamper, ₹100 Off, Free Shipping, Staycation"
-        app:helperTextEnabled="true"
-        android:textColorHint="@color/gray_600"
-        app:boxStrokeColor="@color/primary"
-        app:hintTextColor="@color/primary"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-        android:layout_marginBottom="8dp">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/et_reward_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textCapWords"
-            android:singleLine="true"
-            android:maxLines="1"
-            android:imeOptions="actionNext"
-            android:textColor="@color/black"/>
-    </com.google.android.material.textfield.TextInputLayout>
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_2xl">
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Description (Optional)"
-        app:helperText="Short detail about what they get"
-        app:helperTextEnabled="true"
-        android:textColorHint="@color/gray_600"
-        app:boxStrokeColor="@color/primary"
-        app:hintTextColor="@color/primary"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-        android:layout_marginBottom="8dp">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/et_reward_description"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textMultiLine"
-            android:minLines="2"
-            android:gravity="top"
-            android:textColor="@color/black"/>
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Points required to claim"
-        app:helperText="How many points does a customer need?"
-        app:helperTextEnabled="true"
-        android:textColorHint="@color/gray_600"
-        app:boxStrokeColor="@color/primary"
-        app:hintTextColor="@color/primary"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-        android:layout_marginBottom="8dp">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/et_reward_points"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="number"
-            android:singleLine="true"
-            android:maxLines="1"
-            android:imeOptions="actionDone"
-            android:textColor="@color/black"/>
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <!-- Reward Type -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Reward Type"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:textColor="@color/gray_600"
-        android:layout_marginBottom="8dp"
-        android:layout_marginTop="4dp"/>
-
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/chip_group_type"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:singleSelection="true"
-        app:selectionRequired="true"
-        android:layout_marginBottom="8dp">
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_custom"
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="🎁 Custom"
-            style="@style/Widget.MaterialComponents.Chip.Choice"
-            android:checked="true"/>
+            android:layout_marginBottom="@dimen/spacing_xs"
+            android:text="@string/rewards_dialog_title"
+            android:textAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
+            android:textColor="?attr/colorOnSurface"
+            android:textStyle="bold" />
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_percent_off"
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="💰 % Off"
-            style="@style/Widget.MaterialComponents.Chip.Choice"/>
+            android:layout_marginBottom="@dimen/spacing_2xl"
+            android:text="@string/rewards_dialog_subtitle"
+            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_flat_off"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="💵 ₹ Off"
-            style="@style/Widget.MaterialComponents.Chip.Choice"/>
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chip_free_shipping"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🚚 Free Shipping"
-            style="@style/Widget.MaterialComponents.Chip.Choice"/>
-    </com.google.android.material.chip.ChipGroup>
-
-    <!-- Value field (only for % off and ₹ off) -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/til_reward_value"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Discount value"
-        app:helperText="e.g. 10 for 10% off or ₹10 off"
-        app:helperTextEnabled="true"
-        android:textColorHint="@color/gray_600"
-        app:boxStrokeColor="@color/primary"
-        app:hintTextColor="@color/primary"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-        android:layout_marginBottom="16dp"
-        android:visibility="gone">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/et_reward_value"
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="numberDecimal"
-            android:singleLine="true"
-            android:maxLines="1"
-            android:imeOptions="actionDone"
-            android:textColor="@color/black"/>
-    </com.google.android.material.textfield.TextInputLayout>
+            android:layout_marginBottom="@dimen/spacing_sm"
+            android:hint="@string/rewards_dialog_hint_name"
+            app:helperText="@string/rewards_dialog_helper_name"
+            app:helperTextEnabled="true">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_add_reward"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="Add Reward"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:textColor="@color/white"
-        app:cornerRadius="12dp"
-        android:backgroundTint="@color/primary"/>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_reward_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionNext"
+                android:inputType="textCapWords"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="?attr/colorOnSurface" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-</LinearLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_sm"
+            android:hint="@string/rewards_dialog_hint_description"
+            app:helperText="@string/rewards_dialog_helper_description"
+            app:helperTextEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_reward_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:inputType="textMultiLine"
+                android:minLines="2"
+                android:textColor="?attr/colorOnSurface" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_sm"
+            android:hint="@string/rewards_dialog_hint_points"
+            app:helperText="@string/rewards_dialog_helper_points"
+            app:helperTextEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_reward_points"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
+                android:inputType="number"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="?attr/colorOnSurface" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Reward Type -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:layout_marginBottom="@dimen/spacing_sm"
+            android:text="@string/rewards_dialog_type_label"
+            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chip_group_type"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_sm"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_custom"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/rewards_type_custom_chip"
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_bg_selector" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_percent_off"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/rewards_type_percent_chip"
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_bg_selector" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_flat_off"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/rewards_type_flat_chip"
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_bg_selector" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_free_shipping"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/rewards_type_shipping_chip"
+                android:textColor="@color/chip_text_selector"
+                app:chipBackgroundColor="@color/chip_bg_selector" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Value field (only for % off and ₹ off) -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_reward_value"
+            style="@style/TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_lg"
+            android:hint="@string/rewards_dialog_hint_value"
+            android:visibility="gone"
+            app:helperText="@string/rewards_dialog_helper_value"
+            app:helperTextEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_reward_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionDone"
+                android:inputType="numberDecimal"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="?attr/colorOnSurface" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_add_reward"
+            style="@style/ButtonPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_height_lg"
+            android:text="@string/rewards_dialog_add_button" />
+
+    </LinearLayout>
 </androidx.core.widget.NestedScrollView>

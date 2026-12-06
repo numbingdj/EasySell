@@ -106,23 +106,23 @@ public class RewardClaimRequestAdapter extends RecyclerView.Adapter<RewardClaimR
             claimStatus.setText(formatStatusLabel(currentStatus));
             if ("approved".equals(currentStatus)) {
                 claimStatus.setBackgroundResource(R.drawable.bg_chip_blue);
-                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.info));
+                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.md_theme_onInfoContainer));
             } else if ("fulfilled".equals(currentStatus)) {
                 claimStatus.setBackgroundResource(R.drawable.bg_chip_green);
-                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.success));
+                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.md_theme_onTertiaryContainer));
             } else if ("rejected".equals(currentStatus)) {
                 claimStatus.setBackgroundResource(R.drawable.bg_chip_red);
-                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.error));
+                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.md_theme_onErrorContainer));
             } else if ("cancelled".equals(currentStatus)) {
                 claimStatus.setBackgroundResource(R.drawable.bg_chip_gray);
-                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.text_secondary));
+                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.md_theme_onSurfaceVariant));
             } else {
                 claimStatus.setBackgroundResource(R.drawable.bg_chip_orange);
-                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.warning));
+                claimStatus.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.md_theme_onWarningContainer));
             }
 
             btnPrimary.setVisibility(View.VISIBLE);
-            btnPrimary.setText("Change Status");
+            btnPrimary.setText(R.string.claim_requests_action_change_status);
             btnSecondary.setVisibility(View.GONE);
             btnPrimary.setOnClickListener(v -> {
                 PopupMenu menu = new PopupMenu(itemView.getContext(), btnPrimary);

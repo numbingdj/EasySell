@@ -25,7 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.bumptech.glide.Glide;
 import com.easysell.databinding.ActivityOrderDetailBinding;
-// Removed GoogleSignIn import
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
@@ -64,17 +64,22 @@ public class OrderDetailActivity extends AppCompatActivity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private final String[] statusOptions = { "Placed", "Processing", "Shipped", "Delivered", "Cancelled" };
+    private String selectedStatus = statusOptions[0];
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableLight(this);
         binding = ActivityOrderDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.nestedScrollView);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle("Order Details");
+            getSupportActionBar().setTitle(R.string.order_detail_title);
         }
 
         db = FirebaseFirestore.getInstance();
@@ -88,7 +93,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         }
 
         setupRecyclerView();
-        setupSpinner();
+        setupStatusDropdown();
         loadOrderDetails();
 
         binding.btnUpdateStatus.setOnClickListener(v -> updateOrderStatus());
@@ -104,10 +109,16 @@ public class OrderDetailActivity extends AppCompatActivity {
         binding.recyclerOrderItems.setNestedScrollingEnabled(false);
     }
 
-    private void setupSpinner() {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.spinner_item, statusOptions);
-        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
-        binding.spinnerStatus.setAdapter(adapter);
+    private void setupStatusDropdown() {
+        selectedStatus = statusOptions[0];
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.spinner_dropdown_item, statusOptions);
+        binding.dropdownStatus.setAdapter(adapter);
+        binding.dropdownStatus.setText(selectedStatus, false);
+        binding.dropdownStatus.setOnItemClickListener((parent, view, position, id) -> {
+            if (position >= 0 && position < statusOptions.length) {
+                selectedStatus = statusOptions[position];
+            }
+        });
     }
 
     private void loadOrderDetails() {
@@ -257,12 +268,15 @@ public class OrderDetailActivity extends AppCompatActivity {
         binding.statusBadge.setText(currentStatus);
         setStatusStyle(currentStatus);
 
-        for (int i = 0; i < statusOptions.length; i++) {
-            if (statusOptions[i].equalsIgnoreCase(currentStatus)) {
-                binding.spinnerStatus.setSelection(i);
+        String matchedStatus = null;
+        for (String option : statusOptions) {
+            if (option.equalsIgnoreCase(currentStatus)) {
+                matchedStatus = option;
                 break;
             }
         }
+        selectedStatus = matchedStatus != null ? matchedStatus : statusOptions[0];
+        binding.dropdownStatus.setText(selectedStatus, false);
 
         if (order.getShippingAddress() != null) {
             Order.ShippingAddress addr = order.getShippingAddress();
@@ -272,7 +286,7 @@ public class OrderDetailActivity extends AppCompatActivity {
             binding.textCustomerPhone.setText(phone);
             if (!phone.equals("N/A")) {
                 binding.textCustomerPhone.setOnClickListener(v -> showPhoneOptions(v, phone));
-                binding.textCustomerPhone.setTextColor(ContextCompat.getColor(this, R.color.primary));
+                binding.textCustomerPhone.setTextColor(ContextCompat.getColor(this, R.color.md_theme_primary));
             }
             String fullAddress = String.format("%s, %s - %s",
                     addr.getAddress() != null ? addr.getAddress() : "",
@@ -301,7 +315,7 @@ public class OrderDetailActivity extends AppCompatActivity {
                                 if (phone != null && !phone.trim().isEmpty()) {
                                     binding.textCustomerPhone.setText(phone);
                                     binding.textCustomerPhone.setOnClickListener(v -> showPhoneOptions(v, phone));
-                                    binding.textCustomerPhone.setTextColor(ContextCompat.getColor(this, R.color.primary));
+                                    binding.textCustomerPhone.setTextColor(ContextCompat.getColor(this, R.color.md_theme_primary));
                                 }
                                 setupCustomerNameNavigation(order, name != null ? name : "Customer", phone);
                             } else {
@@ -334,12 +348,12 @@ public class OrderDetailActivity extends AppCompatActivity {
             binding.textBillingType.setText("Bill Requested");
             binding.textBillingType.setVisibility(View.VISIBLE);
             binding.textBillingType.setBackgroundResource(R.drawable.bg_chip_blue);
-            binding.textBillingType.setTextColor(ContextCompat.getColor(this, R.color.info));
+            binding.textBillingType.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onInfoContainer));
         } else {
             binding.textBillingType.setText("No Bill");
             binding.textBillingType.setVisibility(View.VISIBLE);
             binding.textBillingType.setBackgroundResource(R.drawable.bg_chip_gray);
-            binding.textBillingType.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+            binding.textBillingType.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant));
         }
 
         NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
@@ -480,11 +494,11 @@ public class OrderDetailActivity extends AppCompatActivity {
         String customerUserId = order != null && order.getUserId() != null ? order.getUserId().trim() : "";
         if (customerUserId.isEmpty()) {
             binding.textCustomerName.setOnClickListener(null);
-            binding.textCustomerName.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+            binding.textCustomerName.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurface));
             return;
         }
 
-        binding.textCustomerName.setTextColor(ContextCompat.getColor(this, R.color.primary));
+        binding.textCustomerName.setTextColor(ContextCompat.getColor(this, R.color.md_theme_primary));
         binding.textCustomerName.setOnClickListener(v -> {
             Intent intent = new Intent(this, CustomerDetailsActivity.class);
             intent.putExtra(CustomerDetailsActivity.EXTRA_CUSTOMER_USER_ID, customerUserId);
@@ -671,52 +685,60 @@ public class OrderDetailActivity extends AppCompatActivity {
             Toast.makeText(this, "Order reference not loaded yet.", Toast.LENGTH_SHORT).show();
             return;
         }
-        String newStatus = binding.spinnerStatus.getSelectedItem().toString();
+        String newStatus = selectedStatus;
+        if (newStatus == null || newStatus.trim().isEmpty()) {
+            String dropdownText = binding.dropdownStatus.getText() != null
+                    ? binding.dropdownStatus.getText().toString().trim()
+                    : "";
+            newStatus = dropdownText.isEmpty() ? statusOptions[0] : dropdownText;
+        }
+        final String resolvedStatus = newStatus;
         binding.btnUpdateStatus.setEnabled(false);
-        binding.btnUpdateStatus.setText("Updating...");
+        binding.btnUpdateStatus.setText(R.string.order_action_updating);
 
-        orderRef.update("status", newStatus)
+        orderRef.update("status", resolvedStatus)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Status updated!", Toast.LENGTH_SHORT).show();
-                    binding.statusBadge.setText(newStatus);
-                    setStatusStyle(newStatus);
+                    selectedStatus = resolvedStatus;
+                    if (currentOrder != null) {
+                        currentOrder.setStatus(resolvedStatus);
+                    }
+                    binding.statusBadge.setText(resolvedStatus);
+                    setStatusStyle(resolvedStatus);
                     binding.btnUpdateStatus.setEnabled(true);
-                    binding.btnUpdateStatus.setText("Update");
+                    binding.btnUpdateStatus.setText(R.string.order_action_update);
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(this, "Update failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     binding.btnUpdateStatus.setEnabled(true);
-                    binding.btnUpdateStatus.setText("Update");
+                    binding.btnUpdateStatus.setText(R.string.order_action_update);
                 });
     }
 
     private void setStatusStyle(String status) {
         int bgRes = R.drawable.bg_chip_gray;
-        int colorRes = R.color.text_secondary;
+        int colorRes = R.color.md_theme_onSurfaceVariant;
         if (status != null) {
-            switch (status.toLowerCase()) {
+            switch (status.toLowerCase(Locale.ROOT)) {
                 case "placed":
                 case "pending":
                     bgRes = R.drawable.bg_chip_blue;
-                    colorRes = R.color.info;
+                    colorRes = R.color.md_theme_onInfoContainer;
                     break;
                 case "processing":
-                    bgRes = R.drawable.bg_chip_orange;
-                    colorRes = R.color.warning;
-                    break;
                 case "shipped":
                     bgRes = R.drawable.bg_chip_orange;
-                    colorRes = R.color.warning;
+                    colorRes = R.color.md_theme_onWarningContainer;
                     break;
                 case "delivered":
                 case "completed":
                     bgRes = R.drawable.bg_chip_green;
-                    colorRes = R.color.success;
+                    colorRes = R.color.md_theme_onTertiaryContainer;
                     break;
                 case "cancelled":
                 case "failed":
                     bgRes = R.drawable.bg_chip_red;
-                    colorRes = R.color.error;
+                    colorRes = R.color.md_theme_onErrorContainer;
                     break;
             }
         }
@@ -733,7 +755,7 @@ public class OrderDetailActivity extends AppCompatActivity {
 
     private void setPaymentStatusStyle(String status) {
         int bgRes = R.drawable.bg_chip_gray;
-        int colorRes = R.color.text_secondary;
+        int colorRes = R.color.md_theme_onSurfaceVariant;
 
         String normalized = status != null ? status.trim().toUpperCase(Locale.ROOT) : "";
         switch (normalized) {
@@ -741,25 +763,25 @@ public class OrderDetailActivity extends AppCompatActivity {
             case "UTR_SUBMITTED":
             case "PAYMENT_UNDER_REVIEW":
                 bgRes = R.drawable.bg_chip_orange;
-                colorRes = R.color.warning;
+                colorRes = R.color.md_theme_onWarningContainer;
                 break;
             case "RECONCILED":
                 bgRes = R.drawable.bg_chip_green;
-                colorRes = R.color.success;
+                colorRes = R.color.md_theme_onTertiaryContainer;
                 break;
             case "DISPUTED":
                 bgRes = R.drawable.bg_chip_red;
-                colorRes = R.color.error;
+                colorRes = R.color.md_theme_onErrorContainer;
                 break;
             case "EXPIRED":
             case "CANCELLED_BY_BUYER":
                 bgRes = R.drawable.bg_chip_gray;
-                colorRes = R.color.text_secondary;
+                colorRes = R.color.md_theme_onSurfaceVariant;
                 break;
             default:
                 if (!normalized.isEmpty()) {
                     bgRes = R.drawable.bg_chip_blue;
-                    colorRes = R.color.info;
+                    colorRes = R.color.md_theme_onInfoContainer;
                 }
                 break;
         }
@@ -778,7 +800,7 @@ public class OrderDetailActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);

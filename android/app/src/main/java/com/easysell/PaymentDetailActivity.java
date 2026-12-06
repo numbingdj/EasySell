@@ -6,13 +6,15 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.ImageButton;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.bumptech.glide.Glide;
 import com.easysell.databinding.ActivityPaymentDetailBinding;
@@ -20,6 +22,7 @@ import com.easysell.paymentadmin.PaymentAdminRepository;
 import com.easysell.paymentadmin.model.BucketDto;
 import com.easysell.paymentadmin.model.PaymentOrderItem;
 import com.easysell.paymentadmin.model.ReopenResult;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.easysell.utils.ImageDownloadHelper;
 import com.google.android.material.button.MaterialButton;
 
@@ -46,9 +49,13 @@ public class PaymentDetailActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
         binding = ActivityPaymentDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.contentScroll);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
@@ -69,7 +76,7 @@ public class PaymentDetailActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -221,22 +228,22 @@ public class PaymentDetailActivity extends AppCompatActivity {
     }
 
     private int getStatusColor(String status) {
-        if (status == null) return getColor(android.R.color.darker_gray);
+        if (status == null) return getColor(R.color.md_theme_onSurfaceVariant);
 
         switch (status) {
             case "UTR_SUBMITTED":
-                return getColor(R.color.warning);
+                return getColor(R.color.md_theme_warning);
             case "PAYMENT_UNDER_REVIEW":
-                return getColor(R.color.info);
+                return getColor(R.color.md_theme_info);
             case "RECONCILED":
-                return getColor(R.color.success);
+                return getColor(R.color.md_theme_tertiary);
             case "DISPUTED":
-                return getColor(R.color.error);
+                return getColor(R.color.md_theme_error);
             case "CANCELLED_BY_BUYER":
             case "EXPIRED":
-                return getColor(R.color.gray_500);
+                return getColor(R.color.md_theme_onSurfaceVariant);
             default:
-                return getColor(android.R.color.darker_gray);
+                return getColor(R.color.md_theme_onSurfaceVariant);
         }
     }
 
@@ -385,17 +392,30 @@ public class PaymentDetailActivity extends AppCompatActivity {
     }
 
     private void showFullscreenImageDialog(String imageUrl) {
-        // Create dialog with fullscreen theme
-        Dialog dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        // Create dialog with Material 3 dark media viewer theme
+        Dialog dialog = new Dialog(this, R.style.Theme_EasySell_MediaViewer);
         dialog.setContentView(R.layout.dialog_fullscreen_payment_proof);
         dialog.setCancelable(true);
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            WindowCompat.setDecorFitsSystemWindows(dialog.getWindow(), false);
+            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
+                    dialog.getWindow(), dialog.getWindow().getDecorView());
+            controller.setAppearanceLightStatusBars(false);
+            controller.setAppearanceLightNavigationBars(false);
+        }
 
         // Get views from dialog
         ImageView imageFullscreen = dialog.findViewById(R.id.imageFullscreen);
         MaterialButton buttonDownload = dialog.findViewById(R.id.buttonDownload);
         MaterialButton buttonShare = dialog.findViewById(R.id.buttonShare);
         MaterialButton buttonClose = dialog.findViewById(R.id.buttonClose);
-        ImageButton buttonCloseIcon = dialog.findViewById(R.id.buttonCloseIcon);
+        MaterialButton buttonCloseIcon = dialog.findViewById(R.id.buttonCloseIcon);
+        View bottomActionBar = dialog.findViewById(R.id.bottomActionBar);
+
+        EdgeToEdgeHelper.applyTopInsetMargin(buttonCloseIcon);
+        EdgeToEdgeHelper.applyBottomInsetPadding(bottomActionBar);
 
         // Load image with Glide
         Glide.with(this)

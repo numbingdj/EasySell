@@ -1,73 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="@color/media_viewer_background">
 
     <!-- Full-screen image viewer -->
     <ImageView
         android:id="@+id/imageFullscreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="fitCenter"
-        android:contentDescription="Payment proof image" />
+        android:contentDescription="@string/payment_proof_cd_image"
+        android:scaleType="fitCenter" />
 
     <!-- Bottom action bar -->
     <LinearLayout
+        android:id="@+id/bottomActionBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
+        android:background="@color/media_viewer_surface"
+        android:elevation="4dp"
         android:orientation="horizontal"
-        android:background="#1E1E1E"
-        android:padding="16dp"
-        android:elevation="4dp">
+        android:padding="16dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonDownload"
+            style="@style/Widget.Material3.Button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginEnd="8dp"
-            android:text="Download"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#4CAF50"
-            style="@style/Widget.MaterialComponents.Button" />
+            android:layout_weight="1"
+            android:text="@string/payment_proof_action_download"
+            android:textColor="?attr/colorOnTertiary"
+            app:backgroundTint="?attr/colorTertiary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonShare"
+            style="@style/Widget.Material3.Button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
-            android:text="Share"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#2196F3"
-            style="@style/Widget.MaterialComponents.Button" />
+            android:layout_weight="1"
+            android:text="@string/payment_proof_action_share"
+            android:textColor="?attr/colorOnPrimary"
+            app:backgroundTint="?attr/colorPrimary" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonClose"
+            style="@style/Widget.Material3.Button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginStart="8dp"
-            android:text="Close"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#757575"
-            style="@style/Widget.MaterialComponents.Button" />
+            android:layout_weight="1"
+            android:text="@string/payment_proof_action_close"
+            android:textColor="?attr/colorOnSurface"
+            app:backgroundTint="?attr/colorSurfaceContainerHigh" />
     </LinearLayout>
 
     <!-- Close button (top-right corner) -->
-    <ImageButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/buttonCloseIcon"
+        style="@style/ButtonIcon"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_gravity="top|end"
-        android:layout_margin="8dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_close"
-        android:contentDescription="Close"
-        android:tint="#FFFFFF" />
+        android:layout_margin="12dp"
+        android:contentDescription="@string/cd_close"
+        app:backgroundTint="@color/header_icon_bg"
+        app:icon="@drawable/ic_close"
+        app:iconTint="@color/media_viewer_onSurface" />
 
 </FrameLayout>

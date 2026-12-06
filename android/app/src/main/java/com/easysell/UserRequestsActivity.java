@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.easysell.databinding.ActivityUserRequestsBinding;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -33,8 +34,12 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableLight(this);
         binding = ActivityUserRequestsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.recyclerRequests);
 
         // Setup Toolbar
         setSupportActionBar(binding.toolbar);
@@ -99,12 +104,12 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
             } else {
                 binding.progressBar.setVisibility(View.GONE);
                 binding.emptyView.setVisibility(View.VISIBLE);
-                binding.emptyViewText.setText("Store Handle not configured for this account.");
+                binding.emptyViewText.setText(R.string.requests_store_handle_missing);
             }
         }).addOnFailureListener(e -> {
             if (isFinishing() || isDestroyed()) return;
             binding.progressBar.setVisibility(View.GONE);
-            Toast.makeText(this, "Failed to load store profile.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.requests_profile_load_error, Toast.LENGTH_SHORT).show();
             Log.e(TAG, "Error fetching store handle", e);
         });
     }
@@ -171,25 +176,25 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
                     if (gen != queryGen) return;
                     binding.progressBar.setVisibility(View.GONE);
                     Log.e(TAG, "Error loading requests", e);
-                    Toast.makeText(this, "Failed to load data.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.requests_data_load_error, Toast.LENGTH_SHORT).show();
                 });
     }
 
     private void showEmptyView(String status) {
         binding.emptyView.setVisibility(View.VISIBLE);
         if ("pending".equals(status))
-            binding.emptyViewText.setText("No pending requests");
+            binding.emptyViewText.setText(R.string.requests_empty_pending);
         else if ("approved".equals(status))
-            binding.emptyViewText.setText("No approved users");
+            binding.emptyViewText.setText(R.string.requests_empty_approved);
         else
-            binding.emptyViewText.setText("No rejected users");
+            binding.emptyViewText.setText(R.string.requests_empty_rejected);
         binding.recyclerRequests.setVisibility(View.GONE);
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -209,18 +214,26 @@ public class UserRequestsActivity extends AppCompatActivity implements UserReque
         if (request.getUid() == null || currentStoreHandle.isEmpty())
             return;
 
-        Toast.makeText(this, "Updating...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.requests_updating, Toast.LENGTH_SHORT).show();
 
         String docId = request.getUid() + "_" + currentStoreHandle;
 
         db.collection("store_access_requests").document(docId)
                 .update("status", newStatus)
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(this, "User " + newStatus, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(
+                            this,
+                            getString(R.string.requests_user_status_updated, newStatus),
+                            Toast.LENGTH_SHORT
+                    ).show();
                     loadRequests(currentFilterStatus);
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Action failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(
+                            this,
+                            getString(R.string.requests_action_failed, e.getMessage()),
+                            Toast.LENGTH_SHORT
+                    ).show();
                 });
     }
 }

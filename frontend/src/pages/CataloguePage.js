@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from "react";
-import {
-  useParams,
-} from "react-router-dom";
-import { doc, getDoc, collection, getDocs, query, where } from "firebase/firestore";
-import { db } from "../firebase";
+import React, { useState, useEffect } from 'react';
+import { Link as RouterLink, useParams } from 'react-router-dom';
+import { doc, getDoc, collection, getDocs, query, where } from 'firebase/firestore';
+import { db } from '../firebase';
 import {
   Container,
   Heading,
@@ -12,6 +10,7 @@ import {
   Text,
   Button,
   VStack,
+  HStack,
   Input,
   useToast,
   Flex,
@@ -20,66 +19,68 @@ import {
   InputLeftElement,
   useColorModeValue,
   Skeleton,
-  Badge,
   Center,
-} from "@chakra-ui/react";
-import { FiSearch } from "react-icons/fi";
-import { motion } from "framer-motion";
+  Link,
+} from '@chakra-ui/react';
+import { FiArrowLeft, FiLock, FiSearch } from 'react-icons/fi';
 import ProductCard from '../components/ProductCard';
-
-// Animation Variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08 }
-  }
-};
-
-const MotionSimpleGrid = motion(SimpleGrid);
+import { useAuth } from '../context/AuthContext';
+import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
 
 const CataloguePage = () => {
   const { catalogueId } = useParams();
   const toast = useToast();
+  const { storeConfig, storeConfigLoaded, currentUser, userData } = useAuth();
 
   const [catalogue, setCatalogue] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('All');
 
-  // Theme
-  const pageBg = useColorModeValue('#F8F9FC', '#09090B');
-  const searchBg = useColorModeValue('white', '#111116');
-  const searchIconColor = useColorModeValue('gray.400', 'gray.400');
-  const searchBorder = useColorModeValue('gray.100', 'whiteAlpha.100');
-  const chipActiveBg = useColorModeValue('brand.500', 'brand.400');
-  const chipInactiveBg = useColorModeValue('white', 'whiteAlpha.100');
-  const chipInactiveColor = useColorModeValue('gray.600', 'gray.400');
-  const chipInactiveBorder = useColorModeValue('gray.200', 'whiteAlpha.200');
-  const chipHoverBg = useColorModeValue('gray.100', 'whiteAlpha.200');
-  const textColor = useColorModeValue('gray.800', 'white');
-  const descColor = useColorModeValue('gray.500', 'gray.400');
-  const emptyIconBg = useColorModeValue('gray.100', 'whiteAlpha.100');
+  const isPublicStore = isStorePublic(storeConfig);
+  const hasAccess = canViewStorePricing({
+    storeConfig,
+    storeConfigLoaded,
+    currentUser,
+    userData,
+  });
 
-  // --- FETCH DATA ---
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+  const surfaceBg = useColorModeValue('#FFFFFF', '#191C21');
+  const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const descColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const mutedBg = useColorModeValue('#EEF2F6', '#222731');
+  const chipActiveBg = useColorModeValue('#111827', '#F3F4F6');
+  const chipActiveColor = useColorModeValue('#FFFFFF', '#111827');
+  const noticeBg = useColorModeValue('#FFFBEB', 'rgba(245, 158, 11, 0.12)');
+  const noticeBorder = useColorModeValue('#FDE68A', 'rgba(245, 158, 11, 0.3)');
+  const noticeText = useColorModeValue('#92400E', '#FCD34D');
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const catalogueRef = doc(db, "catalogues", catalogueId);
+        const catalogueRef = doc(db, 'catalogues', catalogueId);
         const catalogueSnap = await getDoc(catalogueRef);
 
         if (catalogueSnap.exists()) {
           setCatalogue({ id: catalogueSnap.id, ...catalogueSnap.data() });
         } else {
-          toast({ title: "Catalogue not found", description: "The requested catalogue does not exist.", status: "error", duration: 5000, isClosable: true });
+          toast({
+            title: 'Collection not found',
+            description: 'The requested collection does not exist.',
+            status: 'error',
+            duration: 5000,
+            isClosable: true,
+          });
           setLoading(false);
           return;
         }
 
-        const productsRef = collection(db, "products");
-        const productsQuery = query(productsRef, where("catalogueId", "==", catalogueId));
+        const productsRef = collection(db, 'products');
+        const productsQuery = query(productsRef, where('catalogueId', '==', catalogueId));
         const productsSnap = await getDocs(productsQuery);
 
         const fetchedProducts = productsSnap.docs
@@ -88,8 +89,14 @@ const CataloguePage = () => {
 
         setProducts(fetchedProducts);
       } catch (error) {
-        console.error("Error fetching catalogue:", error);
-        toast({ title: "Error loading data", description: "Could not load catalogue data. Please try again.", status: "error", duration: 5000, isClosable: true });
+        console.error('Error fetching catalogue:', error);
+        toast({
+          title: 'Unable to load collection',
+          description: 'Please refresh and try again.',
+          status: 'error',
+          duration: 5000,
+          isClosable: true,
+        });
       } finally {
         setLoading(false);
       }
@@ -98,214 +105,210 @@ const CataloguePage = () => {
     fetchData();
   }, [catalogueId, toast]);
 
-  // --- FILTER LOGIC ---
   const filteredProducts = products.filter((product) => {
-    const matchesSearch = product.title
-      ?.toLowerCase()
-      .includes(searchQuery.toLowerCase());
-    const matchesCategory =
-      categoryFilter === "All" || product.category === categoryFilter;
+    const matchesSearch = product.title?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = categoryFilter === 'All' || product.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
 
-  const categories = [
-    "All",
-    ...new Set(products.map((p) => p.category).filter(Boolean)),
-  ];
+  const categories = ['All', ...new Set(products.map((p) => p.category).filter(Boolean))];
 
-  // Loading State
-  if (loading) return (
-    <Box bg={pageBg} minH="100vh">
-      <Box bgGradient="linear(to-br, brand.600, brand.800)" py={16} px={6}>
-        <Container maxW="container.xl">
-          <Skeleton height="40px" w="250px" mb={3} />
-          <Skeleton height="20px" w="400px" />
+  if (loading) {
+    return (
+      <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 10 }}>
+        <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
+          <Skeleton height="120px" borderRadius="12px" mb={6} />
+          <Skeleton height="44px" maxW="420px" borderRadius="8px" mb={6} />
+          <SimpleGrid columns={{ base: 2, md: 3, lg: 4 }} spacing={5}>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <Skeleton key={i} height="290px" borderRadius="12px" />
+            ))}
+          </SimpleGrid>
         </Container>
       </Box>
-      <Container maxW="container.xl" mt={-6} position="relative" zIndex={2}>
-        <Skeleton height="52px" borderRadius="16px" maxW="600px" mb={10} />
-        <SimpleGrid columns={{ base: 2, md: 3, lg: 4 }} spacing={6}>
-          {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-            <Skeleton key={i} height="300px" borderRadius="16px" />
-          ))}
-        </SimpleGrid>
-      </Container>
-    </Box>
-  );
+    );
+  }
 
-  if (!catalogue)
+  if (!catalogue) {
     return (
       <Box bg={pageBg} minH="100vh">
-        <Center py={32}>
+        <Center py={28}>
           <VStack spacing={4}>
-            <Heading color={textColor}>Catalogue Not Found</Heading>
+            <Heading color={textColor} size="lg">Collection not found</Heading>
+            <Button as={RouterLink} to="/" variant="outline">
+              Back to store
+            </Button>
           </VStack>
         </Center>
       </Box>
     );
+  }
 
   return (
-    <Box minH="100vh" pb={20} bg={pageBg}>
-      {/* ========== BANNER ========== */}
-      <Box
-        bgGradient="linear(to-br, brand.600, brand.800)"
-        backgroundImage={catalogue.imageUrl ? `url(${catalogue.imageUrl})` : undefined}
-        backgroundSize="cover"
-        backgroundPosition="center"
-        pt={{ base: 16, md: 20 }}
-        pb={{ base: 24, md: 28 }}
-        px={{ base: 4, md: 8 }}
-        position="relative"
-        overflow="hidden"
-      >
-        {/* Overlay */}
-        <Box
-          position="absolute"
-          top="0"
-          left="0"
-          w="full"
-          h="full"
-          bg={catalogue.imageUrl ? "blackAlpha.700" : "transparent"}
-        />
+    <Box minH="100vh" pb={16} bg={pageBg}>
+      <Box bg={surfaceBg} borderBottomWidth="1px" borderColor={borderColor}>
+        <Container maxW="container.xl" py={{ base: 6, md: 9 }} px={{ base: 4, md: 6 }}>
+          <Link
+            as={RouterLink}
+            to="/"
+            display="inline-flex"
+            alignItems="center"
+            gap={1.5}
+            fontSize="xs"
+            fontWeight="600"
+            color={descColor}
+            _hover={{ color: textColor }}
+            mb={3}
+          >
+            <FiArrowLeft />
+            All collections
+          </Link>
 
-        {/* Decorative */}
-        <Box position="absolute" top="-20%" right="-10%" w="400px" h="400px" bg="accent.500" filter="blur(160px)" opacity="0.1" borderRadius="full" />
+          <Flex
+            direction={{ base: 'column', md: 'row' }}
+            justify="space-between"
+            align={{ base: 'flex-start', md: 'flex-end' }}
+            gap={4}
+          >
+            <Box maxW="680px">
+              <Heading fontSize={{ base: '2xl', md: '3xl' }} color={textColor} fontWeight="800">
+                {catalogue.name}
+              </Heading>
+              {catalogue.description && (
+                <Text color={descColor} fontSize="sm" mt={1.5} lineHeight="1.6">
+                  {catalogue.description}
+                </Text>
+              )}
+            </Box>
 
-        <Container maxW="container.xl" position="relative" zIndex={1}>
-          <VStack align="flex-start" spacing={3}>
-            <Badge
-              bg="whiteAlpha.200"
-              color="white"
-              backdropFilter="blur(10px)"
-              px={3}
-              py={1.5}
-              rounded="full"
-              fontSize="xs"
-              fontWeight="600"
-              letterSpacing="0.08em"
-              textTransform="uppercase"
+            <Text fontSize="xs" fontWeight="600" color={descColor} className="tabular-nums">
+              {filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'items'}
+            </Text>
+          </Flex>
+
+          {storeConfigLoaded && storeConfig && !isPublicStore && !hasAccess && (
+            <Flex
+              mt={5}
+              px={4}
+              py={3}
+              bg={noticeBg}
+              borderWidth="1px"
+              borderColor={noticeBorder}
+              borderRadius="10px"
+              align={{ base: 'flex-start', sm: 'center' }}
+              justify="space-between"
+              direction={{ base: 'column', sm: 'row' }}
+              gap={3}
             >
-              Collection
-            </Badge>
-            <Heading
-              fontSize={{ base: "2xl", md: "4xl" }}
-              color="white"
-              fontWeight="900"
-              letterSpacing="-0.02em"
-              lineHeight="1.1"
-            >
-              {catalogue.name}
-            </Heading>
-            {catalogue.description && (
-              <Text
-                color="whiteAlpha.800"
-                fontSize={{ base: "sm", md: "md" }}
-                maxW="600px"
-                lineHeight="1.6"
-              >
-                {catalogue.description}
-              </Text>
-            )}
-          </VStack>
+              <HStack spacing={2.5} color={noticeText}>
+                <Icon as={FiLock} boxSize={4} flexShrink={0} />
+                <Text fontSize="sm" fontWeight="500">
+                  {currentUser
+                    ? (userData?.status === 'pending'
+                        ? 'Your buyer verification is pending approval. Prices remain hidden until approved.'
+                        : userData?.status === 'rejected'
+                          ? 'Your buyer verification was declined. Contact the seller for access.'
+                          : 'Complete buyer verification to unlock pricing and ordering.')
+                    : 'Private catalog: prices are hidden until you sign in and are approved by the seller.'}
+                </Text>
+              </HStack>
+              {(!currentUser || userData?.status === undefined) && (
+                <Button as={RouterLink} to="/login" size="xs" variant="outline" bg={surfaceBg} flexShrink={0}>
+                  {currentUser ? 'Complete verification' : 'Sign in'}
+                </Button>
+              )}
+            </Flex>
+          )}
         </Container>
       </Box>
 
-      {/* ========== SEARCH BAR (Overlapping) ========== */}
-      <Container maxW="container.xl" mt={{ base: "-30px", md: "-36px" }} position="relative" zIndex={2}>
-        <Box
-          bg={searchBg}
-          borderWidth="1px"
-          borderColor={searchBorder}
-          shadow="card"
-          rounded="16px"
-          p={1.5}
-          maxW="600px"
+      <Container maxW="container.xl" pt={6} px={{ base: 4, md: 6 }}>
+        <Flex
+          direction={{ base: 'column', md: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', md: 'center' }}
+          gap={4}
         >
-          <InputGroup size="lg">
+          <InputGroup maxW={{ base: 'full', md: '360px' }}>
             <InputLeftElement pointerEvents="none" h="full">
-              <FiSearch color={searchIconColor} fontSize="1.1em" />
+              <Icon as={FiSearch} color={descColor} />
             </InputLeftElement>
             <Input
-              placeholder="Search products..."
+              placeholder="Search items in this collection"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              border="none"
-              _focus={{ boxShadow: "none" }}
-              fontSize="md"
-              h="48px"
-              fontWeight="400"
+              bg={surfaceBg}
+              borderColor={borderColor}
+              h="42px"
+              fontSize="sm"
             />
           </InputGroup>
-        </Box>
-      </Container>
 
-      {/* ========== CATEGORY CHIPS ========== */}
-      <Container maxW="container.xl" mt={8}>
-        <Flex
-          overflowX="auto"
-          pb={2}
-          css={{
-            '&::-webkit-scrollbar': { display: 'none' },
-            'msOverflowStyle': 'none',
-            'scrollbarWidth': 'none',
-          }}
-          gap={2}
-          align="center"
-        >
-          {categories.map((cat) => (
-            <Button
-              key={cat}
-              onClick={() => setCategoryFilter(cat)}
-              rounded="full"
-              size="sm"
-              px={5}
-              h="36px"
-              bg={categoryFilter === cat ? chipActiveBg : chipInactiveBg}
-              color={categoryFilter === cat ? "white" : chipInactiveColor}
-              borderWidth={categoryFilter === cat ? "0" : "1px"}
-              borderColor={chipInactiveBorder}
-              _hover={{ bg: categoryFilter === cat ? chipActiveBg : chipHoverBg }}
-              _active={{ transform: "scale(0.96)" }}
-              boxShadow={categoryFilter === cat ? "0 4px 14px rgba(108,92,231,0.3)" : "none"}
-              transition="all 0.2s"
-              whiteSpace="nowrap"
-              fontWeight={categoryFilter === cat ? "600" : "500"}
-              fontSize="sm"
+          {categories.length > 1 && (
+            <Flex
+              overflowX="auto"
+              gap={2}
+              py={1}
+              css={{
+                '&::-webkit-scrollbar': { display: 'none' },
+                msOverflowStyle: 'none',
+                scrollbarWidth: 'none',
+              }}
             >
-              {cat}
-            </Button>
-          ))}
+              {categories.map((cat) => {
+                const active = categoryFilter === cat;
+                return (
+                  <Button
+                    key={cat}
+                    onClick={() => setCategoryFilter(cat)}
+                    borderRadius="full"
+                    size="sm"
+                    px={4}
+                    h="34px"
+                    bg={active ? chipActiveBg : surfaceBg}
+                    color={active ? chipActiveColor : descColor}
+                    borderWidth="1px"
+                    borderColor={active ? chipActiveBg : borderColor}
+                    _hover={{ bg: active ? chipActiveBg : mutedBg }}
+                    whiteSpace="nowrap"
+                    fontWeight="600"
+                    fontSize="xs"
+                  >
+                    {cat}
+                  </Button>
+                );
+              })}
+            </Flex>
+          )}
         </Flex>
 
-        {/* ========== PRODUCT GRID ========== */}
-        <MotionSimpleGrid
-          columns={{ base: 2, md: 3, lg: 4 }}
-          spacing={{ base: 4, md: 6 }}
-          mt={8}
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </MotionSimpleGrid>
-
-        {filteredProducts.length === 0 && (
-          <Center py={20}>
-            <VStack spacing={4}>
-              <Flex w={16} h={16} bg={emptyIconBg} borderRadius="full" align="center" justify="center">
-                <Icon as={FiSearch} w={8} h={8} color="gray.400" />
+        {filteredProducts.length > 0 ? (
+          <SimpleGrid columns={{ base: 2, md: 3, lg: 4 }} spacing={{ base: 3.5, md: 5 }} mt={6}>
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </SimpleGrid>
+        ) : (
+          <Center py={16}>
+            <VStack spacing={3}>
+              <Flex w={12} h={12} bg={mutedBg} borderRadius="10px" align="center" justify="center">
+                <Icon as={FiSearch} w={5} h={5} color={descColor} />
               </Flex>
-              <Text color={descColor} fontSize="md" fontWeight="500">No products found matching your search.</Text>
-              <Button
-                variant="link"
-                color="brand.500"
-                fontWeight="600"
-                onClick={() => { setSearchQuery(''); setCategoryFilter('All'); }}
-              >
-                Clear Filters
-              </Button>
+              <Text color={descColor} fontSize="sm" fontWeight="500">
+                No items match your current filter.
+              </Text>
+              {(searchQuery || categoryFilter !== 'All') && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setCategoryFilter('All');
+                  }}
+                >
+                  Clear filters
+                </Button>
+              )}
             </VStack>
           </Center>
         )}

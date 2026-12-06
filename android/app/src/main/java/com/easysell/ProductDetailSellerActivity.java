@@ -14,12 +14,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 import com.easysell.databinding.ActivityProductDetailSellerBinding; // Use ViewBinding
+import com.easysell.utils.EdgeToEdgeHelper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -41,8 +42,12 @@ public class ProductDetailSellerActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdgeHelper.enableLight(this);
         binding = ActivityProductDetailSellerBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.nestedScrollView);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
@@ -64,7 +69,7 @@ public class ProductDetailSellerActivity extends AppCompatActivity {
 
     @Override
     public boolean onSupportNavigateUp() {
-        onBackPressed();
+        getOnBackPressedDispatcher().onBackPressed();
         return true;
     }
 
@@ -162,7 +167,7 @@ public class ProductDetailSellerActivity extends AppCompatActivity {
         binding.discountedPriceLabel.setVisibility(isOnSale ? View.VISIBLE : View.GONE);
         binding.productDiscountedPriceDetail.setVisibility(isOnSale ? View.VISIBLE : View.GONE);
         binding.productPriceDetail.setPaintFlags(isOnSale ? (binding.productPriceDetail.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG) : (binding.productPriceDetail.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG)));
-        binding.productPriceDetail.setTextColor(ContextCompat.getColor(this, isOnSale ? R.color.gray_500 : R.color.primary)); // Dim if on sale, highlight otherwise
+        binding.productPriceDetail.setTextColor(ContextCompat.getColor(this, isOnSale ? R.color.md_theme_onSurfaceVariant : R.color.md_theme_primary)); // Dim if on sale, highlight otherwise
 
         if (isOnSale) {
             double percentage = ((product.getPrice() - product.getDiscountedPrice()) / product.getPrice()) * 100;
@@ -228,29 +233,29 @@ public class ProductDetailSellerActivity extends AppCompatActivity {
             }
             nameView.setText(nameBuilder.toString());
             // --- Corrected Style Reference ---
-            nameView.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+            nameView.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
             variantLayout.addView(nameView);
 
             TextView priceView = new TextView(this);
             // Show price adjustment relative to base price
             priceView.setText(String.format("Price Adj.: %s%s", variant.getPriceModifier() >= 0 ? "+" : "", currencyFormat.format(variant.getPriceModifier())));
             // --- Corrected Style Reference ---
-            priceView.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
-            priceView.setTextColor(ContextCompat.getColor(this, R.color.gray_600));
+            priceView.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+            priceView.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant));
             variantLayout.addView(priceView);
 
             TextView skuView = new TextView(this);
             skuView.setText(String.format("SKU: %s", variant.getSkuOverride() != null && !variant.getSkuOverride().isEmpty() ? variant.getSkuOverride() : "N/A"));
             // --- Corrected Style Reference ---
-            skuView.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
-            skuView.setTextColor(ContextCompat.getColor(this, R.color.gray_600));
+            skuView.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+            skuView.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant));
             variantLayout.addView(skuView);
 
             TextView stockView = new TextView(this);
             stockView.setText(String.format("Stock: %s (%d)", variant.isInStock() ? "In Stock" : "Out of Stock", variant.getQuantity()));
             // --- Corrected Style Reference ---
-            stockView.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
-            stockView.setTextColor(ContextCompat.getColor(this, R.color.gray_600));
+            stockView.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+            stockView.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant));
             variantLayout.addView(stockView);
 
             // Add a simple divider between variants
@@ -258,7 +263,7 @@ public class ProductDetailSellerActivity extends AppCompatActivity {
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1);
             params.setMargins(0, getResources().getDimensionPixelSize(R.dimen.spacing_sm), 0, getResources().getDimensionPixelSize(R.dimen.spacing_sm));
             divider.setLayoutParams(params);
-            divider.setBackgroundColor(ContextCompat.getColor(this, R.color.divider_light)); // Use your divider color
+            divider.setBackgroundColor(ContextCompat.getColor(this, R.color.md_theme_outlineVariant)); // Use your divider color
             variantLayout.addView(divider);
 
             binding.variantsDetailContainer.addView(variantLayout);
@@ -276,14 +281,14 @@ public class ProductDetailSellerActivity extends AppCompatActivity {
 
             TextView keyView = new TextView(this);
             keyView.setText(String.format("%s:", entry.getKey()));
-            keyView.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_LabelMedium); // Corrected style ref
-            keyView.setTextColor(ContextCompat.getColor(this, R.color.gray_600));
+            keyView.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelMedium); // Corrected style ref
+            keyView.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant));
             keyView.setPadding(0,0,getResources().getDimensionPixelSize(R.dimen.spacing_sm),0);
             fieldLayout.addView(keyView);
 
             TextView valueView = new TextView(this);
             valueView.setText(entry.getValue());
-            valueView.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium); // Corrected style ref
+            valueView.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium); // Corrected style ref
             fieldLayout.addView(valueView);
 
             binding.customFieldsDetailContainer.addView(fieldLayout);
@@ -326,11 +331,11 @@ public class ProductDetailSellerActivity extends AppCompatActivity {
 
     private void confirmAndDeleteProduct() {
         if (currentProduct == null) return;
-        new AlertDialog.Builder(this)
-                .setTitle("Delete Product")
-                .setMessage("Are you sure you want to delete '" + currentProduct.getTitle() + "'? This action cannot be undone.")
-                .setPositiveButton("Delete", (dialog, which) -> deleteProduct())
-                .setNegativeButton("Cancel", null)
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.product_delete_title)
+                .setMessage(getString(R.string.product_delete_message, currentProduct.getTitle()))
+                .setPositiveButton(R.string.action_delete, (dialog, which) -> deleteProduct())
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 

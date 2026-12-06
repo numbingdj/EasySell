@@ -38,9 +38,9 @@ const OrderTrackingPage = () => {
   const [cancelOrderLoading, setCancelOrderLoading] = useState(false);
   const toast = useToast();
 
-  const pageBg = useColorModeValue('#F8F9FC', '#09090B');
-  const cardBg = useColorModeValue('white', '#111116');
-  const borderColor = useColorModeValue('gray.100', 'whiteAlpha.100');
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+  const cardBg = useColorModeValue('#FFFFFF', '#191C21');
+  const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
   const textColor = useColorModeValue('gray.800', 'white');
   const mutedColor = useColorModeValue('gray.500', 'gray.400');
   const priceColor = useColorModeValue('brand.600', 'brand.300');
@@ -320,8 +320,8 @@ const OrderTrackingPage = () => {
                         bg={isCancelled ? (index === 0 ? 'red.500' : altBg) : (isCompleted ? 'brand.500' : altBg)}
                         color={isCompleted || (isCancelled && index === 0) ? 'white' : mutedColor}
                         align="center" justify="center"
-                        transition="all 0.3s"
-                        boxShadow={isCurrent && !isCancelled ? '0 0 0 4px rgba(108,92,231,0.2)' : 'none'}
+                        transition="all 0.2s"
+                        boxShadow={isCurrent && !isCancelled ? '0 0 0 4px rgba(29,78,216,0.18)' : 'none'}
                       >
                         {isCompleted ? <Icon as={FiCheck} boxSize={3.5} /> : <Icon as={stepIcons[index]} boxSize={3.5} />}
                       </Flex>

@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/CardOutlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border"
-    app:strokeWidth="1dp">
+    android:layout_marginBottom="@dimen/spacing_md"
+    app:cardCornerRadius="@dimen/radius_lg">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="@dimen/spacing_md">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -24,27 +22,26 @@
 
             <TextView
                 android:id="@+id/textPaymentHistoryReference"
+                style="@style/TextLabel"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textColor="@color/text_primary"
-                android:textStyle="bold"
-                android:textSize="14sp"
-                android:text="Payment #A1B2C3D4 • Order #12345678" />
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Payment #A1B2C3D4 • Order #12345678" />
 
             <TextView
                 android:id="@+id/textPaymentHistoryDate"
+                style="@style/TextCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:text="12 Apr 2026, 09:30 AM" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="12 Apr 2026, 09:30 AM" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/spacing_sm"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -53,29 +50,28 @@
                 style="@style/EasySellStatusChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="RECONCILED" />
+                tools:text="RECONCILED" />
 
             <TextView
                 android:id="@+id/textPaymentHistoryAmount"
+                style="@style/TextLabel"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="@dimen/spacing_sm"
                 android:layout_weight="1"
                 android:gravity="end"
-                android:textColor="@color/primary"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:text="₹1,250.00" />
+                android:textColor="?attr/colorPrimary"
+                tools:text="₹1,250.00" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/textPaymentHistoryUtr"
+            style="@style/TextCaption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            android:text="UTR: 775412526152" />
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="UTR: 775412526152" />
 
     </LinearLayout>
 

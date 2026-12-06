@@ -1,20 +1,20 @@
 package com.easysell;
 
 import android.os.Bundle;
-import android.view.ScaleGestureDetector;
 import android.view.MotionEvent;
-import android.widget.ImageView;
+import android.view.ScaleGestureDetector;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.bumptech.glide.Glide;
-import com.google.android.material.button.MaterialButton;
+import com.easysell.databinding.ActivityFullscreenPhotoBinding;
+import com.easysell.utils.EdgeToEdgeHelper;
 
 public class FullscreenPhotoActivity extends AppCompatActivity {
 
     public static final String EXTRA_IMAGE_URL = "image_url";
 
-    private ImageView imageView;
+    private ActivityFullscreenPhotoBinding binding;
     private ScaleGestureDetector scaleDetector;
     private float scaleFactor = 1.0f;
     private float translateX = 0f, translateY = 0f;
@@ -24,17 +24,18 @@ public class FullscreenPhotoActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_fullscreen_photo);
+        EdgeToEdgeHelper.enableDarkMedia(this);
+        binding = ActivityFullscreenPhotoBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        imageView = findViewById(R.id.img_fullscreen);
-        MaterialButton btnClose = findViewById(R.id.btn_close);
+        EdgeToEdgeHelper.applyTopInsetMargin(binding.btnClose);
 
         String imageUrl = getIntent().getStringExtra(EXTRA_IMAGE_URL);
         if (imageUrl != null && !imageUrl.isEmpty()) {
-            Glide.with(this).load(imageUrl).into(imageView);
+            Glide.with(this).load(imageUrl).into(binding.imgFullscreen);
         }
 
-        btnClose.setOnClickListener(v -> finish());
+        binding.btnClose.setOnClickListener(v -> finish());
 
         // Pinch-to-zoom + pan
         scaleDetector = new ScaleGestureDetector(this, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -42,8 +43,8 @@ public class FullscreenPhotoActivity extends AppCompatActivity {
             public boolean onScale(ScaleGestureDetector detector) {
                 scaleFactor *= detector.getScaleFactor();
                 scaleFactor = Math.max(0.5f, Math.min(scaleFactor, 5.0f));
-                imageView.setScaleX(scaleFactor);
-                imageView.setScaleY(scaleFactor);
+                binding.imgFullscreen.setScaleX(scaleFactor);
+                binding.imgFullscreen.setScaleY(scaleFactor);
                 return true;
             }
         });
@@ -68,8 +69,8 @@ public class FullscreenPhotoActivity extends AppCompatActivity {
                         float y = event.getY(pointerIndex);
                         translateX += (x - lastTouchX);
                         translateY += (y - lastTouchY);
-                        imageView.setTranslationX(translateX);
-                        imageView.setTranslationY(translateY);
+                        binding.imgFullscreen.setTranslationX(translateX);
+                        binding.imgFullscreen.setTranslationY(translateY);
                         lastTouchX = x;
                         lastTouchY = y;
                     }

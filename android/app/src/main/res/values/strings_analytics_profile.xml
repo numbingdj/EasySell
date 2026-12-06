@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Analytics Screen -->
+    <string name="analytics_title">Store Analytics</string>
+    <string name="analytics_time_filter_default">Last 7 Days</string>
+    <string name="analytics_filter_today">Today</string>
+    <string name="analytics_filter_7_days">Last 7 Days</string>
+    <string name="analytics_filter_30_days">Last 30 Days</string>
+    <string name="analytics_gross_revenue">Gross Revenue</string>
+    <string name="analytics_total_orders">Total Orders</string>
+    <string name="analytics_store_visitors">Store Visitors</string>
+    <string name="analytics_lost_revenue">Lost Revenue</string>
+    <string name="analytics_revenue_growth_title">Revenue Growth (7 Days)</string>
+    <string name="analytics_vip_buyers_title">VIP Buyers</string>
+    <string name="analytics_top_products_title">Top Performing Products</string>
+    <string name="analytics_zero_currency">₹0</string>
+    <string name="analytics_zero_count">0</string>
+    <string name="analytics_item_title_sample">Item Title</string>
+    <string name="analytics_unknown_item">Unknown</string>
+    <string name="analytics_chart_revenue_label">Revenue (₹)</string>
+    <string name="analytics_cd_info_gmv">Gross Revenue information</string>
+    <string name="analytics_cd_info_visitors">Store Visitors information</string>
+    <string name="analytics_cd_info_abandoned">Lost Revenue information</string>
+    <string name="analytics_dialog_got_it">Got it</string>
+    <string name="analytics_coach_gmv_title">Gross Revenue (GMV)</string>
+    <string name="analytics_coach_gmv_msg">GMV is the total value of merchandise sold over a given period of time. It tells you your top-line growth. To increase this, try offering volume discounts (B2B Tiers) to encourage larger cart sizes!</string>
+    <string name="analytics_coach_visitors_title">Store Visitors</string>
+    <string name="analytics_coach_visitors_msg">This counts how many unique people viewed your storefront. If visitors are high but orders are low, your Conversion Rate is failing. You might need better product photos or more competitive pricing.</string>
+    <string name="analytics_coach_abandoned_title">Lost Revenue (Abandoned Carts)</string>
+    <string name="analytics_coach_abandoned_msg">This tracks users who added items to their cart but left before paying. This is money left on the table. High abandonment usually means your Minimum Order Quantities (MOQ) or shipping policies are scaring buyers away at the last second.</string>
+    <string name="analytics_toast_set_handle">Set your Store Handle in Profile first.</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">My Profile</string>
+    <string name="profile_action_edit">Edit</string>
+    <string name="profile_cd_avatar">Profile photo</string>
+    <string name="profile_cd_signature">Digital signature preview</string>
+    <string name="profile_cd_fullscreen_image">Full screen profile picture</string>
+    <string name="profile_default_business">Business Name</string>
+    <string name="profile_default_owner">Owner Name</string>
+    <string name="profile_default_handle">\@storehandle</string>
+    <string name="profile_section_business_info">BUSINESS INFORMATION</string>
+    <string name="profile_default_phone">+91 -</string>
+    <string name="profile_default_gst">GSTIN Not Set</string>
+    <string name="profile_default_address">Address Not Set</string>
+    <string name="profile_section_signature">DIGITAL SIGNATURE</string>
+    <string name="profile_section_app_settings">APP SETTINGS</string>
+    <string name="profile_order_alerts_title">Order Alerts</string>
+    <string name="profile_order_alerts_subtitle">Push notifications for new orders</string>
+    <string name="profile_signup_alerts_title">Signup Alerts</string>
+    <string name="profile_signup_alerts_subtitle">Push notifications for new users</string>
+    <string name="profile_public_storefront_title">Public Storefront</string>
+    <string name="profile_public_storefront_subtitle">Allow anyone to view prices and order</string>
+    <string name="profile_inventory_tracking_title">Inventory Tracking</string>
+    <string name="profile_inventory_tracking_subtitle">Track stock levels and allow backorders</string>
+    <string name="profile_product_requests_title">Product Requests</string>
+    <string name="profile_product_requests_subtitle">Allow buyers to request products</string>
+    <string name="profile_request_alerts_title">Request Alerts</string>
+    <string name="profile_request_alerts_subtitle">Push notifications for product requests</string>
+    <string name="profile_section_rewards">REWARD SYSTEM</string>
+    <string name="profile_rewards_title">Reward Program</string>
+    <string name="profile_rewards_disabled_default">Disabled · Tap to configure</string>
+    <string name="profile_section_contact_info">CONTACT INFO (Storefront)</string>
+    <string name="profile_default_contact_email">Contact Email Not Set</string>
+    <string name="profile_default_contact_phone">Contact Phone Not Set</string>
+    <string name="profile_default_contact_whatsapp">WhatsApp Not Set</string>
+    <string name="profile_default_contact_address">Contact Address Not Set</string>
+
+    <!-- Edit Profile Screen -->
+    <string name="edit_profile_title">Edit Profile</string>
+    <string name="edit_profile_change_logo">Change Logo</string>
+    <string name="edit_profile_section_business_details">BUSINESS DETAILS</string>
+    <string name="edit_profile_hint_business_name">Business Name</string>
+    <string name="edit_profile_hint_store_handle">Store Link Prefix (e.g., yourname)</string>
+    <string name="edit_profile_hint_owner_name">Owner Name</string>
+    <string name="edit_profile_hint_phone">Phone Number</string>
+    <string name="edit_profile_hint_gstin">GSTIN (Optional)</string>
+    <string name="edit_profile_hint_address">Business Address</string>
+    <string name="edit_profile_hint_contact_email">Contact Email</string>
+    <string name="edit_profile_hint_contact_phone">Contact Phone</string>
+    <string name="edit_profile_hint_contact_whatsapp">WhatsApp Number</string>
+    <string name="edit_profile_hint_contact_address">Contact Address</string>
+    <string name="edit_profile_tap_upload_signature">Tap to upload Signature</string>
+    <string name="edit_profile_save_changes">Save Changes</string>
+    <string name="edit_profile_saving">Saving Profile...</string>
+
+    <!-- Rewards Config Screen -->
+    <string name="rewards_config_title">Reward Program</string>
+    <string name="rewards_how_it_works_title">How It Works</string>
+    <string name="rewards_how_it_works_steps">1. Set how many points customers earn per ₹ spent\n2. Create rewards they can claim with those points\n3. Customers collect &amp; redeem rewards when shopping!</string>
+    <string name="rewards_example_label">Example</string>
+    <string name="rewards_example_preview_default">₹1000 spent → 10 points earned</string>
+    <string name="rewards_section_points_settings">POINTS SETTINGS</string>
+    <string name="rewards_hint_points_per_rupee">Points earned per ₹1 spent</string>
+    <string name="rewards_helper_points_per_rupee">e.g. 1 = customer gets 1 point per rupee</string>
+    <string name="rewards_default_points_per_rupee">1</string>
+    <string name="rewards_hint_min_redeem">Minimum points to redeem</string>
+    <string name="rewards_helper_min_redeem">Customers need at least this many before claiming</string>
+    <string name="rewards_default_min_redeem">100</string>
+    <string name="rewards_hint_welcome_bonus">Welcome bonus (first purchase)</string>
+    <string name="rewards_helper_welcome_bonus">0 = no welcome bonus</string>
+    <string name="rewards_default_welcome_bonus">0</string>
+    <string name="rewards_checkout_redeem_title">Allow checkout redemption</string>
+    <string name="rewards_checkout_redeem_subtitle">Buyers can claim rewards at checkout</string>
+    <string name="rewards_section_your_rewards">YOUR REWARDS</string>
+    <string name="rewards_action_add">+ Add Reward</string>
+    <string name="rewards_empty_title">No rewards yet</string>
+    <string name="rewards_empty_subtitle">Tap \'+ Add Reward\' to create your first one!\ne.g. Gift hamper, ₹100 off, free shipping</string>
+    <string name="rewards_save_settings">Save Settings</string>
+    <string name="rewards_saving">Saving...</string>
+    <string name="rewards_cd_delete">Delete reward</string>
+    <string name="rewards_dialog_title">Add a Reward</string>
+    <string name="rewards_dialog_subtitle">Create something exciting your customers can earn!</string>
+    <string name="rewards_dialog_hint_name">Reward Name</string>
+    <string name="rewards_dialog_helper_name">e.g. Gift Hamper, ₹100 Off, Free Shipping, Staycation</string>
+    <string name="rewards_dialog_hint_description">Description (Optional)</string>
+    <string name="rewards_dialog_helper_description">Short detail about what they get</string>
+    <string name="rewards_dialog_hint_points">Points required to claim</string>
+    <string name="rewards_dialog_helper_points">How many points does a customer need?</string>
+    <string name="rewards_dialog_type_label">Reward Type</string>
+    <string name="rewards_type_custom_chip">Custom</string>
+    <string name="rewards_type_percent_chip">% Off</string>
+    <string name="rewards_type_flat_chip">₹ Off</string>
+    <string name="rewards_type_shipping_chip">Free Shipping</string>
+    <string name="rewards_dialog_hint_value">Discount value</string>
+    <string name="rewards_dialog_helper_value">e.g. 10 for 10% off or ₹10 off</string>
+    <string name="rewards_dialog_add_button">Add Reward</string>
+    <string name="rewards_item_sample_title">Gift Hamper</string>
+    <string name="rewards_item_sample_type">Custom Reward</string>
+    <string name="rewards_item_sample_desc">A special gift hamper with goodies</string>
+    <string name="rewards_item_sample_points">500 points</string>
+
+    <!-- Reward Claim Requests Screen -->
+    <string name="claim_requests_title">Reward Claim Requests</string>
+    <string name="claim_requests_tab_pending">Pending</string>
+    <string name="claim_requests_tab_approved">Approved</string>
+    <string name="claim_requests_tab_fulfilled">Fulfilled</string>
+    <string name="claim_requests_tab_rejected">Rejected</string>
+    <string name="claim_requests_tab_all">All</string>
+    <string name="claim_requests_empty_default">No claim requests</string>
+    <string name="claim_requests_action_reject">Reject</string>
+    <string name="claim_requests_action_approve">Approve</string>
+    <string name="claim_requests_action_change_status">Change Status</string>
+</resources>

@@ -71,12 +71,12 @@ const AboutUsPage = () => {
   const [catalogueCount, setCatalogueCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  const pageBg = useColorModeValue('#F4F6F8', '#090B12');
-  const surfaceBg = useColorModeValue('white', '#111827');
-  const borderColor = useColorModeValue('#E2E8F0', 'whiteAlpha.200');
-  const textColor = useColorModeValue('#0F172A', 'whiteAlpha.900');
-  const descColor = useColorModeValue('#334155', 'gray.300');
-  const mutedBg = useColorModeValue('#F1F5F9', '#1F2937');
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+  const surfaceBg = useColorModeValue('#FFFFFF', '#191C21');
+  const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const descColor = useColorModeValue('#4B5563', '#D1D5DB');
+  const mutedBg = useColorModeValue('#EEF2F6', '#222731');
   const accentColor = useColorModeValue('brand.600', 'brand.300');
   const accentSoft = useColorModeValue('brand.50', 'rgba(37, 99, 235, 0.08)');
   const accentHover = useColorModeValue('brand.700', 'brand.400');

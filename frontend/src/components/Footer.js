@@ -6,13 +6,13 @@ import {
   Link,
   Flex,
   HStack,
-  VStack,
+  useColorModeValue,
 } from '@chakra-ui/react';
-import { useColorModeValue } from '@chakra-ui/react';
 import { Link as RouterLink } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { resolveStoreContext } from '../utils/storeResolver';
 
-const formatStoreLabel = (value = 'store') => (
+const formatStoreLabel = (value = 'Store') => (
   value
     .replace(/\..*$/, '')
     .split(/[-_\s]+/)
@@ -22,52 +22,47 @@ const formatStoreLabel = (value = 'store') => (
 );
 
 export default function Footer({ storeContext }) {
+  const { storeConfig } = useAuth();
   const context = storeContext || resolveStoreContext();
   const isStorefront = context.type === 'subdomain' || context.type === 'customDomain';
   const storeLabel = isStorefront
-    ? formatStoreLabel(context.handle || context.domain || 'Store')
-    : 'Vyparsetu';
+    ? (storeConfig?.businessName || storeConfig?.storeName || formatStoreLabel(context.handle || context.domain || 'Store'))
+    : 'EasySell';
 
-  const bg = useColorModeValue(isStorefront ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.94)', 'rgba(17,24,39,0.92)');
-  const borderColor = useColorModeValue('#E2E8F0', 'whiteAlpha.200');
-  const textColor = useColorModeValue('#64748B', 'gray.400');
-  const titleColor = useColorModeValue('#0F172A', 'whiteAlpha.900');
-  const linkColor = useColorModeValue('#475569', 'gray.300');
-  const linkHoverColor = useColorModeValue('brand.600', 'brand.300');
+  const bg = useColorModeValue('#FFFFFF', '#14171D');
+  const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
+  const textColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const titleColor = useColorModeValue('#111827', '#F3F4F6');
+  const linkColor = useColorModeValue('#374151', '#D1D5DB');
+  const linkHoverColor = useColorModeValue('accent.600', 'accent.400');
 
   return (
-    <Box bg={bg} borderTopWidth="1px" borderColor={borderColor} mt="auto">
-      <Container maxW="container.xl" py={8}>
+    <Box as="footer" bg={bg} borderTopWidth="1px" borderColor={borderColor} mt="auto">
+      <Container maxW="container.xl" py={7} px={{ base: 4, md: 6 }}>
         <Flex
-          direction={{ base: 'column', md: 'row' }}
+          direction={{ base: 'column', sm: 'row' }}
           justify="space-between"
-          align={{ base: 'flex-start', md: 'center' }}
-          gap={3}
+          align={{ base: 'flex-start', sm: 'center' }}
+          gap={4}
         >
-          <VStack align="start" spacing={1}>
+          <HStack spacing={3} align="baseline" flexWrap="wrap">
             <Text fontSize="sm" color={titleColor} fontWeight="700">
               {storeLabel}
             </Text>
             <Text fontSize="xs" color={textColor}>
-              {isStorefront
-                ? 'Official storefront with secure checkout, direct support, and focused browsing.'
-                : 'Modern commerce experience built for confident buying.'}
+              © {new Date().getFullYear()}
             </Text>
-          </VStack>
+          </HStack>
 
-          <HStack spacing={4} fontSize="xs" color={linkColor}>
-            <Link as={RouterLink} to="/about-us" _hover={{ color: linkHoverColor }} transition="color 0.2s">
-              About Us
+          <HStack spacing={6} fontSize="xs" fontWeight="500" color={linkColor}>
+            <Link as={RouterLink} to="/about-us" _hover={{ color: linkHoverColor }}>
+              About
             </Link>
-            <Link as={RouterLink} to="/contact" _hover={{ color: linkHoverColor }} transition="color 0.2s">
-              Store Support
+            <Link as={RouterLink} to="/contact" _hover={{ color: linkHoverColor }}>
+              Contact
             </Link>
           </HStack>
         </Flex>
-
-        <Text fontSize="xs" color={textColor} mt={5}>
-          (c) {new Date().getFullYear()} {storeLabel}. All rights reserved.
-        </Text>
       </Container>
     </Box>
   );

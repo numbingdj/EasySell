@@ -12,6 +12,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -298,14 +300,14 @@ public class PdfGenerator {
 
         View line = new View(context);
         line.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 2));
-        line.setBackgroundColor(Color.parseColor("#999999"));
+        line.setBackgroundColor(ContextCompat.getColor(context, R.color.pdf_border_gray));
         container.addView(line);
     }
 
     private static View createVerticalSeparator(Context context) {
         View v = new View(context);
         v.setLayoutParams(new LinearLayout.LayoutParams(2, LinearLayout.LayoutParams.MATCH_PARENT));
-        v.setBackgroundColor(Color.parseColor("#999999"));
+        v.setBackgroundColor(ContextCompat.getColor(context, R.color.pdf_border_gray));
         return v;
     }
 

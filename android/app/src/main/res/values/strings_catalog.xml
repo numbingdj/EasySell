@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Add Catalogue -->
+    <string name="catalog_create_title">Create New Catalogue</string>
+    <string name="catalog_create_subtitle">Organize your products with a cover image and name.</string>
+    <string name="catalog_tap_select_cover">Tap to Select Cover Image</string>
+    <string name="catalog_name_hint">Catalogue Name</string>
+    <string name="catalog_create_button">Create Catalogue</string>
+    <string name="catalog_cd_cover_preview">Catalogue cover image preview</string>
+
+    <!-- Catalogue Detail -->
+    <string name="catalog_default_title">Catalogue</string>
+    <string name="catalog_overview_label">Catalogue Overview</string>
+    <string name="catalog_store_stats">Your Store Stats</string>
+    <string name="catalog_products_listed">Products\nListed</string>
+    <string name="catalog_preview">Preview</string>
+    <string name="catalog_share_link">Share Link</string>
+    <string name="catalog_your_products">Your Products</string>
+    <string name="catalog_manage_inventory">Manage inventory and visibility</string>
+    <string name="catalog_no_products">No products yet</string>
+    <string name="catalog_add_first_product">Add Your First Product</string>
+    <string name="catalog_add_product">Add Product</string>
+    <string name="catalog_share_message">Check out my catalogue \"%1$s\" on %2$s!\n\nBrowse my products here:\n%3$s</string>
+
+    <!-- Product Item -->
+    <string name="product_cd_image">Product Image</string>
+    <string name="product_view_details">View Details</string>
+    <string name="product_sale_badge">SALE</string>
+    <string name="product_visible_badge">Visible</string>
+    <string name="product_hide">Hide</string>
+    <string name="product_show">Show</string>
+    <string name="product_edit">Edit</string>
+    <string name="product_delete_title">Delete Product</string>
+    <string name="product_delete_message">Are you sure you want to delete \'%1$s\'? This action cannot be undone.</string>
+
+    <!-- Add / Edit Product -->
+    <string name="product_add_title">Add New Product</string>
+    <string name="product_edit_title">Edit Product</string>
+    <string name="product_saving">Saving…</string>
+    <string name="product_save">Save Product</string>
+    <string name="product_cd_remove_media">Remove Media</string>
+    <string name="product_cd_remove_slab">Remove Slab</string>
+    <string name="product_cd_remove_custom_field">Remove Custom Field</string>
+    <string name="product_cd_remove_option">Remove Option</string>
+    <string name="product_cd_remove_variant">Remove Variant</string>
+    <string name="product_cd_variant_image">Variant Image</string>
+
+    <!-- Product Detail Seller -->
+    <string name="product_details_title">Product Details</string>
+    <string name="product_visible_in_catalogue">Visible in Catalogue</string>
+    <string name="product_cd_media">Product Media</string>
+    <string name="product_cd_video_indicator">Video indicator</string>
+    <string name="product_cd_fullscreen_image">Full screen image</string>
+</resources>

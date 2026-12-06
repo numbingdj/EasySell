@@ -6,6 +6,7 @@ import {
 } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import { isStorePublic } from '../utils/storeAccess';
 import { FiUser, FiMail, FiPhone, FiFileText, FiLogOut, FiCheckCircle, FiClock, FiAlertCircle, FiEdit2, FiSave, FiX } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 
@@ -33,7 +34,7 @@ const ProfilePage = () => {
     const { currentUser, userData, signOut, updateUserProfile, storeConfig } = useAuth();
     const navigate = useNavigate();
     const toast = useToast();
-    const isPublicStore = storeConfig?.storeMode === 'public';
+    const isPublicStore = isStorePublic(storeConfig);
 
     const [isEditing, setIsEditing] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,9 +46,9 @@ const ProfilePage = () => {
     const [errors, setErrors] = useState({});
 
     // Theme
-    const pageBg = useColorModeValue('#F8F9FC', '#09090B');
-    const cardBg = useColorModeValue('white', '#111116');
-    const cardBorder = useColorModeValue('gray.100', 'whiteAlpha.100');
+    const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+    const cardBg = useColorModeValue('#FFFFFF', '#191C21');
+    const cardBorder = useColorModeValue('#DCE2EA', '#2A303C');
     const textColor = useColorModeValue('gray.800', 'white');
     const mutedColor = useColorModeValue('gray.500', 'gray.400');
     const inputBorder = useColorModeValue('gray.200', 'whiteAlpha.200');

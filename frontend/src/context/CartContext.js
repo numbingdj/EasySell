@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useMemo, useRef 
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from './AuthContext';
+import { canViewStorePricing } from '../utils/storeAccess';
 
 const CartContext = createContext();
 
@@ -74,7 +75,7 @@ const calculateItemPriceDetails = (item) => {
 };
 
 export const CartProvider = ({ children }) => {
-  const { currentUser, storeConfig, effectiveStoreHandle } = useAuth();
+  const { currentUser, userData, storeConfig, storeConfigLoaded, effectiveStoreHandle } = useAuth();
   const [cartItems, setCartItems] = useState([]);
   const [billingMode, setBillingMode] = useState('withBill');
   const [loadingProductData, setLoadingProductData] = useState(false);
@@ -144,7 +145,10 @@ export const CartProvider = ({ children }) => {
   }, [cartWithPriceDetails]);
 
   const addToCart = async (product, quantity, selectedVariant = null) => {
-    if (!currentUser) return;
+    if (!currentUser) return false;
+    if (!canViewStorePricing({ storeConfig, storeConfigLoaded, currentUser, userData })) {
+      return false;
+    }
 
     const validQuantity = Math.max(1, Number(quantity) || 1);
     setLoadingProductData(true);

@@ -1,5 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Vyparsetu</string>
+    <string name="app_name">EasySell</string>
+
+    <!-- Shared Accessibility & Common Action Strings -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="action_retry">Retry</string>
+
     <string-array name="price_units_array">
         <item>per piece</item>
         <item>per set</item>
@@ -13,7 +23,6 @@
         <item>lb</item>
         <item>oz</item>
     </string-array>
-
 
     <string-array name="order_status_options">
         <item>Placed</item>

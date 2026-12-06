@@ -6,8 +6,8 @@
     android:paddingStart="@dimen/spacing_md"
     android:paddingEnd="@dimen/icon_lg"
     android:paddingVertical="@dimen/spacing_md"
-    android:textColor="@color/text_primary"
-    android:textSize="@dimen/text_base"
+    android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
+    android:textColor="?attr/colorOnSurface"
     android:gravity="center_vertical"
     android:maxLines="1"
     android:ellipsize="end" />

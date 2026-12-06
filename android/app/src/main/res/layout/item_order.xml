@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="@style/CardElevated"
+    style="@style/CardOutlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/spacing_xs"
@@ -37,7 +37,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     tools:text="#ORD-73892"
-                    android:fontFamily="monospace"/>
+                    android:fontFamily="monospace" />
 
                 <TextView
                     android:id="@+id/order_date_text"
@@ -45,21 +45,22 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     tools:text="Oct 26, 10:30 AM"
-                    android:layout_marginTop="@dimen/spacing_xs"/>
+                    android:layout_marginTop="@dimen/spacing_xs" />
             </LinearLayout>
 
             <ImageView
                 android:layout_width="@dimen/icon_sm"
                 android:layout_height="@dimen/icon_sm"
                 android:src="@drawable/ic_arrow_forward"
-                app:tint="@color/text_tertiary"/>
+                android:contentDescription="@null"
+                app:tint="?attr/colorOutline" />
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/divider"
-            android:layout_marginBottom="@dimen/spacing_md"/>
+            android:background="?attr/colorOutlineVariant"
+            android:layout_marginBottom="@dimen/spacing_md" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -83,7 +84,8 @@
                         android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_person"
-                        app:tint="@color/primary"/>
+                        android:contentDescription="@null"
+                        app:tint="?attr/colorOnPrimaryContainer" />
                 </FrameLayout>
 
                 <TextView
@@ -94,7 +96,7 @@
                     tools:text="Sample Customer"
                     android:layout_marginStart="@dimen/spacing_sm"
                     android:maxLines="1"
-                    android:ellipsize="end"/>
+                    android:ellipsize="end" />
             </LinearLayout>
 
             <TextView
@@ -102,7 +104,7 @@
                 style="@style/TextHeadline3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="₹1,02,000"/>
+                tools:text="₹1,02,000" />
 
         </LinearLayout>
 
@@ -119,7 +121,7 @@
                 android:layout_height="wrap_content"
                 tools:text="Placed"
                 tools:background="@drawable/bg_chip_blue"
-                tools:textColor="@color/info"/>
+                tools:textColor="@color/md_theme_onInfoContainer" />
 
             <TextView
                 android:id="@+id/payment_status_chip"
@@ -129,9 +131,9 @@
                 android:layout_marginStart="@dimen/spacing_sm"
                 tools:text="PAYMENT PENDING"
                 tools:background="@drawable/bg_chip_orange"
-                tools:textColor="@color/warning"/>
+                tools:textColor="@color/md_theme_onWarningContainer" />
 
         </LinearLayout>
 
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

@@ -14,9 +14,9 @@ const ContactPage = () => {
   const [storeName, setStoreName] = useState('');
   const [loading, setLoading] = useState(true);
 
-  const pageBg = useColorModeValue('#F8F9FC', '#09090B');
-  const cardBg = useColorModeValue('white', '#111116');
-  const cardBorder = useColorModeValue('gray.100', 'whiteAlpha.100');
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+  const cardBg = useColorModeValue('#FFFFFF', '#191C21');
+  const cardBorder = useColorModeValue('#DCE2EA', '#2A303C');
   const textColor = useColorModeValue('gray.800', 'white');
   const mutedColor = useColorModeValue('gray.500', 'gray.400');
   const iconBg = useColorModeValue('brand.50', 'whiteAlpha.100');

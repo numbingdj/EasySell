@@ -14,9 +14,9 @@ const config = {
   nodeEnv: String(process.env.NODE_ENV || 'development').trim(),
   isProduction: String(process.env.NODE_ENV || '').trim() === 'production',
   port: parsePositiveInt(process.env.PORT, 3001),
-  rootStorefrontDomain: String(process.env.ROOT_STOREFRONT_DOMAIN || 'store.bydj.dev').trim().toLowerCase(),
+  rootStorefrontDomain: String(process.env.ROOT_STOREFRONT_DOMAIN || 'store.mmproperty.in').trim().toLowerCase(),
   corsOrigins: parseCorsOrigins(
-    process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:5173,https://store.bydj.dev'
+    process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:5173,https://store.mmproperty.in'
   ),
   cloudinary: {
     cloudName: String(process.env.CLOUDINARY_CLOUD_NAME || '').trim(),

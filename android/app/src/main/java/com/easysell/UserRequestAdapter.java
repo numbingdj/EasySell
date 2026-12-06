@@ -1,20 +1,18 @@
 package com.easysell;
 
+import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.bumptech.glide.request.RequestOptions;
-import com.google.android.material.button.MaterialButton;
+import com.easysell.databinding.ItemUserRequestBinding;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -46,8 +44,12 @@ public class UserRequestAdapter extends RecyclerView.Adapter<UserRequestAdapter.
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_user_request, parent, false);
-        return new ViewHolder(view);
+        ItemUserRequestBinding binding = ItemUserRequestBinding.inflate(
+                LayoutInflater.from(parent.getContext()),
+                parent,
+                false
+        );
+        return new ViewHolder(binding);
     }
 
     @Override
@@ -62,105 +64,97 @@ public class UserRequestAdapter extends RecyclerView.Adapter<UserRequestAdapter.
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView name, type, date, email, phone, gst, businessNameText, addressText;
-        MaterialButton btnPrimary, btnSecondary;
-        ImageView avatarPlaceholder, cardPhoto;
-        LinearLayout layoutBusinessName, layoutAddress;
+        private final ItemUserRequestBinding binding;
 
-        public ViewHolder(@NonNull View itemView) {
-            super(itemView);
-            name = itemView.findViewById(R.id.text_user_name);
-            type = itemView.findViewById(R.id.text_user_type);
-            date = itemView.findViewById(R.id.text_request_date);
-            email = itemView.findViewById(R.id.text_email);
-            phone = itemView.findViewById(R.id.text_phone);
-            gst = itemView.findViewById(R.id.text_gst);
-            btnPrimary = itemView.findViewById(R.id.btn_primary_action);
-            btnSecondary = itemView.findViewById(R.id.btn_secondary_action);
-            avatarPlaceholder = itemView.findViewById(R.id.img_avatar_placeholder);
-            businessNameText = itemView.findViewById(R.id.text_business_name);
-            addressText = itemView.findViewById(R.id.text_address);
-            cardPhoto = itemView.findViewById(R.id.img_card_photo);
-            layoutBusinessName = itemView.findViewById(R.id.layout_business_name);
-            layoutAddress = itemView.findViewById(R.id.layout_address);
+        public ViewHolder(@NonNull ItemUserRequestBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
 
         public void bind(UserRequest request, OnRequestActionListener listener, String currentStatus) {
-            // --- DATA BINDING ---
-            name.setText(request.getDisplayName() != null ? request.getDisplayName() : "Unknown User");
-            type.setText("BUYER");
-            email.setText(request.getEmail() != null ? request.getEmail() : "N/A");
-            phone.setText(request.getPhoneNumber() != null ? request.getPhoneNumber() : "N/A");
-            gst.setText(request.getGstPan() != null ? request.getGstPan() : "N/A");
+            Context context = itemView.getContext();
+            String na = context.getString(R.string.requests_na);
 
-            // --- NEW FIELDS ---
+            // --- DATA BINDING ---
+            binding.textUserName.setText(
+                    request.getDisplayName() != null
+                            ? request.getDisplayName()
+                            : context.getString(R.string.requests_unknown_user)
+            );
+            binding.textUserType.setText(R.string.requests_badge_buyer);
+            binding.textEmail.setText(request.getEmail() != null ? request.getEmail() : na);
+            binding.textPhone.setText(request.getPhoneNumber() != null ? request.getPhoneNumber() : na);
+            binding.textGst.setText(request.getGstPan() != null ? request.getGstPan() : na);
+
+            // --- OPTIONAL BUSINESS FIELDS ---
             if (request.getBusinessName() != null && !request.getBusinessName().isEmpty()) {
-                layoutBusinessName.setVisibility(View.VISIBLE);
-                businessNameText.setText(request.getBusinessName());
+                binding.layoutBusinessName.setVisibility(View.VISIBLE);
+                binding.textBusinessName.setText(request.getBusinessName());
             } else {
-                layoutBusinessName.setVisibility(View.GONE);
+                binding.layoutBusinessName.setVisibility(View.GONE);
             }
 
             if (request.getAddress() != null && !request.getAddress().isEmpty()) {
-                layoutAddress.setVisibility(View.VISIBLE);
-                addressText.setText(request.getAddress());
+                binding.layoutAddress.setVisibility(View.VISIBLE);
+                binding.textAddress.setText(request.getAddress());
             } else {
-                layoutAddress.setVisibility(View.GONE);
+                binding.layoutAddress.setVisibility(View.GONE);
             }
 
             if (request.getCardPhotoUrl() != null && !request.getCardPhotoUrl().isEmpty()) {
-                cardPhoto.setVisibility(View.VISIBLE);
-                Glide.with(itemView.getContext())
+                binding.imgCardPhoto.setVisibility(View.VISIBLE);
+                Glide.with(context)
                         .load(request.getCardPhotoUrl())
                         .apply(new RequestOptions().transform(new RoundedCorners(24)))
-                        .into(cardPhoto);
-                cardPhoto.setOnClickListener(v -> {
-                    android.content.Intent intent = new android.content.Intent(itemView.getContext(), FullscreenPhotoActivity.class);
+                        .into(binding.imgCardPhoto);
+                binding.imgCardPhoto.setOnClickListener(v -> {
+                    Intent intent = new Intent(context, FullscreenPhotoActivity.class);
                     intent.putExtra(FullscreenPhotoActivity.EXTRA_IMAGE_URL, request.getCardPhotoUrl());
-                    itemView.getContext().startActivity(intent);
+                    context.startActivity(intent);
                 });
             } else {
-                cardPhoto.setVisibility(View.GONE);
+                binding.imgCardPhoto.setVisibility(View.GONE);
+                binding.imgCardPhoto.setOnClickListener(null);
             }
 
             if (request.getCreatedAt() != null) {
                 SimpleDateFormat sdf = new SimpleDateFormat("MMM dd", Locale.getDefault());
-                date.setText(sdf.format(request.getCreatedAt()));
+                binding.textRequestDate.setText(sdf.format(request.getCreatedAt()));
             } else {
-                date.setText("N/A");
+                binding.textRequestDate.setText(na);
             }
 
             // --- BUTTON LOGIC BASED ON STATUS ---
             if ("pending".equals(currentStatus)) {
                 // View: PENDING -> Show Approve (Primary) & Reject (Secondary)
-                btnPrimary.setVisibility(View.VISIBLE);
-                btnSecondary.setVisibility(View.VISIBLE);
+                binding.btnPrimaryAction.setVisibility(View.VISIBLE);
+                binding.btnSecondaryAction.setVisibility(View.VISIBLE);
 
-                btnPrimary.setText("Approve");
-                btnSecondary.setText("Reject");
+                binding.btnPrimaryAction.setText(R.string.requests_action_approve);
+                binding.btnSecondaryAction.setText(R.string.requests_action_reject);
 
-                btnPrimary.setOnClickListener(v -> listener.onApprove(request));
-                btnSecondary.setOnClickListener(v -> listener.onReject(request));
+                binding.btnPrimaryAction.setOnClickListener(v -> listener.onApprove(request));
+                binding.btnSecondaryAction.setOnClickListener(v -> listener.onReject(request));
 
             } else if ("approved".equals(currentStatus)) {
                 // View: APPROVED -> Show Revoke (Secondary). Hide Primary.
-                btnPrimary.setVisibility(View.GONE);
-                btnSecondary.setVisibility(View.VISIBLE);
+                binding.btnPrimaryAction.setVisibility(View.GONE);
+                binding.btnSecondaryAction.setVisibility(View.VISIBLE);
 
-                btnSecondary.setText("Revoke Access");
+                binding.btnSecondaryAction.setText(R.string.requests_action_revoke);
 
                 // Clicking revoke essentially "Rejects" them back
-                btnSecondary.setOnClickListener(v -> listener.onReject(request));
+                binding.btnSecondaryAction.setOnClickListener(v -> listener.onReject(request));
 
             } else if ("rejected".equals(currentStatus)) {
                 // View: REJECTED -> Show Restore (Primary). Hide Secondary.
-                btnPrimary.setVisibility(View.VISIBLE);
-                btnSecondary.setVisibility(View.GONE);
+                binding.btnPrimaryAction.setVisibility(View.VISIBLE);
+                binding.btnSecondaryAction.setVisibility(View.GONE);
 
-                btnPrimary.setText("Restore Access");
+                binding.btnPrimaryAction.setText(R.string.requests_action_restore);
 
                 // Clicking restore "Approves" them again
-                btnPrimary.setOnClickListener(v -> listener.onApprove(request));
+                binding.btnPrimaryAction.setOnClickListener(v -> listener.onApprove(request));
             }
         }
     }

@@ -4,56 +4,60 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:fitsSystemWindows="true">
+    android:background="?attr/colorSurface">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
-        app:elevation="0dp">
+        android:background="?attr/colorSurfaceContainerLowest"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            app:navigationContentDescription="@string/cd_back"
             app:navigationIcon="@drawable/ic_arrow_back"
-            app:title="Reward Claim Requests" />
+            app:title="@string/claim_requests_title"
+            app:titleTextAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
+            app:titleTextColor="?attr/colorOnSurface" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/surface"
-            app:tabIndicatorColor="@color/primary"
+            android:background="?attr/colorSurfaceContainerLowest"
+            app:tabIndicatorColor="?attr/colorPrimary"
             app:tabMode="fixed"
-            app:tabSelectedTextColor="@color/primary"
-            app:tabTextColor="@color/text_secondary">
+            app:tabSelectedTextColor="?attr/colorPrimary"
+            app:tabTextColor="?attr/colorOnSurfaceVariant">
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Pending" />
+                android:text="@string/claim_requests_tab_pending" />
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Approved" />
+                android:text="@string/claim_requests_tab_approved" />
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Fulfilled" />
+                android:text="@string/claim_requests_tab_fulfilled" />
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Rejected" />
+                android:text="@string/claim_requests_tab_rejected" />
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="All" />
+                android:text="@string/claim_requests_tab_all" />
 
         </com.google.android.material.tabs.TabLayout>
 
@@ -69,7 +73,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:padding="12dp"
+            android:padding="@dimen/spacing_md"
             tools:listitem="@layout/item_reward_claim_request" />
 
         <LinearLayout
@@ -85,17 +89,18 @@
                 android:layout_width="80dp"
                 android:layout_height="80dp"
                 android:alpha="0.5"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_notifications"
-                app:tint="@color/text_tertiary" />
+                app:tint="?attr/colorOutline" />
 
             <TextView
                 android:id="@+id/empty_view_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="No claim requests"
-                android:textColor="@color/text_secondary"
-                android:textSize="18sp"
+                android:layout_marginTop="@dimen/spacing_lg"
+                android:text="@string/claim_requests_empty_default"
+                android:textAppearance="@style/TextAppearance.EasySell.TitleMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textStyle="bold" />
         </LinearLayout>
 

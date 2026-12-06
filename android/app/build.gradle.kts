@@ -56,7 +56,7 @@ android {
             buildConfigField(
                 "String",
                 "STOREFRONT_BASE_DOMAIN",
-                "\"${secretOrDefault("STOREFRONT_BASE_DOMAIN_DEV", "store.bydj.dev")}\""
+                "\"${secretOrDefault("STOREFRONT_BASE_DOMAIN_DEV", "store.mmproperty.in")}\""
             )
         }
         create("prod") {
@@ -64,12 +64,12 @@ android {
             buildConfigField(
                 "String",
                 "PAYMENT_API_BASE_URL",
-                "\"${secretOrDefault("PAYMENT_API_BASE_URL_PROD", "https://api.store.bydj.dev/")}\""
+                "\"${secretOrDefault("PAYMENT_API_BASE_URL_PROD", "https://store.mmproperty.in/")}\""
             )
             buildConfigField(
                 "String",
                 "STOREFRONT_BASE_DOMAIN",
-                "\"${secretOrDefault("STOREFRONT_BASE_DOMAIN_PROD", "store.bydj.dev")}\""
+                "\"${secretOrDefault("STOREFRONT_BASE_DOMAIN_PROD", "store.mmproperty.in")}\""
             )
         }
     }

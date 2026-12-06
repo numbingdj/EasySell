@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="colorWarning" format="color|reference" />
+    <attr name="colorWarningContainer" format="color|reference" />
+    <attr name="colorOnWarningContainer" format="color|reference" />
+    <attr name="colorInfo" format="color|reference" />
+    <attr name="colorInfoContainer" format="color|reference" />
+    <attr name="colorOnInfoContainer" format="color|reference" />
+    <attr name="colorBrandGradientStart" format="color|reference" />
+    <attr name="colorBrandGradientMid" format="color|reference" />
+    <attr name="colorBrandGradientEnd" format="color|reference" />
+</resources>

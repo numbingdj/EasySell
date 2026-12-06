@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.easysell.databinding.ActivityBucketOrdersBinding;
 import com.easysell.paymentadmin.PaymentAdminRepository;
 import com.easysell.paymentadmin.model.BucketDto;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.ArrayList;
@@ -45,9 +46,13 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
         binding = ActivityBucketOrdersBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.recyclerBucketOrders);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
@@ -205,7 +210,7 @@ public class BucketOrdersActivity extends AppCompatActivity implements OrderAdap
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);

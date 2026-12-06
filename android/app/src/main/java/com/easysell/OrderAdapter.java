@@ -125,25 +125,25 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             orderStatusChip.setText(status);
 
             int bgRes = R.drawable.bg_chip_gray; // Default background
-            int textColorRes = R.color.text_secondary; // Default text color
+            int textColorRes = R.color.md_theme_onSurfaceVariant; // Default text color
 
             String statusLower = status.toLowerCase(Locale.ROOT);
             switch (statusLower) {
                 case "placed":
                 case "pending":
                     bgRes = R.drawable.bg_chip_blue;
-                    textColorRes = R.color.info;
+                    textColorRes = R.color.md_theme_onInfoContainer;
                     break;
                 case "shipped":
                 case "processing":
                     bgRes = R.drawable.bg_chip_orange;
-                    textColorRes = R.color.warning;
+                    textColorRes = R.color.md_theme_onWarningContainer;
                     break;
                 case "delivered":
                 case "completed":
                 case "reconciled":
                     bgRes = R.drawable.bg_chip_green;
-                    textColorRes = R.color.success;
+                    textColorRes = R.color.md_theme_onTertiaryContainer;
                     break;
                 case "cancelled":
                 case "failed":
@@ -152,12 +152,12 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 case "expired":
                 case "cancelled by buyer":
                     bgRes = R.drawable.bg_chip_red;
-                    textColorRes = R.color.error;
+                    textColorRes = R.color.md_theme_onErrorContainer;
                     break;
                 case "utr submitted":
                 case "payment under review":
                     bgRes = R.drawable.bg_chip_orange;
-                    textColorRes = R.color.warning;
+                    textColorRes = R.color.md_theme_onWarningContainer;
                     break;
             }
 
@@ -186,7 +186,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
 
         private void applyPaymentStatusChip(Context context, TextView chip, String status) {
             int bgRes = R.drawable.bg_chip_gray;
-            int textColorRes = R.color.text_secondary;
+            int textColorRes = R.color.md_theme_onSurfaceVariant;
 
             String normalized = status != null ? status.trim().toUpperCase(Locale.ROOT) : "";
             switch (normalized) {
@@ -194,25 +194,25 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 case "UTR_SUBMITTED":
                 case "PAYMENT_UNDER_REVIEW":
                     bgRes = R.drawable.bg_chip_orange;
-                    textColorRes = R.color.warning;
+                    textColorRes = R.color.md_theme_onWarningContainer;
                     break;
                 case "RECONCILED":
                     bgRes = R.drawable.bg_chip_green;
-                    textColorRes = R.color.success;
+                    textColorRes = R.color.md_theme_onTertiaryContainer;
                     break;
                 case "DISPUTED":
                     bgRes = R.drawable.bg_chip_red;
-                    textColorRes = R.color.error;
+                    textColorRes = R.color.md_theme_onErrorContainer;
                     break;
                 case "EXPIRED":
                 case "CANCELLED_BY_BUYER":
                     bgRes = R.drawable.bg_chip_gray;
-                    textColorRes = R.color.text_secondary;
+                    textColorRes = R.color.md_theme_onSurfaceVariant;
                     break;
                 default:
                     if (!normalized.isEmpty()) {
                         bgRes = R.drawable.bg_chip_blue;
-                        textColorRes = R.color.info;
+                        textColorRes = R.color.md_theme_onInfoContainer;
                     }
                     break;
             }

@@ -1,25 +1,35 @@
 package com.easysell;
 
+import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.easysell.databinding.ItemCatalogueBinding;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.imageview.ShapeableImageView;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
-public class CatalogueAdapter extends RecyclerView.Adapter<CatalogueAdapter.CatalogueViewHolder> {
+public class CatalogueAdapter extends ListAdapter<Catalogue, CatalogueAdapter.CatalogueViewHolder> {
 
-    private final List<Catalogue> catalogueList;
     private final OnCatalogueClickListener listener;
-    private int lastAnimatedPosition = -1;
 
     public interface OnCatalogueClickListener {
         void onCatalogueClick(Catalogue catalogue);
@@ -27,85 +37,106 @@ public class CatalogueAdapter extends RecyclerView.Adapter<CatalogueAdapter.Cata
         void onOptionsClick(Catalogue catalogue, View anchor);
     }
 
-    public CatalogueAdapter(List<Catalogue> catalogueList, OnCatalogueClickListener listener) {
-        this.catalogueList = catalogueList;
+    private static final DiffUtil.ItemCallback<Catalogue> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<Catalogue>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull Catalogue oldItem, @NonNull Catalogue newItem) {
+                    if (oldItem.getId() == null && newItem.getId() == null) {
+                        return oldItem == newItem;
+                    }
+                    return Objects.equals(oldItem.getId(), newItem.getId());
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull Catalogue oldItem, @NonNull Catalogue newItem) {
+                    return Objects.equals(oldItem.getId(), newItem.getId())
+                            && Objects.equals(oldItem.getName(), newItem.getName())
+                            && Objects.equals(oldItem.getImageUrl(), newItem.getImageUrl())
+                            && Objects.equals(oldItem.getCreatedAt(), newItem.getCreatedAt());
+                }
+            };
+
+    public CatalogueAdapter(@NonNull OnCatalogueClickListener listener) {
+        super(DIFF_CALLBACK);
         this.listener = listener;
+    }
+
+    public void submitCatalogues(List<Catalogue> list) {
+        submitList(list == null ? Collections.emptyList() : new ArrayList<>(list));
     }
 
     @NonNull
     @Override
     public CatalogueViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_catalogue, parent, false);
-        return new CatalogueViewHolder(view);
+        ItemCatalogueBinding binding = ItemCatalogueBinding.inflate(
+                LayoutInflater.from(parent.getContext()),
+                parent,
+                false
+        );
+        return new CatalogueViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull CatalogueViewHolder holder, int position) {
-        Catalogue catalogue = catalogueList.get(position);
-        holder.bind(catalogue, listener);
-
-        if (position > lastAnimatedPosition) {
-            holder.itemView.setAlpha(0f);
-            holder.itemView.setTranslationY(16f);
-            holder.itemView.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setDuration(240)
-                    .setStartDelay(Math.min(position * 24L, 140L))
-                    .start();
-            lastAnimatedPosition = position;
-        }
+        holder.bind(getItem(position), listener);
     }
 
-    @Override
-    public int getItemCount() {
-        return catalogueList.size();
-    }
+    public static class CatalogueViewHolder extends RecyclerView.ViewHolder {
+        private final ItemCatalogueBinding binding;
+        final TextView nameTextView;
+        final TextView subtitleTextView;
+        final ShapeableImageView coverImageView;
+        final MaterialButton optionsIcon;
 
-    static class CatalogueViewHolder extends RecyclerView.ViewHolder {
-        TextView nameTextView;
-        ImageView coverImageView;
-        ImageView optionsIcon;
-
-        public CatalogueViewHolder(@NonNull View itemView) {
-            super(itemView);
-            nameTextView = itemView.findViewById(R.id.catalogue_name_text_view);
-            coverImageView = itemView.findViewById(R.id.catalogue_image_view);
-            optionsIcon = itemView.findViewById(R.id.catalogue_options_icon);
+        public CatalogueViewHolder(@NonNull ItemCatalogueBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+            this.nameTextView = binding.catalogueNameTextView;
+            this.subtitleTextView = binding.catalogueProductCount;
+            this.coverImageView = binding.catalogueImageView;
+            this.optionsIcon = binding.catalogueOptionsIcon;
         }
 
-        public void bind(final Catalogue catalogue, final OnCatalogueClickListener listener) {
+        public void bind(@NonNull final Catalogue catalogue, @NonNull final OnCatalogueClickListener listener) {
+            Context context = itemView.getContext();
             nameTextView.setText(catalogue.getName());
 
-            // --- Image Loading Logic ---
-            if (catalogue.getImageUrl() != null && !catalogue.getImageUrl().isEmpty()) {
-                // 1. If we have a URL, remove the gray tint so the photo shows in full color
-                coverImageView.setImageTintList(null);
+            Date createdAt = catalogue.getCreatedAt();
+            if (createdAt != null) {
+                String formattedDate = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+                        .format(createdAt);
+                subtitleTextView.setText(context.getString(R.string.home_created_date_format, formattedDate));
+            } else {
+                subtitleTextView.setText(R.string.home_tap_to_view_items);
+            }
 
-                // 2. Remove the padding so the photo fills the card edge-to-edge
+            if (catalogue.getImageUrl() != null && !catalogue.getImageUrl().isEmpty()) {
+                coverImageView.setImageTintList(null);
                 coverImageView.setPadding(0, 0, 0, 0);
 
-                // 3. Load with Glide
-                Glide.with(itemView.getContext())
+                Glide.with(context)
                         .load(catalogue.getImageUrl())
                         .centerCrop()
                         .placeholder(R.drawable.ic_category)
                         .into(coverImageView);
             } else {
-                // --- Reset to Default Icon State (Important for RecyclerView recycling) ---
+                Glide.with(context).clear(coverImageView);
                 coverImageView.setImageResource(R.drawable.ic_category);
 
-                // Restore Gray Tint
-                coverImageView.setImageTintList(ColorStateList.valueOf(Color.parseColor("#5B5FFF")));
+                int primaryColor = MaterialColors.getColor(
+                        coverImageView,
+                        androidx.appcompat.R.attr.colorPrimary,
+                        ContextCompat.getColor(context, R.color.md_theme_primary)
+                );
+                coverImageView.setImageTintList(ColorStateList.valueOf(primaryColor));
 
-                // Restore Padding (18dp converted to pixels)
                 int paddingDp = 18;
-                float density = itemView.getContext().getResources().getDisplayMetrics().density;
-                int paddingPixel = (int) (paddingDp * density);
-                coverImageView.setPadding(paddingPixel, paddingPixel, paddingPixel, paddingPixel);
+                float density = context.getResources().getDisplayMetrics().density;
+                int paddingPx = Math.round(paddingDp * density);
+                coverImageView.setPadding(paddingPx, paddingPx, paddingPx, paddingPx);
             }
 
-            itemView.setOnClickListener(v -> listener.onCatalogueClick(catalogue));
+            binding.getRoot().setOnClickListener(v -> listener.onCatalogueClick(catalogue));
             optionsIcon.setOnClickListener(v -> listener.onOptionsClick(catalogue, v));
         }
     }

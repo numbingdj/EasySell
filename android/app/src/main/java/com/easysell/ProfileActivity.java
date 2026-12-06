@@ -13,20 +13,30 @@ import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.bumptech.glide.Glide;
 import com.easysell.databinding.ActivityProfileBinding;
+import com.easysell.paymentadmin.PaymentAdminRepository;
+import com.easysell.paymentadmin.model.StoreClaimSyncResult;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class ProfileActivity extends AppCompatActivity {
 
     private static final String TAG = "ProfileActivity";
     private ActivityProfileBinding binding;
     private FirebaseFirestore db;
+    private PaymentAdminRepository paymentAdminRepository;
     private String userId;
     private SharedPreferences prefs;
     private String currentStoreHandle = "";
@@ -38,12 +48,17 @@ public class ProfileActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
         binding = ActivityProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.scrollView);
+
         // 1. Initialize Firebase
         db = FirebaseFirestore.getInstance();
+        paymentAdminRepository = new PaymentAdminRepository();
 
         // 2. Identify User
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -58,6 +73,7 @@ public class ProfileActivity extends AppCompatActivity {
         // 3. Setup UI
         setupToolbar();
         setupEditButton();
+        setupStoreSettingsSwitches();
         setupNotificationSwitches();
     }
 
@@ -71,7 +87,7 @@ public class ProfileActivity extends AppCompatActivity {
     // --- TOOLBAR & NAVIGATION ---
 
     private void setupToolbar() {
-        binding.btnBack.setOnClickListener(v -> onBackPressed());
+        binding.toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
     }
 
     private void setupEditButton() {
@@ -161,26 +177,21 @@ public class ProfileActivity extends AppCompatActivity {
             binding.imgSignatureView.setImageResource(R.drawable.ic_image_placeholder);
         }
 
-        // 4. Store Mode
+        // 4. Store Mode (defaults to public if unset, matching backend store projection)
         String storeMode = doc.getString("storeMode");
-        boolean isPublic = "public".equals(storeMode);
-        binding.switchStoreMode.setOnCheckedChangeListener(null); // Prevent trigger on load
-        binding.switchStoreMode.setChecked(isPublic);
-        binding.switchStoreMode.setOnCheckedChangeListener(this::onStoreModeToggle);
+        boolean isPublic = storeMode == null || storeMode.trim().isEmpty()
+                || "public".equalsIgnoreCase(storeMode.trim());
+        setSwitchCheckedSilently(binding.switchStoreMode, isPublic, this::onStoreModeToggle);
 
         // 5. Inventory Tracking (default: true)
         Boolean inventoryTracking = doc.getBoolean("inventoryTracking");
         boolean isInventoryOn = (inventoryTracking == null || inventoryTracking);
-        binding.switchInventoryTracking.setOnCheckedChangeListener(null);
-        binding.switchInventoryTracking.setChecked(isInventoryOn);
-        binding.switchInventoryTracking.setOnCheckedChangeListener(this::onInventoryTrackingToggle);
+        setSwitchCheckedSilently(binding.switchInventoryTracking, isInventoryOn, this::onInventoryTrackingToggle);
 
         // 6. Request Product toggle
         Boolean requestProductEnabled = doc.getBoolean("requestProductEnabled");
         boolean isRequestOn = (requestProductEnabled != null && requestProductEnabled);
-        binding.switchRequestProduct.setOnCheckedChangeListener(null);
-        binding.switchRequestProduct.setChecked(isRequestOn);
-        binding.switchRequestProduct.setOnCheckedChangeListener(this::onRequestProductToggle);
+        setSwitchCheckedSilently(binding.switchRequestProduct, isRequestOn, this::onRequestProductToggle);
 
         // 7. Contact Info
         String contactEmail = doc.getString("contactEmail");
@@ -220,11 +231,21 @@ public class ProfileActivity extends AppCompatActivity {
         if (imageUrl == null || imageUrl.isEmpty())
             return;
 
-        Dialog dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        Dialog dialog = new Dialog(this, R.style.Theme_EasySell_MediaViewer);
         dialog.setContentView(R.layout.dialog_fullscreen_image);
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+            WindowCompat.setDecorFitsSystemWindows(window, false);
+            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
+            controller.setAppearanceLightStatusBars(false);
+            controller.setAppearanceLightNavigationBars(false);
+        }
 
         ImageView fullScreenView = dialog.findViewById(R.id.fullscreen_image);
         View closeBtn = dialog.findViewById(R.id.btn_close_fullscreen);
+        EdgeToEdgeHelper.applyTopInsetMargin(closeBtn);
 
         // Load image without cropping
         Glide.with(this).load(imageUrl).into(fullScreenView);
@@ -236,34 +257,108 @@ public class ProfileActivity extends AppCompatActivity {
 
     // --- NOTIFICATIONS & SETTINGS (PRESERVED & EXTENDED) ---
 
-    private void onStoreModeToggle(CompoundButton buttonView, boolean isChecked) {
-        String newMode = isChecked ? "public" : "private";
+    private void setupStoreSettingsSwitches() {
+        setSwitchCheckedSilently(binding.switchStoreMode, true, this::onStoreModeToggle);
+        setSwitchCheckedSilently(binding.switchInventoryTracking, true, this::onInventoryTrackingToggle);
+        setSwitchCheckedSilently(binding.switchRequestProduct, false, this::onRequestProductToggle);
+        setSwitchCheckedSilently(binding.switchRewardsEnabled, false, this::onRewardsToggle);
+    }
+
+    private void setSwitchCheckedSilently(
+            CompoundButton switchButton,
+            boolean checked,
+            CompoundButton.OnCheckedChangeListener listener) {
+        switchButton.setOnCheckedChangeListener(null);
+        switchButton.setChecked(checked);
+        switchButton.setOnCheckedChangeListener(listener);
+    }
+
+    private void persistStoreSetting(
+            String fieldKey,
+            Object value,
+            CompoundButton switchButton,
+            CompoundButton.OnCheckedChangeListener listener,
+            boolean newCheckedState,
+            String successMessage,
+            String failurePrefix,
+            Runnable onSuccessUi) {
+        Map<String, Object> userPatch = new HashMap<>();
+        userPatch.put(fieldKey, value);
+        userPatch.put("userType", "seller");
+
+        switchButton.setEnabled(false);
         db.collection("users").document(userId)
-                .update("storeMode", newMode)
+                .set(userPatch, SetOptions.merge())
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(this, "Store set to " + newMode, Toast.LENGTH_SHORT).show();
+                    Map<String, Object> storeMeta = new HashMap<>();
+                    storeMeta.put(fieldKey, value);
+
+                    paymentAdminRepository.syncCurrentSellerClaim(
+                            currentStoreHandle,
+                            storeMeta,
+                            new PaymentAdminRepository.ResultCallback<StoreClaimSyncResult>() {
+                                @Override
+                                public void onSuccess(StoreClaimSyncResult data) {
+                                    runOnUiThread(() -> {
+                                        switchButton.setEnabled(true);
+                                        if (onSuccessUi != null) {
+                                            onSuccessUi.run();
+                                        }
+                                        Toast.makeText(ProfileActivity.this, successMessage, Toast.LENGTH_SHORT).show();
+                                    });
+                                }
+
+                                @Override
+                                public void onError(String message, String code) {
+                                    Log.e(TAG, "Storefront sync failed for " + fieldKey + " [" + code + "]: " + message);
+                                    runOnUiThread(() -> {
+                                        switchButton.setEnabled(true);
+                                        setSwitchCheckedSilently(switchButton, !newCheckedState, listener);
+                                        String detail = "STORE_SCOPE_REQUIRED".equals(code)
+                                                ? "Set your Store Handle in Edit Profile first."
+                                                : message;
+                                        Toast.makeText(
+                                                ProfileActivity.this,
+                                                failurePrefix + ": " + detail,
+                                                Toast.LENGTH_LONG
+                                        ).show();
+                                    });
+                                }
+                            });
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Failed to update store mode", Toast.LENGTH_SHORT).show();
-                    // Revert UI
-                    binding.switchStoreMode.setOnCheckedChangeListener(null);
-                    binding.switchStoreMode.setChecked(!isChecked);
-                    binding.switchStoreMode.setOnCheckedChangeListener(this::onStoreModeToggle);
+                    Log.e(TAG, "Failed to save " + fieldKey + " to Firestore", e);
+                    switchButton.setEnabled(true);
+                    setSwitchCheckedSilently(switchButton, !newCheckedState, listener);
+                    Toast.makeText(this, failurePrefix + ": " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
 
+    private void onStoreModeToggle(CompoundButton buttonView, boolean isChecked) {
+        String newMode = isChecked ? "public" : "private";
+        persistStoreSetting(
+                "storeMode",
+                newMode,
+                buttonView,
+                this::onStoreModeToggle,
+                isChecked,
+                "Store set to " + newMode,
+                "Failed to update store mode",
+                null
+        );
+    }
+
     private void onInventoryTrackingToggle(CompoundButton buttonView, boolean isChecked) {
-        db.collection("users").document(userId)
-                .update("inventoryTracking", isChecked)
-                .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(this, "Inventory tracking " + (isChecked ? "enabled" : "disabled"), Toast.LENGTH_SHORT).show();
-                })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(this, "Failed to update setting", Toast.LENGTH_SHORT).show();
-                    binding.switchInventoryTracking.setOnCheckedChangeListener(null);
-                    binding.switchInventoryTracking.setChecked(!isChecked);
-                    binding.switchInventoryTracking.setOnCheckedChangeListener(this::onInventoryTrackingToggle);
-                });
+        persistStoreSetting(
+                "inventoryTracking",
+                isChecked,
+                buttonView,
+                this::onInventoryTrackingToggle,
+                isChecked,
+                "Inventory tracking " + (isChecked ? "enabled" : "disabled"),
+                "Failed to update inventory setting",
+                null
+        );
     }
 
     private void setupNotificationSwitches() {
@@ -298,33 +393,32 @@ public class ProfileActivity extends AppCompatActivity {
 
     // --- Request Product Toggle ---
     private void onRequestProductToggle(CompoundButton buttonView, boolean isChecked) {
-        db.collection("users").document(userId)
-                .update("requestProductEnabled", isChecked)
-                .addOnSuccessListener(v -> {
-                    Toast.makeText(this, isChecked ? "Product requests enabled" : "Product requests disabled", Toast.LENGTH_SHORT).show();
-                })
-                .addOnFailureListener(e -> {
-                    buttonView.setOnCheckedChangeListener(null);
-                    buttonView.setChecked(!isChecked);
-                    buttonView.setOnCheckedChangeListener(this::onRequestProductToggle);
-                });
+        persistStoreSetting(
+                "requestProductEnabled",
+                isChecked,
+                buttonView,
+                this::onRequestProductToggle,
+                isChecked,
+                isChecked ? "Product requests enabled" : "Product requests disabled",
+                "Failed to update product request setting",
+                null
+        );
     }
 
     // --- Rewards Toggle ---
     private void onRewardsToggle(CompoundButton buttonView, boolean isChecked) {
-        db.collection("users").document(userId)
-                .update("rewardsEnabled", isChecked)
-                .addOnSuccessListener(v -> {
-                    binding.tvRewardsSummary.setText(isChecked
-                            ? "Enabled · Tap to configure"
-                            : "Disabled · Tap to configure");
-                    Toast.makeText(this, isChecked ? "Rewards enabled" : "Rewards disabled", Toast.LENGTH_SHORT).show();
-                })
-                .addOnFailureListener(e -> {
-                    buttonView.setOnCheckedChangeListener(null);
-                    buttonView.setChecked(!isChecked);
-                    buttonView.setOnCheckedChangeListener(this::onRewardsToggle);
-                });
+        persistStoreSetting(
+                "rewardsEnabled",
+                isChecked,
+                buttonView,
+                this::onRewardsToggle,
+                isChecked,
+                isChecked ? "Rewards enabled" : "Rewards disabled",
+                "Failed to update rewards setting",
+                () -> binding.tvRewardsSummary.setText(isChecked
+                        ? "Enabled · Tap to configure"
+                        : "Disabled · Tap to configure")
+        );
     }
 
     private void toggleSubscription(String baseTopic, boolean enable, CompoundButton switchButton) {

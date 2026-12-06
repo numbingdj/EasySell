@@ -52,8 +52,8 @@ const CartPage = () => {
   const [rewardsLoading, setRewardsLoading] = useState(false);
 
   // Theme
-  const pageBg = useColorModeValue('#F8F9FC', '#09090B');
-  const cardBg = useColorModeValue('white', '#111116');
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+  const cardBg = useColorModeValue('#FFFFFF', '#191C21');
   const textColor = useColorModeValue('gray.800', 'white');
   const mutedColor = useColorModeValue('gray.500', 'gray.400');
   const borderColor = useColorModeValue('gray.100', 'whiteAlpha.100');
@@ -540,9 +540,8 @@ const CartPage = () => {
                 rightIcon={<FiArrowRight />}
                 onClick={handleCheckout}
                 fontWeight="700"
-                h="52px"
-                boxShadow="0 4px 14px rgba(108,92,231,0.3)"
-                _hover={{ transform: 'translateY(-2px)', boxShadow: '0 6px 20px rgba(108,92,231,0.4)' }}
+                h="48px"
+                variant="solid"
               >
                 Checkout · {formatCurrency(Math.max(0, displayGrandTotal - rewardDiscountPreview))}
               </Button>

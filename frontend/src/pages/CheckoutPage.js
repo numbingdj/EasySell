@@ -14,12 +14,13 @@ import axios from 'axios';
 import { API_BASE_URL } from '../config';
 import { checkPaymentReadiness, getPaymentApiErrorDetails } from '../services/paymentApi';
 import { placeStorefrontOrder } from '../services/orderApi';
+import { canViewStorePricing } from '../utils/storeAccess';
 import { FiShield, FiArrowRight, FiMapPin, FiCreditCard, FiShoppingBag, FiMinus, FiPlus, FiStar, FiGift } from 'react-icons/fi';
 
 const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
 
 const CheckoutPage = () => {
-  const { currentUser, userData, storeConfig, effectiveStoreHandle, buyerPoints, fetchBuyerPoints, selectedRedeemReward, selectRedeemReward, clearRedeemReward } = useAuth();
+  const { currentUser, userData, storeConfig, storeConfigLoaded, effectiveStoreHandle, buyerPoints, fetchBuyerPoints, selectedRedeemReward, selectRedeemReward, clearRedeemReward } = useAuth();
   const { cartItems, cartSubtotal, cartTotalTax, cartGrandTotal, clearCart, itemCount, loadingProductData, updateQuantity } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
@@ -150,8 +151,8 @@ const CheckoutPage = () => {
   }, [resolveStoreHandleForPayment]);
 
   // Theme
-  const pageBg = useColorModeValue('#F8F9FC', '#09090B');
-  const cardBg = useColorModeValue('white', '#111116');
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+  const cardBg = useColorModeValue('#FFFFFF', '#191C21');
   const textColor = useColorModeValue('gray.800', 'white');
   const mutedColor = useColorModeValue('gray.500', 'gray.400');
   const borderColor = useColorModeValue('gray.100', 'whiteAlpha.100');
@@ -243,9 +244,12 @@ const CheckoutPage = () => {
       return;
     }
 
-    const isPublicStore = storeConfig?.storeMode === 'public';
-    const isApprovedBuyer = currentUser && userData && userData.status === 'approved';
-    const hasAccess = isPublicStore || isApprovedBuyer;
+    const hasAccess = canViewStorePricing({
+      storeConfig,
+      storeConfigLoaded,
+      currentUser,
+      userData,
+    });
 
     if (!hasAccess) {
       toast({ title: "Account Not Approved", description: "Your account is under review or rejected.", status: "error", duration: 5000, isClosable: true });
@@ -603,8 +607,7 @@ const CheckoutPage = () => {
                     disabled={isSubmitting || cartItems.length === 0 || loadingProductData}
                     rightIcon={<FiArrowRight />}
                     fontWeight="700"
-                    boxShadow="0 4px 14px rgba(108,92,231,0.3)"
-                    _hover={{ transform: 'translateY(-2px)', boxShadow: '0 6px 20px rgba(108,92,231,0.4)' }}
+                    variant="solid"
                   >
                     Place Order · {formatCurrency(displayGrandTotal)}
                   </Button>

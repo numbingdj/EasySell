@@ -1,13 +1,13 @@
 # Custom Domain Support for Vyparsetu / EasySell Storefronts
 
-Allow store owners to use their own custom domain (e.g., `www.mystore.com`) alongside the `*.store.bydj.dev` subdomain system.
+Allow store owners to use their own custom domain (e.g., `www.mystore.com`) alongside the `*.store.mmproperty.in` subdomain system.
 
 ## How It Works
 
 Vercel's Hobby plan allows adding custom domains manually via the dashboard UI.
 
 ```text
-                        ┌─ <handle>.store.bydj.dev ─→ resolveStoreContext() → { type: 'subdomain', handle }
+                        ┌─ <handle>.store.mmproperty.in ─→ resolveStoreContext() → { type: 'subdomain', handle }
 User visits URL ────────┤
                         └─ www.mystore.com ─────────→ resolveStoreContext() → { type: 'customDomain', domain }
                                                        → Firestore /stores lookup by customDomain

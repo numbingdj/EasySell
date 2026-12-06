@@ -129,7 +129,7 @@ public class PaymentAdminBucketLedgerAdapter extends RecyclerView.Adapter<Paymen
         h.health.setText("Health: " + Math.max(0, 100 - utilization) + "% free • " + utilization + "% utilized");
         h.healthProgress.setProgress(utilization);
 
-        int tintRes = utilization >= 90 ? R.color.error : utilization >= 70 ? R.color.warning : R.color.success;
+        int tintRes = utilization >= 90 ? R.color.md_theme_error : utilization >= 70 ? R.color.md_theme_warning : R.color.md_theme_tertiary;
         h.healthProgress.setProgressTintList(ColorStateList.valueOf(
             ContextCompat.getColor(h.healthProgress.getContext(), tintRes)
         ));

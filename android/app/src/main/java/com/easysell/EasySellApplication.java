@@ -12,6 +12,7 @@ public class EasySellApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
+        // Keep light-first production default while res/values-night/colors.xml stays dark-mode ready.
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
                 androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
 

@@ -25,11 +25,12 @@ import {
   useDisclosure,
   VStack,
   Divider,
+  useColorMode,
 } from '@chakra-ui/react';
-import { useColorMode } from '@chakra-ui/react';
-import { FiSun, FiMoon } from 'react-icons/fi';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
+  FiSun,
+  FiMoon,
   FiShoppingCart,
   FiLogOut,
   FiUser,
@@ -37,12 +38,14 @@ import {
   FiPackage,
   FiChevronRight,
   FiStar,
+  FiLock,
 } from 'react-icons/fi';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { resolveStoreContext } from '../utils/storeResolver';
+import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
 
-const formatStoreLabel = (value = 'store') => (
+const formatStoreLabel = (value = 'Store') => (
   value
     .replace(/\..*$/, '')
     .split(/[-_\s]+/)
@@ -53,22 +56,31 @@ const formatStoreLabel = (value = 'store') => (
 
 const Navbar = ({ storeContext }) => {
   const { itemCount } = useCart();
-  const { currentUser, userData, signOut, storeConfig, buyerPoints } = useAuth();
+  const { currentUser, userData, signOut, storeConfig, storeConfigLoaded, buyerPoints } = useAuth();
   const navigate = useNavigate();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const { colorMode, toggleColorMode } = useColorMode();
 
   const context = storeContext || resolveStoreContext();
   const isStorefront = context.type === 'subdomain' || context.type === 'customDomain';
   const storeLabel = isStorefront
-    ? formatStoreLabel(context.handle || context.domain || 'Store')
-    : 'Vyparsetu';
+    ? (storeConfig?.businessName || storeConfig?.storeName || formatStoreLabel(context.handle || context.domain || 'Store'))
+    : 'EasySell';
+
+  const isPublicStore = isStorePublic(storeConfig);
+  const canPurchase = canViewStorePricing({
+    storeConfig,
+    storeConfigLoaded,
+    currentUser,
+    userData,
+  });
 
   const desktopLinks = isStorefront
     ? [
-      { label: 'Collections', to: '/#store-collections' },
-      { label: 'About Us', to: '/about-us' },
-      { label: 'Contact', to: '/contact' },
-    ]
+        { label: 'Collections', to: '/#store-collections' },
+        { label: 'About', to: '/about-us' },
+        { label: 'Contact', to: '/contact' },
+      ]
     : [];
 
   const handleLogout = async () => {
@@ -80,22 +92,16 @@ const Navbar = ({ storeContext }) => {
     }
   };
 
-  const navSurface = useColorModeValue('rgba(255,255,255,0.84)', 'rgba(17,24,39,0.92)');
-  const borderColor = useColorModeValue('#E2E8F0', 'whiteAlpha.200');
-  const textColor = useColorModeValue('#334155', 'gray.200');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
-  const iconColor = useColorModeValue('gray.600', 'gray.300');
-  const menuBg = useColorModeValue('white', '#111827');
-  const menuHoverBg = useColorModeValue('gray.100', 'whiteAlpha.100');
-  const menuBorderColor = useColorModeValue('gray.200', 'whiteAlpha.200');
-  const dangerHoverBg = useColorModeValue('red.50', 'red.900');
-  const storeBadgeBg = useColorModeValue('blue.50', 'blue.900');
-  const storeBadgeColor = useColorModeValue('blue.700', 'blue.100');
-  const defaultBrandColor = useColorModeValue('brand.700', 'brand.300');
-  // For storefronts we prefer the store primary in light mode and high-contrast in dark mode
-  const storefrontBrandColor = useColorModeValue('var(--store-primary)', 'whiteAlpha.900');
-  const brandColor = isStorefront ? storefrontBrandColor : defaultBrandColor;
-  const { colorMode, toggleColorMode } = useColorMode();
+  const navSurface = useColorModeValue('rgba(255,255,255,0.92)', 'rgba(25,28,33,0.92)');
+  const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const menuBg = useColorModeValue('#FFFFFF', '#191C21');
+  const menuHoverBg = useColorModeValue('#F1F5F9', '#222731');
+  const dangerHoverBg = useColorModeValue('red.50', 'rgba(239,68,68,0.12)');
+  const brandColor = useColorModeValue('var(--store-primary)', '#F3F4F6');
+  const privatePillBg = useColorModeValue('#FEF3C7', 'rgba(245, 158, 11, 0.16)');
+  const privatePillColor = useColorModeValue('#92400E', '#FCD34D');
 
   return (
     <Box
@@ -106,53 +112,56 @@ const Navbar = ({ storeContext }) => {
       bg={navSurface}
       borderBottomWidth="1px"
       borderColor={borderColor}
-      backdropFilter="blur(18px)"
-      boxShadow="sm"
+      backdropFilter="blur(12px)"
     >
       <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
-        <Flex h={{ base: 14, md: 16 }} align="center" justify="space-between">
-          <HStack spacing={3} align="center">
+        <Flex h="64px" align="center" justify="space-between" gap={4}>
+          <HStack spacing={3} align="center" minW={0}>
             <IconButton
               icon={<FiMenu />}
               variant="ghost"
               display={{ base: 'flex', md: 'none' }}
               onClick={onOpen}
-              aria-label="Menu"
-              color={iconColor}
+              aria-label="Open menu"
+              color={textColor}
               size="sm"
             />
 
             <Heading
               as={RouterLink}
               to="/"
-              fontSize={{ base: 'lg', md: 'xl' }}
+              fontSize={{ base: 'md', md: 'lg' }}
               letterSpacing="-0.02em"
               color={brandColor}
-              fontWeight="900"
-              _hover={{ opacity: 0.85 }}
+              fontWeight="800"
+              noOfLines={1}
+              _hover={{ opacity: 0.8 }}
             >
               {storeLabel}
             </Heading>
 
-            {isStorefront && (
+            {isStorefront && storeConfigLoaded && storeConfig && !isPublicStore && (
               <Badge
-                display={{ base: 'none', md: 'inline-flex' }}
-                borderRadius="full"
-                px={2.5}
-                py={1}
-                bg={storeBadgeBg}
-                color={storeBadgeColor}
-                fontSize="10px"
-                fontWeight="700"
-                letterSpacing="0.06em"
+                display={{ base: 'none', sm: 'inline-flex' }}
+                alignItems="center"
+                gap={1}
+                bg={privatePillBg}
+                color={privatePillColor}
+                borderRadius="6px"
+                px={2}
+                py={0.5}
+                fontSize="11px"
+                fontWeight="600"
+                textTransform="none"
               >
-                Official Store
+                <FiLock size={11} />
+                Private catalog
               </Badge>
             )}
           </HStack>
 
           {desktopLinks.length > 0 && (
-            <HStack display={{ base: 'none', lg: 'flex' }} spacing={1}>
+            <HStack display={{ base: 'none', md: 'flex' }} spacing={1}>
               {desktopLinks.map((link) => (
                 <Button
                   key={link.label}
@@ -160,102 +169,81 @@ const Navbar = ({ storeContext }) => {
                   to={link.to}
                   size="sm"
                   variant="ghost"
-                  color={textColor}
+                  color={mutedColor}
                   fontWeight="600"
-                  borderRadius="full"
-                  _hover={{ bg: menuHoverBg, color: brandColor }}
+                  _hover={{ bg: menuHoverBg, color: textColor }}
                 >
                   {link.label}
                 </Button>
               ))}
+              {storeConfig?.requestProductEnabled && (
+                <Button
+                  as={RouterLink}
+                  to="/request-product"
+                  size="sm"
+                  variant="ghost"
+                  color={mutedColor}
+                  fontWeight="600"
+                  _hover={{ bg: menuHoverBg, color: textColor }}
+                >
+                  Request product
+                </Button>
+              )}
             </HStack>
           )}
 
           <HStack align="center" spacing={1.5}>
             <IconButton
-              aria-label="Toggle theme"
+              aria-label="Toggle color theme"
               variant="ghost"
               size="sm"
               onClick={toggleColorMode}
               icon={colorMode === 'light' ? <FiMoon /> : <FiSun />}
-              _hover={{ bg: menuHoverBg }}
+              color={mutedColor}
+              _hover={{ bg: menuHoverBg, color: textColor }}
             />
+
             {currentUser && !userData && (
               <Button
                 as={RouterLink}
                 to="/signup"
                 colorScheme="orange"
                 size="xs"
-                px={4}
-                borderRadius="full"
+                px={3}
                 display={{ base: 'none', md: 'inline-flex' }}
               >
-                Complete Setup
+                Complete setup
               </Button>
             )}
 
-            {storeConfig?.rewardsEnabled && (
+            {storeConfig?.rewardsEnabled && canPurchase && (
               <Button
                 as={RouterLink}
                 to="/rewards"
                 variant="ghost"
                 size="sm"
-                borderRadius="full"
                 leftIcon={<FiStar size="14px" />}
-                color={buyerPoints ? 'accent.700' : textColor}
-                fontWeight="700"
+                color={textColor}
+                fontWeight="600"
                 fontSize="xs"
                 _hover={{ bg: menuHoverBg }}
-                px={3}
+                px={2.5}
+                className="tabular-nums"
               >
                 {currentUser && buyerPoints ? `${buyerPoints?.points || 0} pts` : 'Rewards'}
               </Button>
             )}
 
-            {isStorefront && (
-              <HStack spacing={1} display={{ base: 'none', lg: 'flex' }}>
-                <Button
-                  as="a"
-                  href="/#store-collections"
-                  variant="ghost"
-                  size="sm"
-                  borderRadius="full"
-                  color={textColor}
-                  fontWeight="500"
-                  fontSize="xs"
-                  _hover={{ bg: menuHoverBg }}
-                >
-                  Browse
-                </Button>
-                {storeConfig?.requestProductEnabled && (
-                  <Button
-                    as={RouterLink}
-                    to="/request-product"
-                    variant="ghost"
-                    size="sm"
-                    borderRadius="full"
-                    color={textColor}
-                    fontWeight="500"
-                    fontSize="xs"
-                    _hover={{ bg: menuHoverBg }}
-                  >
-                    Request
-                  </Button>
-                )}
-              </HStack>
-            )}
-
-            {currentUser && userData && (
+            {currentUser && userData && canPurchase && (
               <Box position="relative">
                 <IconButton
                   as={RouterLink}
                   to="/cart"
                   variant="ghost"
-                  aria-label="Cart"
+                  aria-label="Shopping cart"
                   icon={<FiShoppingCart size="18px" />}
-                  color={iconColor}
+                  color={textColor}
                   _hover={{ bg: menuHoverBg }}
-                  borderRadius="full"
                   size="sm"
                 />
                 {itemCount > 0 && (
@@ -263,15 +251,17 @@ const Navbar = ({ storeContext }) => {
                     position="absolute"
                     top="-2px"
                     right="-2px"
-                    fontSize="0.6em"
-                    colorScheme="red"
+                    fontSize="10px"
+                    bg="accent.600"
+                    color="white"
                     borderRadius="full"
-                    w="16px"
-                    h="16px"
+                    minW="17px"
+                    h="17px"
                     display="flex"
                     alignItems="center"
                     justifyContent="center"
                     pointerEvents="none"
+                    className="tabular-nums"
                   >
                     {itemCount}
                   </Badge>
@@ -281,26 +271,30 @@ const Navbar = ({ storeContext }) => {
 
             {currentUser ? (
               <Menu>
-                <MenuButton as={Button} variant="link" rounded="full" minW={0} ml={1}>
+                <MenuButton as={Button} variant="ghost" size="sm" px={1.5} ml={0.5}>
                   <Avatar
                     size="xs"
                     src={currentUser.photoURL || ''}
                     name={currentUser.displayName || currentUser.email || ''}
-                    borderWidth="2px"
-                    borderColor={brandColor}
+                    borderWidth="1px"
+                    borderColor={borderColor}
                   />
                 </MenuButton>
                 <MenuList
                   bg={menuBg}
-                  borderColor={menuBorderColor}
+                  borderColor={borderColor}
                   shadow="elevated"
                   py={2}
-                  borderRadius="14px"
+                  borderRadius="12px"
                   minW="220px"
                 >
-                  <Box px={4} py={3} borderBottomWidth="1px" borderColor={borderColor} mb={1}>
-                    <Text fontWeight="700" color={textColor} fontSize="sm">{currentUser.displayName || 'User'}</Text>
-                    <Text fontSize="xs" color={mutedColor} noOfLines={1}>{currentUser.email}</Text>
+                  <Box px={4} py={2.5} borderBottomWidth="1px" borderColor={borderColor} mb={1}>
+                    <Text fontWeight="700" color={textColor} fontSize="sm" noOfLines={1}>
+                      {currentUser.displayName || 'Account'}
+                    </Text>
+                    <Text fontSize="xs" color={mutedColor} noOfLines={1}>
+                      {currentUser.email}
+                    </Text>
                   </Box>
 
                   {userData && (
@@ -312,10 +306,10 @@ const Navbar = ({ storeContext }) => {
                         _hover={{ bg: menuHoverBg }}
                         fontSize="sm"
                         borderRadius="md"
-                        mx={2}
+                        mx={1.5}
                         w="auto"
                       >
-                        My Orders
+                        Orders
                       </MenuItem>
                       <MenuItem
                         as={RouterLink}
@@ -324,7 +318,7 @@ const Navbar = ({ storeContext }) => {
                         _hover={{ bg: menuHoverBg }}
                         fontSize="sm"
                         borderRadius="md"
-                        mx={2}
+                        mx={1.5}
                         w="auto"
                       >
                         Profile
@@ -342,10 +336,10 @@ const Navbar = ({ storeContext }) => {
                       color="orange.500"
                       fontSize="sm"
                       borderRadius="md"
-                      mx={2}
+                      mx={1.5}
                       w="auto"
                     >
-                      Complete Setup
+                      Complete setup
                     </MenuItem>
                   )}
 
@@ -356,10 +350,10 @@ const Navbar = ({ storeContext }) => {
                     _hover={{ bg: dangerHoverBg }}
                     fontSize="sm"
                     borderRadius="md"
-                    mx={2}
+                    mx={1.5}
                     w="auto"
                   >
-                    Logout
+                    Sign out
                   </MenuItem>
                 </MenuList>
               </Menu>
@@ -368,25 +362,19 @@ const Navbar = ({ storeContext }) => {
                 <Button
                   as={RouterLink}
                   to="/login"
-                  variant="ghost"
-                  color={textColor}
-                  fontWeight="600"
+                  variant={isStorefront ? 'solid' : 'ghost'}
                   size="sm"
-                  _hover={{ bg: menuHoverBg, color: brandColor }}
                 >
-                  Sign In
+                  Sign in
                 </Button>
                 {!isStorefront && (
                   <Button
                     as={RouterLink}
                     to="/signup"
-                    colorScheme="brand"
+                    variant="solid"
                     size="sm"
-                    px={5}
-                    borderRadius="full"
-                    fontWeight="600"
                   >
-                    Sign Up
+                    Create store
                   </Button>
                 )}
               </HStack>
@@ -400,12 +388,12 @@ const Navbar = ({ storeContext }) => {
         <DrawerContent bg={menuBg} maxW="280px">
           <DrawerCloseButton />
           <DrawerHeader borderBottomWidth="1px" borderColor={borderColor}>
-            <Heading fontSize="lg" color={brandColor} fontWeight="900">
+            <Heading fontSize="md" color={textColor} fontWeight="800">
               {storeLabel}
             </Heading>
           </DrawerHeader>
 
-          <DrawerBody py={6}>
+          <DrawerBody py={4}>
             <VStack spacing={1} align="stretch">
               {desktopLinks.map((link) => (
                 <Button
@@ -417,82 +405,30 @@ const Navbar = ({ storeContext }) => {
                   rightIcon={<FiChevronRight />}
                   onClick={onClose}
                   fontWeight="500"
-                  size="lg"
+                  size="md"
                 >
                   {link.label}
                 </Button>
               ))}
 
-              {desktopLinks.length > 0 && <Divider my={3} borderColor={borderColor} />}
-
-              {isStorefront && (
-                <>
-                  <Text fontSize="xs" color={mutedColor} fontWeight="700" letterSpacing="0.08em" textTransform="uppercase" px={3} pt={2}>
-                    Quick Access
-                  </Text>
-                  <Button
-                    as="a"
-                    href="/#store-collections"
-                    variant="ghost"
-                    justifyContent="space-between"
-                    rightIcon={<FiChevronRight />}
-                    fontWeight="500"
-                    size="lg"
-                    color={textColor}
-                    _hover={{ bg: menuHoverBg }}
-                  >
-                    Browse collections
-                  </Button>
-                  {storeConfig?.requestProductEnabled && (
-                    <Button
-                      as={RouterLink}
-                      to="/request-product"
-                      variant="ghost"
-                      justifyContent="space-between"
-                      rightIcon={<FiChevronRight />}
-                      onClick={onClose}
-                      fontWeight="500"
-                      size="lg"
-                      color={textColor}
-                      _hover={{ bg: menuHoverBg }}
-                    >
-                      Request product
-                    </Button>
-                  )}
-                  <Button
-                    as={RouterLink}
-                    to="/contact"
-                    variant="ghost"
-                    justifyContent="space-between"
-                    rightIcon={<FiChevronRight />}
-                    onClick={onClose}
-                    fontWeight="500"
-                    size="lg"
-                    color={textColor}
-                    _hover={{ bg: menuHoverBg }}
-                  >
-                    Contact store
-                  </Button>
-                  <Button
-                    as={RouterLink}
-                    to="/about-us"
-                    variant="ghost"
-                    justifyContent="space-between"
-                    rightIcon={<FiChevronRight />}
-                    onClick={onClose}
-                    fontWeight="500"
-                    size="lg"
-                    color={textColor}
-                    _hover={{ bg: menuHoverBg }}
-                  >
-                    About this store
-                  </Button>
-                  <Divider my={3} borderColor={borderColor} />
-                </>
+              {isStorefront && storeConfig?.requestProductEnabled && (
+                <Button
+                  as={RouterLink}
+                  to="/request-product"
+                  variant="ghost"
+                  justifyContent="space-between"
+                  rightIcon={<FiChevronRight />}
+                  onClick={onClose}
+                  fontWeight="500"
+                  size="md"
+                >
+                  Request product
+                </Button>
               )}
 
-              {currentUser && userData && (
+              {currentUser && userData && canPurchase && (
                 <>
+                  <Divider my={2} borderColor={borderColor} />
                   <Button
                     as={RouterLink}
                     to="/orders"
@@ -501,9 +437,9 @@ const Navbar = ({ storeContext }) => {
                     rightIcon={<FiChevronRight />}
                     onClick={onClose}
                     fontWeight="500"
-                    size="lg"
+                    size="md"
                   >
-                    My Orders
+                    Orders
                   </Button>
                   <Button
                     as={RouterLink}
@@ -513,7 +449,7 @@ const Navbar = ({ storeContext }) => {
                     rightIcon={<FiChevronRight />}
                     onClick={onClose}
                     fontWeight="500"
-                    size="lg"
+                    size="md"
                   >
                     Profile
                   </Button>
@@ -525,18 +461,19 @@ const Navbar = ({ storeContext }) => {
                     rightIcon={
                       <HStack>
                         {itemCount > 0 && (
-                          <Badge colorScheme="red" borderRadius="full" fontSize="xs">{itemCount}</Badge>
+                          <Badge bg="accent.600" color="white" borderRadius="full" fontSize="xs">
+                            {itemCount}
+                          </Badge>
                         )}
                         <FiChevronRight />
                       </HStack>
                     }
                     onClick={onClose}
                     fontWeight="500"
-                    size="lg"
+                    size="md"
                   >
                     Cart
                   </Button>
-                  <Divider my={3} borderColor={borderColor} />
                 </>
               )}
 
@@ -546,35 +483,34 @@ const Navbar = ({ storeContext }) => {
                   to="/signup"
                   colorScheme="orange"
                   onClick={onClose}
-                  size="lg"
-                  borderRadius="xl"
+                  size="md"
+                  mt={2}
                 >
-                  Complete Setup
+                  Complete setup
                 </Button>
               )}
 
               {!currentUser && (
                 <>
+                  <Divider my={2} borderColor={borderColor} />
                   <Button
                     as={RouterLink}
                     to="/login"
-                    variant="ghost"
+                    variant="solid"
                     onClick={onClose}
-                    fontWeight="500"
-                    size="lg"
+                    size="md"
                   >
-                    Sign In
+                    Sign in
                   </Button>
                   {!isStorefront && (
                     <Button
                       as={RouterLink}
                       to="/signup"
-                      colorScheme="brand"
+                      variant="outline"
                       onClick={onClose}
-                      borderRadius="xl"
-                      size="lg"
+                      size="md"
                     >
-                      Sign Up
+                      Create store
                     </Button>
                   )}
                 </>
@@ -582,16 +518,20 @@ const Navbar = ({ storeContext }) => {
 
               {currentUser && (
                 <>
-                  <Divider my={3} borderColor={borderColor} />
+                  <Divider my={2} borderColor={borderColor} />
                   <Button
                     variant="ghost"
                     color="red.500"
-                    onClick={() => { handleLogout(); onClose(); }}
+                    onClick={() => {
+                      handleLogout();
+                      onClose();
+                    }}
                     leftIcon={<FiLogOut />}
+                    justifyContent="flex-start"
                     fontWeight="500"
-                    size="lg"
+                    size="md"
                   >
-                    Logout
+                    Sign out
                   </Button>
                 </>
               )}

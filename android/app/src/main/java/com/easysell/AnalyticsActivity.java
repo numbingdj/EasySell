@@ -3,20 +3,22 @@ package com.easysell;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.AutoCompleteTextView;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.mikephil.charting.charts.LineChart;
+import com.easysell.databinding.ActivityAnalyticsBinding;
+import com.easysell.databinding.ItemAnalyticsListBinding;
+import com.easysell.utils.EdgeToEdgeHelper;
+import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
@@ -31,7 +33,6 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -39,10 +40,7 @@ public class AnalyticsActivity extends AppCompatActivity {
 
     private static final String TAG = "AnalyticsActivity";
 
-    private TextView tvGMV, tvOrdersCount, tvVisitors, tvAbandonedValue;
-    private AutoCompleteTextView dropdownTimeFilter;
-    private LineChart growthChart;
-    private RecyclerView rvTopBuyers, rvTopProducts;
+    private ActivityAnalyticsBinding binding;
 
     private FirebaseFirestore db;
     private FirebaseUser currentUser;
@@ -51,23 +49,18 @@ public class AnalyticsActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_analytics);
+        binding = ActivityAnalyticsBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
+        EdgeToEdgeHelper.applyBottomInsetPadding(binding.nestedScrollView);
 
         db = FirebaseFirestore.getInstance();
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
 
-        androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
-
-        tvGMV = findViewById(R.id.tvGMV);
-        tvOrdersCount = findViewById(R.id.tvOrdersCount);
-        tvVisitors = findViewById(R.id.tvVisitors);
-        tvAbandonedValue = findViewById(R.id.tvAbandonedValue);
-        dropdownTimeFilter = findViewById(R.id.dropdownTimeFilter);
-        growthChart = findViewById(R.id.growthChart);
-        rvTopBuyers = findViewById(R.id.rvTopBuyers);
-        rvTopProducts = findViewById(R.id.rvTopProducts);
+        binding.toolbar.setNavigationOnClickListener(v -> finish());
 
         setupCoachingDialogs();
         setupDropdown();
@@ -79,56 +72,60 @@ public class AnalyticsActivity extends AppCompatActivity {
                         if (isFinishing() || isDestroyed()) return;
                         String rawHandle = snap.exists() ? snap.getString("storeHandle") : null;
                         if (rawHandle != null && !rawHandle.trim().isEmpty()) {
-                            storeHandle = rawHandle.trim().toLowerCase();
+                            storeHandle = rawHandle.trim().toLowerCase(Locale.ROOT);
                             loadAnalyticsData(7);
                         } else {
-                            android.widget.Toast.makeText(this, "Set your Store Handle in Profile first.", android.widget.Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, getString(R.string.analytics_toast_set_handle), Toast.LENGTH_SHORT).show();
                         }
                     });
         }
     }
 
     private void setupDropdown() {
-        String[] options = { "Today", "Last 7 Days", "Last 30 Days" };
+        String[] options = {
+                getString(R.string.analytics_filter_today),
+                getString(R.string.analytics_filter_7_days),
+                getString(R.string.analytics_filter_30_days)
+        };
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, options);
-        dropdownTimeFilter.setAdapter(adapter);
-        dropdownTimeFilter.setText(options[1], false);
+        binding.dropdownTimeFilter.setAdapter(adapter);
+        binding.dropdownTimeFilter.setText(options[1], false);
 
-        dropdownTimeFilter.setOnItemClickListener((parent, view, position, id) -> {
-            if (position == 0)
+        binding.dropdownTimeFilter.setOnItemClickListener((parent, view, position, id) -> {
+            if (position == 0) {
                 loadAnalyticsData(1);
-            else if (position == 1)
+            } else if (position == 1) {
                 loadAnalyticsData(7);
-            else
+            } else {
                 loadAnalyticsData(30);
+            }
         });
     }
 
     private void setupRecyclerViews() {
-        rvTopBuyers.setLayoutManager(new LinearLayoutManager(this));
-        rvTopProducts.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvTopBuyers.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvTopProducts.setLayoutManager(new LinearLayoutManager(this));
     }
 
     private void setupCoachingDialogs() {
-        ImageView infoGMV = findViewById(R.id.infoGMV);
-        ImageView infoVisitors = findViewById(R.id.infoVisitors);
-        ImageView infoAbandoned = findViewById(R.id.infoAbandoned);
+        binding.infoGMV.setOnClickListener(v -> showCoachingDialog(
+                getString(R.string.analytics_coach_gmv_title),
+                getString(R.string.analytics_coach_gmv_msg)));
 
-        infoGMV.setOnClickListener(v -> showCoachingDialog("Gross Revenue (GMV)",
-                "GMV is the total value of merchandise sold over a given period of time. It tells you your top-line growth. To increase this, try offering volume discounts (B2B Tiers) to encourage larger cart sizes!"));
+        binding.infoVisitors.setOnClickListener(v -> showCoachingDialog(
+                getString(R.string.analytics_coach_visitors_title),
+                getString(R.string.analytics_coach_visitors_msg)));
 
-        infoVisitors.setOnClickListener(v -> showCoachingDialog("Store Visitors",
-                "This counts how many unique people viewed your storefront. If visitors are high but orders are low, your Conversion Rate is failing. You might need better product photos or more competitive pricing."));
-
-        infoAbandoned.setOnClickListener(v -> showCoachingDialog("Lost Revenue (Abandoned Carts)",
-                "This tracks users who added items to their cart but left before paying. This is money left on the table. High abandonment usually means your Minimum Order Quantities (MOQ) or shipping policies are scaring buyers away at the last second."));
+        binding.infoAbandoned.setOnClickListener(v -> showCoachingDialog(
+                getString(R.string.analytics_coach_abandoned_title),
+                getString(R.string.analytics_coach_abandoned_msg)));
     }
 
     private void showCoachingDialog(String title, String message) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(title)
                 .setMessage(message)
-                .setPositiveButton("Got it", null)
+                .setPositiveButton(getString(R.string.analytics_dialog_got_it), null)
                 .show();
     }
 
@@ -142,6 +139,7 @@ public class AnalyticsActivity extends AppCompatActivity {
                 .limit(daysBound)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (isFinishing() || isDestroyed()) return;
                     double totalGMV = 0, totalAbandoned = 0;
                     int totalOrders = 0, totalVisits = 0;
 
@@ -178,10 +176,10 @@ public class AnalyticsActivity extends AppCompatActivity {
                     }
 
                     NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-                    tvGMV.setText(format.format(totalGMV));
-                    tvAbandonedValue.setText(format.format(totalAbandoned));
-                    tvOrdersCount.setText(String.valueOf(totalOrders));
-                    tvVisitors.setText(String.valueOf(totalVisits));
+                    binding.tvGMV.setText(format.format(totalGMV));
+                    binding.tvAbandonedValue.setText(format.format(totalAbandoned));
+                    binding.tvOrdersCount.setText(String.valueOf(totalOrders));
+                    binding.tvVisitors.setText(String.valueOf(totalVisits));
 
                     updateChart(chartEntries, xLabels);
                 })
@@ -193,6 +191,7 @@ public class AnalyticsActivity extends AppCompatActivity {
                 .limit(5)
                 .get()
                 .addOnSuccessListener(snap -> {
+                    if (isFinishing() || isDestroyed()) return;
                     List<TopItem> buyers = new ArrayList<>();
                     for (QueryDocumentSnapshot doc : snap) {
                         String name = doc.getString("name");
@@ -201,7 +200,7 @@ public class AnalyticsActivity extends AppCompatActivity {
                         double ltv = doc.getDouble("ltv") != null ? doc.getDouble("ltv") : 0;
                         buyers.add(new TopItem(name, ltv));
                     }
-                    rvTopBuyers.setAdapter(new TopListAdapter(buyers));
+                    binding.rvTopBuyers.setAdapter(new TopListAdapter(buyers));
                 });
 
         // 3. Fetch Top Products
@@ -210,43 +209,69 @@ public class AnalyticsActivity extends AppCompatActivity {
                 .limit(5)
                 .get()
                 .addOnSuccessListener(snap -> {
+                    if (isFinishing() || isDestroyed()) return;
                     List<TopItem> prods = new ArrayList<>();
                     for (QueryDocumentSnapshot doc : snap) {
                         String name = doc.getString("name");
                         double rev = doc.getDouble("revenueGenerated") != null ? doc.getDouble("revenueGenerated") : 0;
                         prods.add(new TopItem(name, rev));
                     }
-                    rvTopProducts.setAdapter(new TopListAdapter(prods));
+                    binding.rvTopProducts.setAdapter(new TopListAdapter(prods));
                 });
     }
 
     private void updateChart(List<Entry> entries, List<String> xLabels) {
+        int primaryColor = ContextCompat.getColor(this, R.color.md_theme_primary);
+        int primaryContainer = ContextCompat.getColor(this, R.color.md_theme_primaryContainer);
+        int onSurface = ContextCompat.getColor(this, R.color.md_theme_onSurface);
+        int onSurfaceVariant = ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant);
+        int outlineVariant = ContextCompat.getColor(this, R.color.md_theme_outlineVariant);
+        int surfaceLowest = ContextCompat.getColor(this, R.color.md_theme_surfaceContainerLowest);
+
+        binding.growthChart.setNoDataTextColor(onSurfaceVariant);
+
         if (entries.isEmpty()) {
-            growthChart.clear();
+            binding.growthChart.clear();
             return;
         }
 
-        LineDataSet dataSet = new LineDataSet(entries, "Revenue (₹)");
-        dataSet.setColor(getResources().getColor(R.color.primary, null));
-        dataSet.setCircleColor(getResources().getColor(R.color.primary, null));
+        LineDataSet dataSet = new LineDataSet(entries, getString(R.string.analytics_chart_revenue_label));
+        dataSet.setColor(primaryColor);
+        dataSet.setCircleColor(primaryColor);
+        dataSet.setCircleHoleColor(surfaceLowest);
+        dataSet.setValueTextColor(onSurface);
+        dataSet.setDrawFilled(true);
+        dataSet.setFillColor(primaryContainer);
+        dataSet.setFillAlpha(80);
         dataSet.setLineWidth(3f);
         dataSet.setCircleRadius(5f);
         dataSet.setDrawValues(false);
         dataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
 
         LineData lineData = new LineData(dataSet);
-        growthChart.setData(lineData);
+        binding.growthChart.setData(lineData);
 
-        XAxis xAxis = growthChart.getXAxis();
+        XAxis xAxis = binding.growthChart.getXAxis();
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
         xAxis.setValueFormatter(new IndexAxisValueFormatter(xLabels));
         xAxis.setGranularity(1f);
         xAxis.setLabelCount(Math.min(xLabels.size(), 7));
+        xAxis.setTextColor(onSurfaceVariant);
+        xAxis.setAxisLineColor(outlineVariant);
+        xAxis.setGridColor(outlineVariant);
 
-        growthChart.getDescription().setEnabled(false);
-        growthChart.getAxisRight().setEnabled(false);
-        growthChart.animateX(1000);
-        growthChart.invalidate();
+        YAxis leftAxis = binding.growthChart.getAxisLeft();
+        leftAxis.setTextColor(onSurfaceVariant);
+        leftAxis.setAxisLineColor(outlineVariant);
+        leftAxis.setGridColor(outlineVariant);
+
+        Legend legend = binding.growthChart.getLegend();
+        legend.setTextColor(onSurface);
+
+        binding.growthChart.getDescription().setEnabled(false);
+        binding.growthChart.getAxisRight().setEnabled(false);
+        binding.growthChart.animateX(1000);
+        binding.growthChart.invalidate();
     }
 
     // --- HELPER CLASSES FOR LISTS ---
@@ -271,15 +296,17 @@ public class AnalyticsActivity extends AppCompatActivity {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_analytics_list, parent, false);
-            return new ViewHolder(v);
+            ItemAnalyticsListBinding itemBinding = ItemAnalyticsListBinding.inflate(
+                    LayoutInflater.from(parent.getContext()), parent, false);
+            return new ViewHolder(itemBinding);
         }
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             TopItem item = items.get(position);
-            holder.tvTitle.setText(item.name != null ? item.name : "Unknown");
-            holder.tvValue.setText(format.format(item.value));
+            holder.itemBinding.tvItemTitle.setText(
+                    item.name != null ? item.name : getString(R.string.analytics_unknown_item));
+            holder.itemBinding.tvItemValue.setText(format.format(item.value));
         }
 
         @Override
@@ -288,12 +315,11 @@ public class AnalyticsActivity extends AppCompatActivity {
         }
 
         class ViewHolder extends RecyclerView.ViewHolder {
-            TextView tvTitle, tvValue;
+            final ItemAnalyticsListBinding itemBinding;
 
-            ViewHolder(View v) {
-                super(v);
-                tvTitle = v.findViewById(R.id.tvItemTitle);
-                tvValue = v.findViewById(R.id.tvItemValue);
+            ViewHolder(ItemAnalyticsListBinding itemBinding) {
+                super(itemBinding.getRoot());
+                this.itemBinding = itemBinding;
             }
         }
     }

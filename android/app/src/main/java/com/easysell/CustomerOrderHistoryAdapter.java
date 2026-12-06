@@ -109,30 +109,30 @@ public class CustomerOrderHistoryAdapter extends RecyclerView.Adapter<CustomerOr
 
     private void applyFulfillmentStatusChip(Context context, TextView chip, String status) {
         int bgRes = R.drawable.bg_chip_gray;
-        int textColorRes = R.color.text_secondary;
+        int textColorRes = R.color.md_theme_onSurfaceVariant;
 
         String normalized = status != null ? status.trim().toUpperCase(Locale.ROOT) : "";
         switch (normalized) {
             case "PLACED":
             case "PENDING":
                 bgRes = R.drawable.bg_chip_blue;
-                textColorRes = R.color.info;
+                textColorRes = R.color.md_theme_onInfoContainer;
                 break;
             case "PROCESSING":
             case "SHIPPED":
                 bgRes = R.drawable.bg_chip_orange;
-                textColorRes = R.color.warning;
+                textColorRes = R.color.md_theme_onWarningContainer;
                 break;
             case "DELIVERED":
             case "COMPLETED":
                 bgRes = R.drawable.bg_chip_green;
-                textColorRes = R.color.success;
+                textColorRes = R.color.md_theme_onTertiaryContainer;
                 break;
             case "CANCELLED":
             case "FAILED":
             case "REJECTED":
                 bgRes = R.drawable.bg_chip_red;
-                textColorRes = R.color.error;
+                textColorRes = R.color.md_theme_onErrorContainer;
                 break;
             default:
                 break;
@@ -144,7 +144,7 @@ public class CustomerOrderHistoryAdapter extends RecyclerView.Adapter<CustomerOr
 
     private void applyPaymentStatusChip(Context context, TextView chip, String status) {
         int bgRes = R.drawable.bg_chip_gray;
-        int textColorRes = R.color.text_secondary;
+        int textColorRes = R.color.md_theme_onSurfaceVariant;
 
         String normalized = status != null ? status.trim().toUpperCase(Locale.ROOT) : "";
         switch (normalized) {
@@ -152,26 +152,26 @@ public class CustomerOrderHistoryAdapter extends RecyclerView.Adapter<CustomerOr
             case "UTR_SUBMITTED":
             case "PAYMENT_UNDER_REVIEW":
                 bgRes = R.drawable.bg_chip_orange;
-                textColorRes = R.color.warning;
+                textColorRes = R.color.md_theme_onWarningContainer;
                 break;
             case "RECONCILED":
                 bgRes = R.drawable.bg_chip_green;
-                textColorRes = R.color.success;
+                textColorRes = R.color.md_theme_onTertiaryContainer;
                 break;
             case "DISPUTED":
                 bgRes = R.drawable.bg_chip_red;
-                textColorRes = R.color.error;
+                textColorRes = R.color.md_theme_onErrorContainer;
                 break;
             case "EXPIRED":
             case "CANCELLED_BY_BUYER":
             case "NOT_AVAILABLE":
                 bgRes = R.drawable.bg_chip_gray;
-                textColorRes = R.color.text_secondary;
+                textColorRes = R.color.md_theme_onSurfaceVariant;
                 break;
             default:
                 if (!normalized.isEmpty()) {
                     bgRes = R.drawable.bg_chip_blue;
-                    textColorRes = R.color.info;
+                    textColorRes = R.color.md_theme_onInfoContainer;
                 }
                 break;
         }

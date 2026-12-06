@@ -25,6 +25,7 @@ import { Spinner, Center } from '@chakra-ui/react';
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
 import { resolveStoreContext } from '../utils/storeResolver';
+import { isStorePublic } from '../utils/storeAccess';
 
 const AuthContext = createContext();
 
@@ -158,7 +159,7 @@ export const AuthProvider = ({ children }) => {
       { merge: true }
     );
 
-    if (effectiveStoreHandle && storeConfig?.storeMode !== 'public') {
+    if (effectiveStoreHandle && !isStorePublic(storeConfig)) {
       const accessReqRef = doc(db, 'store_access_requests', `${uid}_${effectiveStoreHandle}`);
       await setDoc(accessReqRef, {
         buyerUid: uid,
@@ -365,6 +366,7 @@ export const AuthProvider = ({ children }) => {
   }, [currentUser, effectiveStoreHandle]);
 
   // --- 6. AUTH LISTENER ---
+  const isStorePublicMode = isStorePublic(storeConfig);
   useEffect(() => {
     if (!storeConfigLoaded) return undefined;
 
@@ -373,7 +375,7 @@ export const AuthProvider = ({ children }) => {
         setCurrentUser(userAuth);
         let profile = await getUserProfile(userAuth.uid);
         // Auto-create minimal buyer doc on public stores so payment API auth never 403s
-        if (!profile && storeConfig?.storeMode === 'public') {
+        if (!profile && isStorePublicMode) {
           try {
             await setDoc(
               doc(db, 'users', userAuth.uid),
@@ -403,7 +405,7 @@ export const AuthProvider = ({ children }) => {
     });
 
     return unsubscribe;
-  }, [storeConfigLoaded, storeConfig?.storeMode, getUserProfile, fetchBuyerPoints]);
+  }, [storeConfigLoaded, isStorePublicMode, getUserProfile, fetchBuyerPoints]);
 
   useEffect(() => {
     try {

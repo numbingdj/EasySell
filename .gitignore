@@ -51,3 +51,6 @@ android/build/
 # Python cache
 __pycache__/
 *.pyc
+
+.vercel
+.env*

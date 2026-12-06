@@ -2,14 +2,15 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    style="@style/CardOutlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeWidth="1dp"
-    app:strokeColor="@color/border"
-    app:cardBackgroundColor="@color/surface">
+    app:strokeColor="?attr/colorOutlineVariant"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,47 +18,45 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Header Row: Image + Name + Remove -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- Variant Image -->
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="80dp"
                 android:layout_height="80dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/gray_100">
+                app:strokeWidth="0dp">
 
                 <ImageView
                     android:id="@+id/variant_image"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:contentDescription="@string/product_cd_variant_image"
                     android:scaleType="centerCrop"
                     android:src="@drawable/ic_add_photo"
-                    android:contentDescription="Variant Image"
-                    app:tint="@color/text_tertiary" />
+                    app:tint="?attr/colorOutline" />
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Name + Change Image Button -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:layout_marginStart="12dp"
+                android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/variant_name_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_primary"
                     tools:text="Red / Large" />
 
                 <com.google.android.material.button.MaterialButton
@@ -65,73 +64,72 @@
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minWidth="0dp"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="8dp"
                     android:text="Change Image"
                     android:textAllCaps="false"
+                    android:textColor="?attr/colorPrimary"
                     android:textSize="13sp"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="0dp"
-                    android:minWidth="0dp"
                     app:icon="@drawable/ic_image"
-                    app:iconSize="18dp"
                     app:iconGravity="textStart"
                     app:iconPadding="4dp"
-                    android:textColor="@color/primary"/>
+                    app:iconSize="18dp"
+                    app:iconTint="?attr/colorPrimary" />
 
             </LinearLayout>
 
-            <!-- Remove Button -->
             <ImageButton
                 android:id="@+id/button_remove_variant"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Remove Variant"
+                android:contentDescription="@string/product_cd_remove_variant"
                 android:src="@drawable/ic_remove_circle"
-                app:tint="@color/error" />
+                app:tint="?attr/colorError" />
 
         </LinearLayout>
 
-        <!-- Divider -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="16dp"
-            android:background="@color/divider"/>
+            android:background="?attr/colorOutlineVariant" />
 
-        <!-- Fields Row 1: Price Adjustment + Quantity -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="false">
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:layout_marginEnd="8dp"
+                android:layout_weight="1"
                 android:hint="Price Adjustment"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
-                app:boxStrokeColor="@color/primary"
-                app:hintTextColor="@color/primary"
-                app:prefixText="+/- ₹ "
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxStrokeColor="?attr/colorPrimary"
                 app:helperText="Extra cost or discount"
-                app:helperTextTextColor="@color/text_tertiary">
+                app:helperTextTextColor="?attr/colorOutline"
+                app:hintTextColor="?attr/colorPrimary"
+                app:prefixText="+/- ₹ ">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/variant_price_modifier_edit_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="numberSigned|numberDecimal"
+                    android:padding="16dp"
                     android:text="0.0"
-                    android:textSize="15sp"
-                    android:textColor="@color/text_primary"
-                    android:padding="16dp"/>
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="15sp" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -139,55 +137,54 @@
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:layout_marginStart="8dp"
+                android:layout_weight="1"
                 android:hint="Quantity"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
-                app:boxStrokeColor="@color/primary"
-                app:hintTextColor="@color/primary"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxStrokeColor="?attr/colorPrimary"
                 app:helperText="Stock amount"
-                app:helperTextTextColor="@color/text_tertiary">
+                app:helperTextTextColor="?attr/colorOutline"
+                app:hintTextColor="?attr/colorPrimary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/variant_quantity_edit_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:textSize="15sp"
-                    android:textColor="@color/text_primary"
-                    android:padding="16dp"/>
+                    android:padding="16dp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="15sp" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
 
-        <!-- Field Row 2: SKU Override -->
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:hint="SKU Override (Optional)"
-            app:boxCornerRadiusTopStart="12dp"
-            app:boxCornerRadiusTopEnd="12dp"
-            app:boxCornerRadiusBottomStart="12dp"
             app:boxCornerRadiusBottomEnd="12dp"
-            app:boxStrokeColor="@color/primary"
-            app:hintTextColor="@color/primary"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxStrokeColor="?attr/colorPrimary"
             app:helperText="Custom SKU for this variant"
-            app:helperTextTextColor="@color/text_tertiary">
+            app:helperTextTextColor="?attr/colorOutline"
+            app:hintTextColor="?attr/colorPrimary">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/variant_sku_override_edit_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textCapCharacters"
-                android:textSize="15sp"
-                android:textColor="@color/text_primary"
-                android:padding="16dp"/>
+                android:padding="16dp"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="15sp" />
 
         </com.google.android.material.textfield.TextInputLayout>
 

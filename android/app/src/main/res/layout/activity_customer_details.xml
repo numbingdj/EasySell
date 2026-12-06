@@ -4,24 +4,38 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background">
+    android:background="?attr/colorSurface">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/surface"
-        app:title="Customer Details"
-        app:titleTextColor="@color/text_primary"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@color/text_primary" />
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceContainerLowest"
+        app:elevation="0dp">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="@string/customer_details_title"
+            app:titleTextAppearance="@style/TextHeadline2"
+            app:titleTextColor="?attr/colorOnSurface"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:navigationContentDescription="@string/cd_back" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant" />
+    </com.google.android.material.appbar.AppBarLayout>
 
     <ProgressBar
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="@dimen/spacing_lg"
         android:visibility="gone" />
 
     <androidx.core.widget.NestedScrollView
@@ -29,6 +43,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:fillViewport="true"
         android:visibility="gone">
 
@@ -36,44 +51,44 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="14dp">
+            android:padding="@dimen/spacing_lg">
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="@dimen/spacing_md">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="14dp">
+                    android:padding="@dimen/spacing_lg">
 
                     <TextView
                         android:id="@+id/textCustomerName"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextHeadline1"
-                        android:text="Customer"
-                        android:textColor="@color/text_primary" />
+                        android:text="@string/customer_default_name"
+                        android:textColor="?attr/colorOnSurface" />
 
                     <TextView
                         android:id="@+id/textCustomerUserId"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextCaption"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/text_secondary"
-                        android:text="ID: -" />
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@string/customer_default_id" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextCaption"
-                        android:layout_marginTop="10dp"
-                        android:textColor="@color/text_secondary"
-                        android:text="Email" />
+                        android:layout_marginTop="@dimen/spacing_md"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@string/customer_label_email" />
 
                     <TextView
                         android:id="@+id/textCustomerEmail"
@@ -86,9 +101,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextCaption"
-                        android:layout_marginTop="10dp"
-                        android:textColor="@color/text_secondary"
-                        android:text="Phone" />
+                        android:layout_marginTop="@dimen/spacing_md"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@string/customer_label_phone" />
 
                     <TextView
                         android:id="@+id/textCustomerPhone"
@@ -101,9 +116,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextCaption"
-                        android:layout_marginTop="10dp"
-                        android:textColor="@color/text_secondary"
-                        android:text="WhatsApp" />
+                        android:layout_marginTop="@dimen/spacing_md"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@string/customer_label_whatsapp" />
 
                     <TextView
                         android:id="@+id/textCustomerWhatsapp"
@@ -116,9 +131,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextCaption"
-                        android:layout_marginTop="10dp"
-                        android:textColor="@color/text_secondary"
-                        android:text="Address" />
+                        android:layout_marginTop="@dimen/spacing_md"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@string/customer_label_address" />
 
                     <TextView
                         android:id="@+id/textCustomerAddress"
@@ -131,9 +146,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextCaption"
-                        android:layout_marginTop="10dp"
-                        android:textColor="@color/text_secondary"
-                        android:text="Store Handle" />
+                        android:layout_marginTop="@dimen/spacing_md"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@string/customer_label_store_handle" />
 
                     <TextView
                         android:id="@+id/textCustomerStoreHandle"
@@ -144,30 +159,30 @@
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="@dimen/spacing_lg">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="14dp">
+                    android:padding="@dimen/spacing_lg">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextHeadline3"
-                        android:text="Customer Summary" />
+                        android:text="@string/customer_section_summary" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="@dimen/spacing_md"
                         android:orientation="horizontal">
 
                         <TextView
@@ -175,7 +190,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             style="@style/TextBody2"
-                            android:text="Total Orders" />
+                            android:text="@string/customer_stat_total_orders" />
 
                         <TextView
                             android:id="@+id/textStatTotalOrders"
@@ -188,7 +203,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/spacing_sm"
                         android:orientation="horizontal">
 
                         <TextView
@@ -196,7 +211,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             style="@style/TextBody2"
-                            android:text="Total Spent" />
+                            android:text="@string/customer_stat_total_spent" />
 
                         <TextView
                             android:id="@+id/textStatTotalSpent"
@@ -209,7 +224,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/spacing_sm"
                         android:orientation="horizontal">
 
                         <TextView
@@ -217,7 +232,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             style="@style/TextBody2"
-                            android:text="Last Order" />
+                            android:text="@string/customer_stat_last_order" />
 
                         <TextView
                             android:id="@+id/textStatLastOrder"
@@ -230,7 +245,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/spacing_sm"
                         android:orientation="horizontal">
 
                         <TextView
@@ -238,7 +253,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             style="@style/TextBody2"
-                            android:text="Payment Records" />
+                            android:text="@string/customer_stat_payment_records" />
 
                         <TextView
                             android:id="@+id/textStatPaymentRecords"
@@ -251,7 +266,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/spacing_sm"
                         android:orientation="horizontal">
 
                         <TextView
@@ -259,7 +274,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             style="@style/TextBody2"
-                            android:text="Reconciled Payments" />
+                            android:text="@string/customer_stat_reconciled_payments" />
 
                         <TextView
                             android:id="@+id/textStatReconciledPayments"
@@ -271,33 +286,33 @@
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 style="@style/DetailSectionHeader"
-                android:text="Order History" />
+                android:text="@string/customer_section_order_history" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="@dimen/spacing_lg">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="10dp">
+                    android:padding="@dimen/spacing_md">
 
                     <TextView
                         android:id="@+id/textNoOrders"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextBody2"
-                        android:text="No orders found for this customer."
-                        android:textColor="@color/text_secondary"
+                        android:text="@string/customer_empty_orders"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:visibility="gone" />
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -307,33 +322,33 @@
                         android:nestedScrollingEnabled="false" />
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 style="@style/DetailSectionHeader"
-                android:text="Payment History" />
+                android:text="@string/customer_section_payment_history" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp">
+                android:layout_marginBottom="@dimen/spacing_2xl">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="10dp">
+                    android:padding="@dimen/spacing_md">
 
                     <TextView
                         android:id="@+id/textNoPayments"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         style="@style/TextBody2"
-                        android:text="No payment records found for this customer."
-                        android:textColor="@color/text_secondary"
+                        android:text="@string/customer_empty_payments"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:visibility="gone" />
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -343,7 +358,7 @@
                         android:nestedScrollingEnabled="false" />
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 

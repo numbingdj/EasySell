@@ -5,27 +5,37 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    android:background="@color/background">
+    android:background="?attr/colorSurface">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
+        android:background="?attr/colorSurfaceContainerLowest"
         app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="Order Details"
+            app:title="@string/order_detail_title"
             app:titleTextAppearance="@style/TextHeadline2"
-            app:navigationIcon="@drawable/ic_arrow_back"/>
+            app:titleTextColor="?attr/colorOnSurface"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:navigationContentDescription="@string/cd_back" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/nested_scroll_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
@@ -35,7 +45,7 @@
             android:orientation="vertical"
             android:padding="@dimen/spacing_lg">
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -64,7 +74,7 @@
                                 style="@style/TextHeadline1"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                tools:text="#ORD-12345678"/>
+                                tools:text="#ORD-12345678" />
 
                             <TextView
                                 android:id="@+id/text_order_date"
@@ -72,7 +82,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 tools:text="Oct 26, 2025 • 10:30 AM"
-                                android:layout_marginTop="@dimen/spacing_xs"/>
+                                android:layout_marginTop="@dimen/spacing_xs" />
                         </LinearLayout>
 
                         <TextView
@@ -82,12 +92,12 @@
                             android:layout_height="wrap_content"
                             tools:text="Pending"
                             tools:background="@drawable/bg_chip_blue"
-                            tools:textColor="@color/info"/>
+                            tools:textColor="@color/md_theme_onInfoContainer" />
                     </LinearLayout>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -103,8 +113,8 @@
                         style="@style/TextHeadline3"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Update Status"
-                        android:layout_marginBottom="@dimen/spacing_md"/>
+                        android:text="@string/order_update_status_title"
+                        android:layout_marginBottom="@dimen/spacing_md" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -112,70 +122,65 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
 
-                        <FrameLayout
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/til_status"
+                            style="@style/TextInputLayout.ExposedDropdownMenu"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:minHeight="48dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_chip_gray">
+                            android:hint="@string/order_status_label">
 
-                            <Spinner
-                                android:id="@+id/spinner_status"
+                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                                android:id="@+id/dropdown_status"
                                 android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:background="@null"
-                                android:popupBackground="@color/white"
-                                android:gravity="center_vertical"/>
-
-                            <ImageView
-                                android:layout_width="@dimen/icon_md"
-                                android:layout_height="@dimen/icon_md"
-                                android:src="@drawable/ic_arrow_drop_down"
-                                android:layout_gravity="center_vertical|end"
-                                android:layout_marginEnd="@dimen/spacing_sm"
-                                app:tint="@color/text_secondary"/>
-                        </FrameLayout>
+                                android:layout_height="wrap_content"
+                                android:inputType="none"
+                                android:minHeight="@dimen/touch_target_min" />
+                        </com.google.android.material.textfield.TextInputLayout>
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_update_status"
                             style="@style/ButtonPrimary"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:minHeight="48dp"
+                            android:minHeight="@dimen/touch_target_min"
                             android:layout_marginStart="@dimen/spacing_md"
-                            android:text="Update"/>
+                            android:layout_marginTop="2dp"
+                            android:text="@string/order_action_update" />
                     </LinearLayout>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_share_invoice"
                 style="@style/ButtonSecondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_lg"
-                android:text="Download &amp; Share Invoice"
+                android:minHeight="@dimen/button_height"
+                android:layout_marginBottom="@dimen/spacing_md"
+                android:text="@string/order_action_share_invoice"
                 app:icon="@drawable/ic_share"
-                app:iconTint="@color/primary"
-                app:iconGravity="textStart"/>
+                app:iconTint="?attr/colorPrimary"
+                app:iconGravity="textStart" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_open_payment_manager"
                 style="@style/ButtonPrimary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="@dimen/button_height"
                 android:layout_marginBottom="@dimen/spacing_lg"
-                android:text="Open Payment Manager"
+                android:text="@string/order_action_open_payment_manager"
                 app:icon="@drawable/ic_arrow_forward"
-                app:iconTint="@color/white"
-                app:iconGravity="textStart"/>
+                app:iconTint="?attr/colorOnPrimary"
+                app:iconGravity="textStart" />
 
             <TextView
                 style="@style/DetailSectionHeader"
-                android:text="Items Ordered"
-                android:layout_marginStart="@dimen/spacing_xs"/>
+                android:text="@string/order_section_items"
+                android:layout_marginStart="@dimen/spacing_xs" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -187,15 +192,15 @@
                     android:layout_height="wrap_content"
                     android:padding="@dimen/spacing_sm"
                     tools:itemCount="2"
-                    tools:listitem="@layout/item_order_product"/>
-            </androidx.cardview.widget.CardView>
+                    tools:listitem="@layout/item_order_product" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 style="@style/DetailSectionHeader"
-                android:text="Customer Details"
-                android:layout_marginStart="@dimen/spacing_xs"/>
+                android:text="@string/order_section_customer"
+                android:layout_marginStart="@dimen/spacing_xs" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -211,60 +216,72 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginBottom="@dimen/spacing_md">
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="@dimen/spacing_xs">
                         <ImageView
-                            android:layout_width="@dimen/icon_xs"
-                            android:layout_height="@dimen/icon_xs"
+                            android:layout_width="@dimen/icon_sm"
+                            android:layout_height="@dimen/icon_sm"
                             android:src="@drawable/ic_person"
-                            app:tint="@color/text_tertiary"
-                            android:layout_marginTop="3dp"/>
+                            android:contentDescription="@null"
+                            app:tint="?attr/colorOutline" />
                         <TextView
                             android:id="@+id/text_customer_name"
                             style="@style/TextBody1"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:gravity="center_vertical"
                             android:layout_marginStart="@dimen/spacing_md"
-                            tools:text="Sample Buyer"/>
+                            tools:text="Sample Buyer" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginBottom="@dimen/spacing_md">
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="@dimen/spacing_xs">
                         <ImageView
-                            android:layout_width="@dimen/icon_xs"
-                            android:layout_height="@dimen/icon_xs"
+                            android:layout_width="@dimen/icon_sm"
+                            android:layout_height="@dimen/icon_sm"
                             android:src="@drawable/ic_phone"
-                            app:tint="@color/text_tertiary"
-                            android:layout_marginTop="3dp"/>
+                            android:contentDescription="@null"
+                            app:tint="?attr/colorOutline" />
                         <TextView
                             android:id="@+id/text_customer_phone"
                             style="@style/TextBody1"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:gravity="center_vertical"
                             android:layout_marginStart="@dimen/spacing_md"
-                            tools:text="+91 9000000000"/>
+                            tools:text="+91 9000000000" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
                         <ImageView
-                            android:layout_width="@dimen/icon_xs"
-                            android:layout_height="@dimen/icon_xs"
+                            android:layout_width="@dimen/icon_sm"
+                            android:layout_height="@dimen/icon_sm"
                             android:src="@drawable/ic_location_on"
-                            app:tint="@color/text_tertiary"
-                            android:layout_marginTop="3dp"/>
+                            android:contentDescription="@null"
+                            app:tint="?attr/colorOutline" />
                         <TextView
                             android:id="@+id/text_shipping_address"
                             style="@style/TextBody1"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:gravity="center_vertical"
                             android:layout_marginStart="@dimen/spacing_md"
                             tools:text="101, Sample Street, Sample City - 400001"
-                            android:lineSpacingExtra="4dp"/>
+                            android:lineSpacingExtra="4dp" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -272,45 +289,46 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
+                        android:gravity="center_vertical"
                         android:layout_marginTop="@dimen/spacing_md"
                         android:visibility="gone"
                         tools:visibility="visible">
                         <ImageView
-                            android:layout_width="@dimen/icon_xs"
-                            android:layout_height="@dimen/icon_xs"
+                            android:layout_width="@dimen/icon_sm"
+                            android:layout_height="@dimen/icon_sm"
                             android:src="@drawable/ic_arrow_drop_down"
-                            app:tint="@color/text_tertiary"
-                            android:layout_marginTop="3dp"
-                            android:rotation="-90"/>
+                            android:contentDescription="@null"
+                            app:tint="?attr/colorOutline"
+                            android:rotation="-90" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/spacing_md"
-                            android:text="Preferred Transport: "
-                            style="@style/TextBody2"/>
+                            android:text="@string/order_preferred_transport"
+                            style="@style/TextBody2" />
                         <TextView
                             android:id="@+id/text_transport_name"
                             style="@style/TextHeadline3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
+                            android:layout_marginStart="@dimen/spacing_xs"
                             tools:text="VRL Logistics"
-                            android:textColor="@color/primary"/>
+                            android:textColor="?attr/colorPrimary" />
                     </LinearLayout>
 
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 style="@style/DetailSectionHeader"
-                android:text="Payment Summary"
-                android:layout_marginStart="@dimen/spacing_xs"/>
+                android:text="@string/order_section_payment_summary"
+                android:layout_marginStart="@dimen/spacing_xs" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CardElevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="40dp">
+                android:layout_marginBottom="@dimen/spacing_2xl">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -320,15 +338,12 @@
 
                     <TextView
                         android:id="@+id/text_billing_type"
-                        style="@style/TextCaption"
+                        style="@style/EasySellStatusChip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="GST Invoice"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="4dp"
-                        android:background="@drawable/bg_chip_gray"
+                        android:text="@string/order_label_gst_invoice"
                         android:layout_marginBottom="@dimen/spacing_md"
-                        android:layout_gravity="end"/>
+                        android:layout_gravity="end" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -342,7 +357,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Payment Status"/>
+                            android:text="@string/order_label_payment_status" />
 
                         <TextView
                             android:id="@+id/text_payment_status_badge"
@@ -351,7 +366,7 @@
                             android:layout_height="wrap_content"
                             tools:text="PENDING"
                             tools:background="@drawable/bg_chip_orange"
-                            tools:textColor="@color/warning"/>
+                            tools:textColor="@color/md_theme_onWarningContainer" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -365,14 +380,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="UTR"/>
+                            android:text="@string/order_label_utr" />
 
                         <TextView
                             android:id="@+id/text_payment_utr"
                             style="@style/TextBody1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            tools:text="775412526152"/>
+                            tools:text="775412526152" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -386,14 +401,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Payable Amount"/>
+                            android:text="@string/order_label_payable_amount" />
 
                         <TextView
                             android:id="@+id/text_payment_payable_amount"
                             style="@style/TextBody1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            tools:text="₹47,200"/>
+                            tools:text="₹47,200" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -406,13 +421,13 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Subtotal"/>
+                            android:text="@string/order_label_subtotal" />
                         <TextView
                             android:id="@+id/text_subtotal"
                             style="@style/TextBody1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            tools:text="₹40,000"/>
+                            tools:text="₹40,000" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -428,7 +443,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Reward Discount"/>
+                            android:text="@string/order_label_reward_discount" />
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -439,16 +454,16 @@
                                 style="@style/TextBody1"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/success"
-                                tools:text="-₹500"/>
+                                android:textColor="?attr/colorTertiary"
+                                tools:text="-₹500" />
                             <TextView
                                 android:id="@+id/text_reward_label"
                                 style="@style/TextCaption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/text_secondary"
+                                android:textColor="?attr/colorOnSurfaceVariant"
                                 android:layout_marginTop="2dp"
-                                tools:text="Summer Deal • flat off"/>
+                                tools:text="Summer Deal • flat off" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -465,21 +480,21 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Tax (GST 18%)"/>
+                            android:text="@string/order_label_tax" />
                         <TextView
                             android:id="@+id/text_tax"
                             style="@style/TextBody1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/error"
-                            tools:text="+ ₹7,200"/>
+                            android:textColor="?attr/colorError"
+                            tools:text="+ ₹7,200" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/divider"
-                        android:layout_marginVertical="@dimen/spacing_sm"/>
+                        android:background="?attr/colorOutlineVariant"
+                        android:layout_marginVertical="@dimen/spacing_sm" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -490,18 +505,18 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Total Amount"/>
+                            android:text="@string/order_label_total_amount" />
                         <TextView
                             android:id="@+id/text_total_amount"
                             style="@style/TextHeadline1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             tools:text="₹47,200"
-                            android:textColor="@color/primary"/>
+                            android:textColor="?attr/colorPrimary" />
                     </LinearLayout>
 
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

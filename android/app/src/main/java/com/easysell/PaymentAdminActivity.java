@@ -1,6 +1,5 @@
 package com.easysell;
 
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,13 +13,13 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -37,9 +36,12 @@ import com.easysell.paymentadmin.model.CreateBucketRequest;
 import com.easysell.paymentadmin.model.PaymentOrderItem;
 import com.easysell.paymentadmin.model.ReopenResult;
 import com.easysell.paymentadmin.model.UpdateBucketRequest;
+import com.easysell.utils.EdgeToEdgeHelper;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.android.material.badge.BadgeDrawable;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.mlkit.vision.barcode.BarcodeScanner;
 import com.google.mlkit.vision.barcode.BarcodeScanning;
 import com.google.mlkit.vision.barcode.common.Barcode;
@@ -197,9 +199,12 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
         binding = ActivityPaymentAdminBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
@@ -297,21 +302,14 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         historyFilterLabels.add("Cancelled");
         historyFilterLabels.add("Expired");
 
-        ArrayAdapter<String> filterAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, historyFilterLabels);
-        filterAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        ArrayAdapter<String> filterAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, historyFilterLabels);
         binding.spinnerHistoryFilter.setAdapter(filterAdapter);
-        binding.spinnerHistoryFilter.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                HistoryFilter selected = mapFilter(position);
-                if (selected != currentHistoryFilter) {
-                    currentHistoryFilter = selected;
-                    applyHistoryFilter();
-                }
-            }
-
-            @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+        binding.spinnerHistoryFilter.setText(historyFilterLabels.get(0), false);
+        binding.spinnerHistoryFilter.setOnItemClickListener((parent, view, position, id) -> {
+            HistoryFilter selected = mapFilter(position);
+            if (selected != currentHistoryFilter) {
+                currentHistoryFilter = selected;
+                applyHistoryFilter();
             }
         });
     }
@@ -640,7 +638,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         boolean isHistory = currentMode == QueueMode.HISTORY;
         boolean isCollectionAccounts = currentMode == QueueMode.COLLECTION_ACCOUNTS;
 
-        binding.spinnerHistoryFilter.setVisibility(isHistory ? View.VISIBLE : View.GONE);
+        binding.historyFilterLayout.setVisibility(isHistory ? View.VISIBLE : View.GONE);
         binding.layoutBucketLedgerControls.setVisibility(isCollectionAccounts ? View.VISIBLE : View.GONE);
         binding.buttonLoadMore.setVisibility(View.GONE);
         binding.swipeRefresh.setEnabled(true);
@@ -706,9 +704,9 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
             return;
         }
 
-        int bgColorRes = syncState == SyncState.ERROR ? R.color.error_bg : R.color.warning_bg;
-        int titleColorRes = syncState == SyncState.ERROR ? R.color.error : R.color.warning;
-        int subtitleColorRes = R.color.text_secondary;
+        int bgColorRes = syncState == SyncState.ERROR ? R.color.md_theme_errorContainer : R.color.md_theme_warningContainer;
+        int titleColorRes = syncState == SyncState.ERROR ? R.color.md_theme_onErrorContainer : R.color.md_theme_onWarningContainer;
+        int subtitleColorRes = R.color.md_theme_onSurfaceVariant;
         String title = syncState == SyncState.ERROR
                 ? "Connection issue"
                 : "Realtime paused";
@@ -867,12 +865,12 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         layout.addView(upiId);
         createBucketUpiInput = upiId;
 
-        Button selectQrImage = new Button(this);
+        Button selectQrImage = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         selectQrImage.setText("Select QR Image");
         layout.addView(selectQrImage);
         createBucketSelectQrButton = selectQrImage;
 
-        Button clearQrImage = new Button(this);
+        Button clearQrImage = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         clearQrImage.setText("Remove Selected QR Image");
         clearQrImage.setVisibility(View.GONE);
         layout.addView(clearQrImage);
@@ -922,7 +920,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
             clearSelectedQrImage();
         });
 
-        createBucketDialog = new AlertDialog.Builder(this)
+        createBucketDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle("Add Collection Account")
                 .setView(layout)
                 .setPositiveButton("Create", null)
@@ -1064,12 +1062,12 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         layout.addView(upiId);
         editBucketUpiInput = upiId;
 
-        Button selectQrImage = new Button(this);
+        Button selectQrImage = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         selectQrImage.setText("Replace QR Image (Optional)");
         layout.addView(selectQrImage);
         editBucketSelectQrButton = selectQrImage;
 
-        Button clearQrImage = new Button(this);
+        Button clearQrImage = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         clearQrImage.setText("Remove New QR Selection");
         clearQrImage.setVisibility(View.GONE);
         layout.addView(clearQrImage);
@@ -1138,7 +1136,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
             clearSelectedEditQrImage();
         });
 
-        editBucketDialog = new AlertDialog.Builder(this)
+        editBucketDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle("Edit Collection Account")
                 .setView(layout)
                 .setPositiveButton("Save", null)
@@ -1788,7 +1786,7 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            getOnBackPressedDispatcher().onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);

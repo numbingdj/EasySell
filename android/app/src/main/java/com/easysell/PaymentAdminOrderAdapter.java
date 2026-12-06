@@ -137,24 +137,24 @@ public class PaymentAdminOrderAdapter extends RecyclerView.Adapter<PaymentAdminO
             case "UTR_SUBMITTED":
             case "PAYMENT_UNDER_REVIEW":
                 background = R.drawable.bg_chip_orange;
-                textColor = R.color.warning;
+                textColor = R.color.md_theme_onWarningContainer;
                 break;
             case "RECONCILED":
                 background = R.drawable.bg_chip_green;
-                textColor = R.color.success;
+                textColor = R.color.md_theme_onTertiaryContainer;
                 break;
             case "DISPUTED":
                 background = R.drawable.bg_chip_red;
-                textColor = R.color.error;
+                textColor = R.color.md_theme_onErrorContainer;
                 break;
             case "EXPIRED":
             case "CANCELLED_BY_BUYER":
                 background = R.drawable.bg_chip_gray;
-                textColor = R.color.text_secondary;
+                textColor = R.color.md_theme_onSurfaceVariant;
                 break;
             default:
                 background = R.drawable.bg_chip_blue;
-                textColor = R.color.info;
+                textColor = R.color.md_theme_onInfoContainer;
                 break;
         }
 

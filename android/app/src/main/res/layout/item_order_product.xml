@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    style="@style/CardOutlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/spacing_md"
-    app:cardCornerRadius="@dimen/radius_md"
-    app:cardElevation="2dp"
-    app:cardBackgroundColor="@color/white">
+    app:cardCornerRadius="@dimen/radius_lg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -23,36 +22,40 @@
             android:gravity="center_vertical"
             android:layout_marginBottom="@dimen/spacing_md">
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="50dp"
                 android:layout_height="50dp"
-                app:cardCornerRadius="8dp"
+                app:cardCornerRadius="@dimen/radius_md"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/gray_100">
+                app:strokeWidth="0dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer">
                 <ImageView
                     android:id="@+id/img_product"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/ic_image_placeholder"/>
-            </androidx.cardview.widget.CardView>
+                    android:contentDescription="@string/cd_product_image"
+                    android:src="@drawable/ic_image_placeholder" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/text_product_title"
-                style="@style/TextBody1"
+                style="@style/TextHeadline3"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="@dimen/spacing_md"
-                android:textStyle="bold"
-                android:textSize="16sp"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:maxLines="2"
                 android:ellipsize="end"
-                tools:text="Premium Cotton T-Shirt"/>
+                tools:text="Premium Cotton T-Shirt" />
         </LinearLayout>
 
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider" android:layout_marginBottom="@dimen/spacing_md"/>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant"
+            android:layout_marginBottom="@dimen/spacing_md" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -64,69 +67,73 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginBottom="8dp">
+                android:layout_marginBottom="@dimen/spacing_sm">
                 <TextView
+                    style="@style/TextBody2"
                     android:layout_width="100dp"
                     android:layout_height="wrap_content"
-                    android:text="Variant"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"/>
+                    android:text="@string/order_item_variant"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <TextView
                     android:id="@+id/text_variant_value"
+                    style="@style/TextBody2"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold"
-                    android:textSize="14sp"
-                    tools:text="Color: Red"/>
+                    tools:text="Color: Red" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginBottom="8dp">
+                android:layout_marginBottom="@dimen/spacing_sm">
                 <TextView
+                    style="@style/TextBody2"
                     android:layout_width="100dp"
                     android:layout_height="wrap_content"
-                    android:text="Price/Unit"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"/>
+                    android:text="@string/order_item_price_unit"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
                 <TextView
                     android:id="@+id/text_price_breakdown"
+                    style="@style/TextBody2"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp"
-                    tools:text="₹1,000 + ₹180 (Tax)"/>
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="₹1,000 + ₹180 (Tax)" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginBottom="8dp">
+                android:layout_marginBottom="@dimen/spacing_sm">
                 <TextView
+                    style="@style/TextBody2"
                     android:layout_width="100dp"
                     android:layout_height="wrap_content"
-                    android:text="Quantity"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"/>
+                    android:text="@string/order_item_quantity"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
                 <TextView
                     android:id="@+id/text_quantity_value"
+                    style="@style/TextBody2"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp"
-                    tools:text="40 Units"/>
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="40 Units" />
             </LinearLayout>
         </LinearLayout>
 
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider" android:layout_marginVertical="8dp"/>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant"
+            android:layout_marginVertical="@dimen/spacing_sm" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -135,23 +142,21 @@
             android:gravity="center_vertical">
 
             <TextView
+                style="@style/TextHeadline3"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Item Total"
-                android:textStyle="bold"
-                android:textSize="16sp"
-                android:textColor="@color/text_primary"/>
+                android:text="@string/order_item_total"
+                android:textColor="?attr/colorOnSurface" />
 
             <TextView
                 android:id="@+id/text_line_total"
+                style="@style/TextHeadline2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textStyle="bold"
-                android:textSize="18sp"
-                android:textColor="@color/primary"
-                tools:text="₹47,200"/>
+                android:textColor="?attr/colorPrimary"
+                tools:text="₹47,200" />
         </LinearLayout>
 
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

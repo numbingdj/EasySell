@@ -3,8 +3,10 @@
     android:id="@android:id/text1"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="@dimen/spacing_md"
-    android:textColor="@color/text_primary"
-    android:textSize="@dimen/text_base"
+    android:minHeight="@dimen/touch_target_min"
+    android:paddingHorizontal="@dimen/spacing_lg"
+    android:paddingVertical="@dimen/spacing_md"
+    android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
+    android:textColor="?attr/colorOnSurface"
     android:gravity="center_vertical"
-    android:background="@color/white" />
+    android:background="?attr/colorSurfaceContainerLowest" />

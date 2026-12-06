@@ -3,358 +3,340 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    android:background="#F5F7FA">
+    android:background="?attr/colorSurface">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:elevation="0dp"
-        android:background="@color/white">
+        android:background="?attr/colorSurfaceContainerLowest"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
-        <androidx.appcompat.widget.Toolbar
+        <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="Edit Profile"
-            app:titleTextColor="@color/black"
-            app:navigationIcon="@drawable/ic_close"/>
+            app:navigationContentDescription="@string/cd_close"
+            app:navigationIcon="@drawable/ic_close"
+            app:title="@string/edit_profile_title"
+            app:titleTextAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
+            app:titleTextColor="?attr/colorOnSurface" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <ScrollView
+        android:id="@+id/scroll_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/app_bar"
         android:layout_above="@id/btn_save_container"
+        android:layout_below="@id/app_bar"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="@dimen/spacing_xl">
 
             <LinearLayout
                 android:id="@+id/btn_upload_logo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
                 android:layout_gravity="center_horizontal"
-                android:gravity="center"
                 android:layout_marginBottom="30dp"
                 android:background="?attr/selectableItemBackground"
-                android:padding="10dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="10dp">
 
                 <FrameLayout
                     android:layout_width="100dp"
                     android:layout_height="100dp">
 
-                    <ImageView
+                    <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/img_logo_preview"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:src="@drawable/ic_person"
                         android:background="@drawable/bg_circle_gray"
-                        android:padding="20dp"
-                        android:scaleType="centerCrop"/>
+                        android:contentDescription="@string/profile_cd_avatar"
+                        android:padding="@dimen/spacing_xl"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_person"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.EasySell.Circle" />
 
                     <ImageView
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:layout_gravity="bottom|end"
-                        android:src="@drawable/ic_camera_alt"
                         android:background="@drawable/bg_circle_gray"
-                        android:backgroundTint="@color/primary"
+                        android:backgroundTint="?attr/colorPrimary"
+                        android:importantForAccessibility="no"
                         android:padding="6dp"
-                        app:tint="@color/white"/>
+                        android:src="@drawable/ic_camera_alt"
+                        app:tint="?attr/colorOnPrimary" />
                 </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Change Logo"
-                    android:textColor="@color/primary"
-                    android:textSize="14sp"
-                    android:layout_marginTop="8dp"/>
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/edit_profile_change_logo"
+                    android:textAppearance="@style/TextAppearance.EasySell.LabelLarge"
+                    android:textColor="?attr/colorPrimary" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="BUSINESS DETAILS"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="@color/gray_600"
-                android:layout_marginBottom="8dp"
-                android:layout_marginStart="4dp"/>
+                android:layout_marginStart="@dimen/spacing_xs"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/edit_profile_section_business_details"
+                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/white"
-                android:layout_marginBottom="24dp">
+                android:layout_marginBottom="@dimen/spacing_2xl">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/spacing_lg">
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Business Name"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="16dp">
+                        android:layout_marginBottom="@dimen/spacing_lg"
+                        android:hint="@string/edit_profile_hint_business_name">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_business_name"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="textCapWords"
-                            android:textColor="@color/black"/>
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Store Link Prefix (e.g., yourname)"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="16dp">
+                        android:layout_marginBottom="@dimen/spacing_lg"
+                        android:hint="@string/edit_profile_hint_store_handle">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_store_handle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="textUri"
                             android:digits="abcdefghijklmnopqrstuvwxyz0123456789-"
-                            android:textColor="@color/black"/>
+                            android:inputType="textUri"
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Owner Name"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="16dp">
+                        android:layout_marginBottom="@dimen/spacing_lg"
+                        android:hint="@string/edit_profile_hint_owner_name">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_owner_name"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="textPersonName"
-                            android:textColor="@color/black"/>
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Phone Number"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="16dp">
+                        android:layout_marginBottom="@dimen/spacing_lg"
+                        android:hint="@string/edit_profile_hint_phone">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_phone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="phone"
-                            android:textColor="@color/black"/>
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="GSTIN (Optional)"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="16dp">
+                        android:layout_marginBottom="@dimen/spacing_lg"
+                        android:hint="@string/edit_profile_hint_gstin">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_gst"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="textCapCharacters"
                             android:maxLength="15"
-                            android:textColor="@color/black"/>
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Business Address"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+                        android:hint="@string/edit_profile_hint_address">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_address"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:gravity="top"
                             android:inputType="textMultiLine"
                             android:minLines="3"
-                            android:gravity="top"
-                            android:textColor="@color/black"/>
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="CONTACT INFO (Storefront)"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="@color/gray_600"
-                android:layout_marginBottom="8dp"
-                android:layout_marginStart="4dp"/>
+                android:layout_marginStart="@dimen/spacing_xs"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/profile_section_contact_info"
+                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/white"
-                android:layout_marginBottom="24dp">
+                android:layout_marginBottom="@dimen/spacing_2xl">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="@dimen/spacing_lg">
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Contact Email"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="16dp">
+                        android:layout_marginBottom="@dimen/spacing_lg"
+                        android:hint="@string/edit_profile_hint_contact_email">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_contact_email"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="textEmailAddress"
-                            android:textColor="@color/black"/>
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Contact Phone"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="16dp">
+                        android:layout_marginBottom="@dimen/spacing_lg"
+                        android:hint="@string/edit_profile_hint_contact_phone">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_contact_phone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="phone"
-                            android:textColor="@color/black"/>
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="WhatsApp Number"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_marginBottom="16dp">
+                        android:layout_marginBottom="@dimen/spacing_lg"
+                        android:hint="@string/edit_profile_hint_contact_whatsapp">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_contact_whatsapp"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="phone"
-                            android:textColor="@color/black"/>
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        style="@style/TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Contact Address"
-                        android:textColorHint="@color/gray_600"
-                        app:boxStrokeColor="@color/primary"
-                        app:hintTextColor="@color/primary"
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+                        android:hint="@string/edit_profile_hint_contact_address">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_contact_address"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:gravity="top"
                             android:inputType="textMultiLine"
                             android:minLines="2"
-                            android:gravity="top"
-                            android:textColor="@color/black"/>
+                            android:textColor="?attr/colorOnSurface" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="DIGITAL SIGNATURE"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="@color/gray_600"
-                android:layout_marginBottom="8dp"
-                android:layout_marginStart="4dp"/>
+                android:layout_marginStart="@dimen/spacing_xs"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/profile_section_signature"
+                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textStyle="bold" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btn_upload_signature"
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/white"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="@dimen/spacing_2xl"
                 android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="20dp"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_xl">
 
                     <ImageView
                         android:id="@+id/img_signature_preview"
                         android:layout_width="150dp"
                         android:layout_height="80dp"
-                        android:src="@drawable/ic_image_placeholder"
+                        android:alpha="0.4"
+                        android:contentDescription="@string/profile_cd_signature"
                         android:scaleType="fitCenter"
-                        android:alpha="0.4"/>
+                        android:src="@drawable/ic_image_placeholder" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tap to upload Signature"
-                        android:textColor="@color/primary"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp"/>
+                        android:layout_marginTop="@dimen/spacing_sm"
+                        android:text="@string/edit_profile_tap_upload_signature"
+                        android:textAppearance="@style/TextAppearance.EasySell.LabelLarge"
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </ScrollView>
@@ -364,52 +346,49 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:padding="16dp"
-        android:background="@color/white"
-        android:elevation="8dp">
+        android:background="?attr/colorSurfaceContainerLowest"
+        android:elevation="8dp"
+        android:padding="@dimen/spacing_lg">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_save_changes"
+            style="@style/ButtonPrimary"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Save Changes"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="@color/white"
-            app:cornerRadius="12dp"
-            android:backgroundTint="@color/primary"/>
+            android:layout_height="@dimen/button_height_lg"
+            android:text="@string/edit_profile_save_changes" />
     </LinearLayout>
 
     <FrameLayout
         android:id="@+id/progress_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#99000000"
-        android:visibility="gone"
+        android:background="@color/media_viewer_scrim"
         android:clickable="true"
-        android:focusable="true">
+        android:focusable="true"
+        android:visibility="gone">
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
             android:layout_gravity="center"
-            android:gravity="center"
             android:background="@drawable/bg_card_white"
-            android:padding="24dp">
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_2xl">
 
             <ProgressBar
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content" />
 
             <TextView
                 android:id="@+id/tv_progress_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Saving Profile..."
-                android:textColor="@color/black"
-                android:layout_marginTop="16dp"
-                android:textStyle="bold"/>
+                android:layout_marginTop="@dimen/spacing_lg"
+                android:text="@string/edit_profile_saving"
+                android:textAppearance="@style/TextAppearance.EasySell.TitleSmall"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold" />
         </LinearLayout>
     </FrameLayout>
 

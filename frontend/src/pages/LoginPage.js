@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload';
+import { isStorePublic } from '../utils/storeAccess';
 import {
   Heading,
   VStack,
@@ -26,47 +27,44 @@ import {
 import { useNavigate, useLocation } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
 import { FiUser, FiSmartphone, FiFileText, FiAlertCircle, FiCheckCircle, FiBriefcase, FiCamera, FiX } from 'react-icons/fi';
-import { motion } from 'framer-motion';
 
-const MotionBox = motion(Box);
-
-// --- SHARED WRAPPER ---
 const PageWrapper = ({ children }) => {
-  const bgGradient = useColorModeValue(
-    'linear(to-br, brand.600, #4C3EC0, accent.700)',
-    'linear(to-br, brand.900, #1a1a2e, accent.900)'
-  );
-  const cardBg = useColorModeValue('white', '#111116');
-  const cardBorder = useColorModeValue('gray.100', 'whiteAlpha.100');
+  const pageBg = useColorModeValue('#F6F8FA', '#12151B');
+  const cardBg = useColorModeValue('#FFFFFF', '#191C21');
+  const cardBorder = useColorModeValue('#DCE2EA', '#2A303C');
 
   return (
-    <Flex minH="100vh" align="center" justify="center" bgGradient={bgGradient} p={4} position="relative" overflow="hidden">
-      {/* Decorative blobs */}
-      <Box position="absolute" top="-20%" left="-10%" w="600px" h="600px" bg="brand.400" filter="blur(150px)" opacity="0.12" borderRadius="full" />
-      <Box position="absolute" bottom="-20%" right="-10%" w="500px" h="500px" bg="accent.500" filter="blur(150px)" opacity="0.08" borderRadius="full" />
-
-      <MotionBox
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+    <Flex minH="calc(100vh - 136px)" align="center" justify="center" bg={pageBg} px={4} py={10}>
+      <Box
         bg={cardBg}
         borderWidth="1px"
         borderColor={cardBorder}
-        borderRadius="20px"
-        boxShadow="0 25px 50px rgba(0,0,0,0.15)"
-        p={{ base: 8, md: 10 }}
+        borderRadius="16px"
+        boxShadow="card"
+        p={{ base: 6, md: 9 }}
         w="full"
         maxW="440px"
-        zIndex={1}
       >
         {children}
-      </MotionBox>
+      </Box>
     </Flex>
   );
 };
 
 const LoginPage = () => {
-  const { googleLogin, emailLogin, emailSignup, resetPassword, getUserProfile, saveUserProfile, currentUser, userData, signOut, storeConfig } = useAuth();
+  const {
+    googleLogin,
+    emailLogin,
+    emailSignup,
+    resetPassword,
+    getUserProfile,
+    saveUserProfile,
+    currentUser,
+    userData,
+    signOut,
+    storeConfig,
+    effectiveStoreHandle,
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
@@ -84,22 +82,21 @@ const LoginPage = () => {
   const [cardPhotoPreview, setCardPhotoPreview] = useState(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
-  // Theme
-  const textColor = useColorModeValue('gray.800', 'white');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
-  const successColor = "green.500";
-  const errorColor = "red.500";
-  const inputBg = useColorModeValue('gray.50', 'whiteAlpha.50');
-  const inputBorder = useColorModeValue('gray.200', 'whiteAlpha.200');
-  const isPublicStore = storeConfig?.storeMode === 'public';
-  const pendingIconBg = useColorModeValue(isPublicStore ? 'green.50' : 'orange.50', 'whiteAlpha.100');
-  const rejectedIconBg = useColorModeValue('red.50', 'whiteAlpha.100');
-  const dividerColor = useColorModeValue('gray.200', 'whiteAlpha.200');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const successColor = 'green.500';
+  const errorColor = 'red.500';
+  const inputBorder = useColorModeValue('#DCE2EA', '#2A303C');
+  const isPublicStore = isStorePublic(storeConfig);
+  const pendingIconBg = useColorModeValue(isPublicStore ? '#ECFDF5' : '#FFFBEB', 'whiteAlpha.100');
+  const rejectedIconBg = useColorModeValue('#FEF2F2', 'whiteAlpha.100');
+  const dividerColor = useColorModeValue('#DCE2EA', '#2A303C');
+  const uploadHoverBg = useColorModeValue('#F8FAFC', 'whiteAlpha.50');
+  const brandTitle = storeConfig?.businessName || storeConfig?.storeName || effectiveStoreHandle || 'EasySell';
 
-  // --- REDIRECT LOGIC ---
   useEffect(() => {
     if (currentUser) {
-      if (storeConfig?.storeMode === 'public' && location.pathname !== '/signup' && !isSignup) {
+      if (isPublicStore && location.pathname !== '/signup' && !isSignup) {
         const from = location.state?.from?.pathname || '/';
         navigate(from, { replace: true });
         return;
@@ -116,75 +113,71 @@ const LoginPage = () => {
         } else if (userData.status === undefined) {
           if (viewState !== 'details') {
             setAuthUser(currentUser);
-            setFormData(prev => ({
+            setFormData((prev) => ({
               ...prev,
               name: userData.displayName || currentUser.displayName || '',
               phone: userData.phoneNumber || '',
               gstPan: userData.gstPan || '',
-              email: userData.email || currentUser.email || ''
+              email: userData.email || currentUser.email || '',
             }));
             setViewState('details');
           }
         }
-      } else {
-        if (viewState !== 'details') {
-          setAuthUser(currentUser);
-          setFormData(prev => ({
-            ...prev,
-            name: currentUser.displayName || '',
-            email: currentUser.email || ''
-          }));
-          setViewState('details');
-        }
+      } else if (viewState !== 'details') {
+        setAuthUser(currentUser);
+        setFormData((prev) => ({
+          ...prev,
+          name: currentUser.displayName || '',
+          email: currentUser.email || '',
+        }));
+        setViewState('details');
       }
     }
-  }, [currentUser, userData, navigate, location, viewState, storeConfig, isSignup]);
+  }, [currentUser, userData, navigate, location, viewState, isPublicStore, isSignup]);
 
   useEffect(() => {
     setIsSignup(location.pathname === '/signup');
   }, [location.pathname]);
 
-  // --- VALIDATION ---
   const validateField = (name, value) => {
-    let error = "";
+    let error = '';
     if (name === 'name') {
-      if (!value.trim()) error = "Full name is required";
-      else if (value.trim().length < 3) error = "Name must be at least 3 characters";
+      if (!value.trim()) error = 'Full name is required';
+      else if (value.trim().length < 3) error = 'Name must be at least 3 characters';
     }
     if (name === 'phone') {
       const phoneRegex = /^[0-9]{10}$/;
-      if (!value) error = "Phone number is required";
-      else if (!phoneRegex.test(value)) error = "Must be a valid 10-digit number";
+      if (!value) error = 'Phone number is required';
+      else if (!phoneRegex.test(value)) error = 'Must be a valid 10-digit number';
     }
     if (name === 'gstPan') {
       const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
       const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
       const val = value.trim().toUpperCase();
       if (!val) {
-        if (!isPublicStore) error = "GST or PAN number is required";
+        if (!isPublicStore) error = 'GST or PAN number is required';
       } else if (val.length === 10) {
-        if (!panRegex.test(val)) error = "Invalid PAN format (e.g., ABCDE1234F)";
+        if (!panRegex.test(val)) error = 'Invalid PAN format (e.g., ABCDE1234F)';
       } else if (val.length === 15) {
-        if (!gstRegex.test(val)) error = "Invalid GSTIN format";
+        if (!gstRegex.test(val)) error = 'Invalid GSTIN format';
       } else {
-        error = "Enter valid PAN (10 chars) or GSTIN (15 chars)";
+        error = 'Enter valid PAN (10 chars) or GSTIN (15 chars)';
       }
     }
     if (name === 'businessName') {
-      if (!isPublicStore && !value.trim()) error = "Business name is required";
+      if (!isPublicStore && !value.trim()) error = 'Business name is required';
     }
     if (name === 'address') {
-      if (!isPublicStore && !value.trim()) error = "Address is required";
+      if (!isPublicStore && !value.trim()) error = 'Address is required';
     }
     return error;
   };
 
-  // --- CARD PHOTO UPLOAD ---
   const handleCardPhotoSelect = (e) => {
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      toast({ title: "File too large", description: "Image must be under 5MB.", status: "error", duration: 3000 });
+      toast({ title: 'File too large', description: 'Image must be under 5MB.', status: 'error', duration: 3000 });
       return;
     }
     setCardPhotoFile(file);
@@ -206,16 +199,16 @@ const LoginPage = () => {
     let finalValue = value;
     if (name === 'phone') finalValue = value.replace(/\D/g, '').slice(0, 10);
     if (name === 'gstPan') finalValue = value.toUpperCase();
-    setFormData(prev => ({ ...prev, [name]: finalValue }));
+    setFormData((prev) => ({ ...prev, [name]: finalValue }));
     if (touched[name]) {
-      setErrors(prev => ({ ...prev, [name]: validateField(name, finalValue) }));
+      setErrors((prev) => ({ ...prev, [name]: validateField(name, finalValue) }));
     }
   };
 
   const handleBlur = (e) => {
     const { name, value } = e.target;
-    setTouched(prev => ({ ...prev, [name]: true }));
-    setErrors(prev => ({ ...prev, [name]: validateField(name, value) }));
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
 
   const isValid = () => {
@@ -228,97 +221,89 @@ const LoginPage = () => {
     setErrors(newErrors);
     setTouched({ name: true, phone: true, gstPan: true, businessName: true, address: true });
 
-    // Card photo required for private stores
     let photoValid = true;
     if (!isPublicStore && !cardPhotoFile && !cardPhotoPreview) {
-      toast({ title: "Photo Required", description: "Please upload a visiting card or board photo.", status: "warning", duration: 3000 });
+      toast({ title: 'Photo required', description: 'Upload a visiting card or shop board photo.', status: 'warning', duration: 3000 });
       photoValid = false;
     }
     return !nameErr && !phoneErr && !gstErr && !bizErr && !addrErr && photoValid;
   };
 
-  // --- GOOGLE SIGN IN ---
   const handleGoogleClick = async () => {
     setIsSubmitting(true);
     try {
       const user = await googleLogin();
       const profile = await getUserProfile(user.uid);
       if (profile) {
-        toast({ title: "Welcome Back", description: "Signed in successfully.", status: "success", duration: 3000, isClosable: true });
+        toast({ title: 'Signed in', status: 'success', duration: 2500, isClosable: true });
       } else {
-        setFormData(prev => ({ ...prev, name: user.displayName || '', email: user.email }));
+        setFormData((prev) => ({ ...prev, name: user.displayName || '', email: user.email }));
         setAuthUser(user);
         setViewState('details');
       }
     } catch (error) {
-      toast({ title: "Sign In Failed", description: error.message, status: "error", duration: 4000, isClosable: true });
+      toast({ title: 'Sign in failed', description: error.message, status: 'error', duration: 4000, isClosable: true });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // --- EMAIL SIGN IN/UP ---
   const handleEmailAuth = async (e) => {
     e.preventDefault();
     if (!authEmail || !authPassword) {
-      toast({ title: "Incomplete details", description: "Please enter email and password.", status: "warning", duration: 3000 });
+      toast({ title: 'Enter email and password', status: 'warning', duration: 3000 });
       return;
     }
     setIsSubmitting(true);
     try {
-      let user;
-      if (isSignup) {
-        user = await emailSignup(authEmail, authPassword);
-      } else {
-        user = await emailLogin(authEmail, authPassword);
-      }
+      const user = isSignup
+        ? await emailSignup(authEmail, authPassword)
+        : await emailLogin(authEmail, authPassword);
       const profile = await getUserProfile(user.uid);
       if (profile && !isSignup) {
-        toast({ title: "Welcome Back", description: "Signed in successfully.", status: "success", duration: 3000, isClosable: true });
+        toast({ title: 'Signed in', status: 'success', duration: 2500, isClosable: true });
       } else {
-        setFormData(prev => ({ ...prev, name: user.displayName || '', email: user.email }));
+        setFormData((prev) => ({ ...prev, name: user.displayName || '', email: user.email }));
         setAuthUser(user);
         setViewState('details');
       }
     } catch (error) {
-      toast({ title: "Authentication Failed", description: error.message, status: "error", duration: 4000 });
+      toast({ title: 'Authentication failed', description: error.message, status: 'error', duration: 4000 });
     }
     setIsSubmitting(false);
   };
 
   const handleForgotPassword = async () => {
     if (!authEmail) {
-      toast({ title: "Missing Email", description: "Please enter your email first to reset your password.", status: "warning", duration: 3000 });
+      toast({ title: 'Enter your email address first', status: 'warning', duration: 3000 });
       return;
     }
     try {
       await resetPassword(authEmail);
-      toast({ title: "Reset Email Sent", description: "Check your inbox for a password reset link.", status: "success", duration: 4000 });
+      toast({ title: 'Password reset link sent', description: 'Check your inbox.', status: 'success', duration: 4000 });
     } catch (error) {
-       toast({ title: "Error", description: error.message, status: "error", duration: 3000 });
+      toast({ title: 'Unable to send reset link', description: error.message, status: 'error', duration: 3000 });
     }
   };
 
-  // --- SUBMIT DETAILS ---
   const handleDetailsSubmit = async (e) => {
     e.preventDefault();
     if (!isValid()) {
-      toast({ title: "Check Fields", description: "Please correct the errors highlighted in red.", status: "warning", duration: 3000, isClosable: true });
+      toast({ title: 'Check highlighted fields', status: 'warning', duration: 3000, isClosable: true });
       return;
     }
     setIsSubmitting(true);
     try {
       const targetUser = authUser || currentUser;
-      if (!targetUser) throw new Error("Session expired. Please sign in again.");
+      if (!targetUser) throw new Error('Session expired. Sign in again.');
 
-      // Upload card photo if selected
       let cardPhotoUrl = '';
       if (cardPhotoFile) {
         setUploadingPhoto(true);
         try {
           cardPhotoUrl = await uploadCardPhotoToCloudinary(cardPhotoFile, targetUser);
         } catch (err) {
-          toast({ title: "Photo Upload Failed", description: "Couldn't upload card photo. Please try again.", status: "error", duration: 4000 });
+          toast({ title: 'Photo upload failed', description: 'Try uploading the card photo again.', status: 'error', duration: 4000 });
           setIsSubmitting(false);
           setUploadingPhoto(false);
           return;
@@ -330,33 +315,36 @@ const LoginPage = () => {
         ...formData,
         cardPhotoUrl,
         photoURL: targetUser.photoURL,
-        email: targetUser.email
+        email: targetUser.email,
       });
       setViewState('pending');
       toast({
-        title: isPublicStore ? "Profile Saved" : "Registration Successful",
-        description: isPublicStore ? "You can now track your orders." : "Account under review.",
-        status: "success",
-        duration: 5000,
-        isClosable: true
+        title: isPublicStore ? 'Profile saved' : 'Access request sent',
+        description: isPublicStore ? 'You can now place and track orders.' : 'The seller will review your details.',
+        status: 'success',
+        duration: 4500,
+        isClosable: true,
       });
     } catch (error) {
-      toast({ title: "Registration Failed", description: error.message, status: "error", duration: 5000, isClosable: true });
+      toast({ title: 'Unable to save details', description: error.message, status: 'error', duration: 5000, isClosable: true });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // --- RENDER INPUT ---
-  const renderInput = (label, name, placeholder, icon, type = "text", maxLength, isReq = true) => {
+  const renderInput = (label, name, placeholder, icon, type = 'text', maxLength, isReq = true) => {
     const isError = !!errors[name];
     const isSuccess = touched[name] && !isError && formData[name].length > 0;
 
     return (
       <FormControl isRequired={isReq} isInvalid={isError && touched[name]}>
-        <FormLabel fontSize="sm" fontWeight="600" color={mutedColor} mb={1}>{label}</FormLabel>
+        <FormLabel fontSize="xs" fontWeight="600" color={mutedColor} mb={1}>{label}</FormLabel>
         <InputGroup>
-          <InputLeftElement pointerEvents="none" h="44px" children={<Icon as={icon} color={isError ? errorColor : (isSuccess ? successColor : "gray.400")} />} />
+          <InputLeftElement
+            pointerEvents="none"
+            h="42px"
+            children={<Icon as={icon} color={isError ? errorColor : (isSuccess ? successColor : 'gray.400')} />}
+          />
           <Input
             name={name}
             type={type}
@@ -366,15 +354,11 @@ const LoginPage = () => {
             placeholder={placeholder}
             maxLength={maxLength}
             borderColor={isError ? errorColor : inputBorder}
-            borderRadius="12px"
-            h="44px"
-            _focus={{ borderColor: isError ? errorColor : 'brand.400', boxShadow: `0 0 0 1px ${isError ? 'var(--chakra-colors-red-400)' : 'var(--chakra-colors-brand-400)'}` }}
-            _hover={{ borderColor: 'gray.300' }}
+            h="42px"
             color={textColor}
-            bg="transparent"
           />
           {touched[name] && (
-            <InputRightElement h="44px">
+            <InputRightElement h="42px">
               {isError ? <Icon as={FiAlertCircle} color={errorColor} /> : <Icon as={FiCheckCircle} color={successColor} />}
             </InputRightElement>
           )}
@@ -384,32 +368,27 @@ const LoginPage = () => {
     );
   };
 
-  // ============ VIEWS ============
-
-  // Pending
   if (viewState === 'pending') {
     return (
       <PageWrapper>
-        <VStack spacing={6} textAlign="center" py={4}>
-          <Flex w={16} h={16} bg={pendingIconBg} borderRadius="full" align="center" justify="center">
-            <Icon as={FiCheckCircle} boxSize={8} color={isPublicStore ? "green.400" : "orange.400"} />
+        <VStack spacing={5} textAlign="center" py={2}>
+          <Flex w={14} h={14} bg={pendingIconBg} borderRadius="12px" align="center" justify="center">
+            <Icon as={FiCheckCircle} boxSize={7} color={isPublicStore ? 'green.500' : 'orange.500'} />
           </Flex>
-          <Heading size="lg" color={textColor} fontWeight="800">
-            {isPublicStore ? "You're All Set!" : "Verification Pending"}
+          <Heading size="md" color={textColor}>
+            {isPublicStore ? 'Account ready' : 'Verification pending'}
           </Heading>
           <Text color={mutedColor} fontSize="sm" lineHeight="1.6">
             {isPublicStore
-              ? "Your profile is complete. You can now browse, order, and track everything from your account."
-              : "We are verifying your business details. You'll be notified once approved."}
+              ? 'Your profile is saved. You can browse products, place orders, and track deliveries.'
+              : 'Your business details are with the seller. Pricing and ordering unlock once approved.'}
           </Text>
-          <VStack spacing={3} w="full">
-            {isPublicStore && (
-              <Button colorScheme="brand" w="full" borderRadius="12px" h="44px" fontWeight="600" onClick={() => navigate('/')}>
-                Continue Shopping
-              </Button>
-            )}
-            <Button variant="ghost" color={mutedColor} w="full" borderRadius="12px" h="44px" onClick={() => { signOut(); setViewState('login'); }}>
-              Sign Out
+          <VStack spacing={2.5} w="full" pt={1}>
+            <Button variant="solid" w="full" h="42px" onClick={() => navigate('/')}>
+              {isPublicStore ? 'Browse store' : 'Browse catalog'}
+            </Button>
+            <Button variant="ghost" color={mutedColor} w="full" h="42px" onClick={() => { signOut(); setViewState('login'); }}>
+              Sign out
             </Button>
           </VStack>
         </VStack>
@@ -417,98 +396,91 @@ const LoginPage = () => {
     );
   }
 
-  // Rejected
   if (viewState === 'rejected') {
     return (
       <PageWrapper>
-        <VStack spacing={6} textAlign="center" py={4}>
-          <Flex w={16} h={16} bg={rejectedIconBg} borderRadius="full" align="center" justify="center">
-            <Icon as={FiAlertCircle} boxSize={8} color="red.400" />
+        <VStack spacing={5} textAlign="center" py={2}>
+          <Flex w={14} h={14} bg={rejectedIconBg} borderRadius="12px" align="center" justify="center">
+            <Icon as={FiAlertCircle} boxSize={7} color="red.500" />
           </Flex>
-          <Heading size="lg" color={textColor} fontWeight="800">Access Denied</Heading>
-          <Text color={mutedColor} fontSize="sm">Your account request was declined. Please contact support.</Text>
-          <Button variant="ghost" color={mutedColor} w="full" borderRadius="12px" h="44px" onClick={() => { signOut(); setViewState('login'); }}>
-            Sign Out
+          <Heading size="md" color={textColor}>Access declined</Heading>
+          <Text color={mutedColor} fontSize="sm">
+            Your buyer access request was declined by this store. Contact the seller if you think this is a mistake.
+          </Text>
+          <Button variant="outline" w="full" h="42px" onClick={() => { signOut(); setViewState('login'); }}>
+            Sign out
           </Button>
         </VStack>
       </PageWrapper>
     );
   }
 
-  // Details Form
   if (viewState === 'details') {
     return (
       <PageWrapper>
         <VStack spacing={1} mb={6} align="start" w="full">
-          <Heading size="lg" color={textColor} fontWeight="800">Complete Profile</Heading>
+          <Heading size="md" color={textColor}>Complete buyer profile</Heading>
           <Text fontSize="sm" color={mutedColor}>
-            {isPublicStore ? "A few details to set up your account." : "Complete your details to request store access."}
+            {isPublicStore ? 'Add your contact details for faster checkout.' : 'Submit your business details to request pricing access.'}
           </Text>
         </VStack>
 
         <form onSubmit={handleDetailsSubmit} style={{ width: '100%' }} noValidate>
           <VStack spacing={4}>
-            {renderInput("Full Name", "name", "John Doe", FiUser)}
+            {renderInput('Full name', 'name', 'Full name', FiUser)}
 
             <FormControl isReadOnly>
-              <FormLabel fontSize="sm" fontWeight="600" color={mutedColor} mb={1}>Email</FormLabel>
+              <FormLabel fontSize="xs" fontWeight="600" color={mutedColor} mb={1}>Email</FormLabel>
               <InputGroup>
-                <InputLeftElement pointerEvents="none" h="44px" children={<Icon as={FiFileText} color="gray.400" />} />
-                <Input
-                  value={authUser?.email || currentUser?.email || ''}
-                  isDisabled
-                  borderRadius="12px"
-                  h="44px"
-                  opacity={0.6}
-                  borderColor={inputBorder}
-                />
+                <InputLeftElement pointerEvents="none" h="42px" children={<Icon as={FiFileText} color="gray.400" />} />
+                <Input value={authUser?.email || currentUser?.email || ''} isDisabled h="42px" borderColor={inputBorder} />
               </InputGroup>
             </FormControl>
 
-            {renderInput("Phone Number", "phone", "9876543210", FiSmartphone, "tel", 10)}
+            {renderInput('Phone number', 'phone', '10-digit mobile number', FiSmartphone, 'tel', 10)}
             {renderInput(
-              isPublicStore ? "GST / PAN (Optional)" : "GST or PAN Number",
-              "gstPan",
-              "GSTIN or PAN",
+              isPublicStore ? 'GSTIN / PAN (optional)' : 'GSTIN or PAN',
+              'gstPan',
+              'GSTIN or PAN',
               FiFileText,
-              "text",
+              'text',
               15,
               !isPublicStore
             )}
 
-            {/* --- Business fields (private stores only) --- */}
             {!isPublicStore && (
               <>
-                {renderInput("Business Name", "businessName", "Your business or company name", FiBriefcase)}
+                {renderInput('Business name', 'businessName', 'Registered business or shop name', FiBriefcase)}
 
                 <FormControl isRequired={!isPublicStore} isInvalid={!!errors.address && touched.address}>
-                  <FormLabel fontSize="sm" fontWeight="600" color={mutedColor} mb={1}>Address</FormLabel>
+                  <FormLabel fontSize="xs" fontWeight="600" color={mutedColor} mb={1}>Address</FormLabel>
                   <Textarea
                     name="address"
                     value={formData.address}
                     onChange={handleChange}
                     onBlur={handleBlur}
-                    placeholder="Shop/office address"
+                    placeholder="Shop or office address"
                     borderColor={errors.address && touched.address ? errorColor : inputBorder}
-                    borderRadius="12px"
+                    borderRadius="8px"
                     minH="80px"
-                    _focus={{ borderColor: errors.address ? errorColor : 'brand.400', boxShadow: `0 0 0 1px ${errors.address ? 'var(--chakra-colors-red-400)' : 'var(--chakra-colors-brand-400)'}` }}
-                    _hover={{ borderColor: 'gray.300' }}
                     color={textColor}
-                    bg="transparent"
                     resize="vertical"
                   />
                   <FormErrorMessage fontSize="xs" mt={1}>{errors.address}</FormErrorMessage>
                 </FormControl>
 
                 <FormControl isRequired={!isPublicStore}>
-                  <FormLabel fontSize="sm" fontWeight="600" color={mutedColor} mb={1}>Visiting Card / Board Photo</FormLabel>
+                  <FormLabel fontSize="xs" fontWeight="600" color={mutedColor} mb={1}>Visiting card or shop board photo</FormLabel>
                   {cardPhotoPreview ? (
-                    <Box position="relative" borderRadius="12px" overflow="hidden" borderWidth="1px" borderColor={inputBorder}>
+                    <Box position="relative" borderRadius="10px" overflow="hidden" borderWidth="1px" borderColor={inputBorder}>
                       <Image src={cardPhotoPreview} alt="Card preview" w="full" maxH="160px" objectFit="cover" />
                       <Button
-                        position="absolute" top={2} right={2}
-                        size="xs" borderRadius="full" colorScheme="red" onClick={removeCardPhoto}
+                        position="absolute"
+                        top={2}
+                        right={2}
+                        size="xs"
+                        colorScheme="red"
+                        onClick={removeCardPhoto}
                         leftIcon={<Icon as={FiX} />}
                       >
                         Remove
@@ -521,18 +493,18 @@ const LoginPage = () => {
                       flexDirection="column"
                       alignItems="center"
                       justifyContent="center"
-                      borderWidth="2px"
+                      borderWidth="1.5px"
                       borderStyle="dashed"
                       borderColor={inputBorder}
-                      borderRadius="12px"
-                      py={6}
+                      borderRadius="10px"
+                      py={5}
                       cursor="pointer"
-                      _hover={{ borderColor: 'brand.400', bg: 'brand.50' }}
-                      transition="all 0.2s"
+                      _hover={{ borderColor: 'accent.600', bg: uploadHoverBg }}
+                      transition="all 0.16s"
                     >
-                      <Icon as={FiCamera} boxSize={6} color="gray.400" mb={2} />
-                      <Text fontSize="sm" color={mutedColor}>Click to upload photo</Text>
-                      <Text fontSize="xs" color="gray.400">Max 5MB · JPG, PNG</Text>
+                      <Icon as={FiCamera} boxSize={5} color={mutedColor} mb={1.5} />
+                      <Text fontSize="sm" fontWeight="500" color={textColor}>Upload card photo</Text>
+                      <Text fontSize="xs" color={mutedColor}>JPG or PNG, up to 5 MB</Text>
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
@@ -547,18 +519,14 @@ const LoginPage = () => {
 
             <Button
               type="submit"
-              colorScheme="brand"
+              variant="solid"
               w="full"
-              h="48px"
-              borderRadius="12px"
-              mt={2}
+              h="44px"
+              mt={1}
               isLoading={isSubmitting}
-              loadingText={uploadingPhoto ? "Uploading photo..." : (isPublicStore ? "Saving..." : "Requesting Access...")}
-              fontWeight="700"
-              boxShadow="0 4px 14px rgba(108,92,231,0.3)"
-              _hover={{ transform: 'translateY(-2px)', boxShadow: '0 6px 20px rgba(108,92,231,0.4)' }}
+              loadingText={uploadingPhoto ? 'Uploading photo...' : (isPublicStore ? 'Saving...' : 'Submitting request...')}
             >
-              {isPublicStore ? "Save Profile" : "Request Access"}
+              {isPublicStore ? 'Save profile' : 'Request access'}
             </Button>
           </VStack>
         </form>
@@ -566,88 +534,64 @@ const LoginPage = () => {
     );
   }
 
-  // Login (default)
   return (
     <PageWrapper>
-      <VStack spacing={6} py={2}>
-        {/* Logo */}
-        <Box textAlign="center">
-          <Text
-            fontSize="3xl"
-            fontWeight="900"
-            bgGradient="linear(to-r, brand.500, accent.500)"
-            bgClip="text"
-            letterSpacing="-0.03em"
-          >
-            Vyparsetu
-          </Text>
+      <VStack spacing={5}>
+        <Box textAlign="left" w="full">
+          <Heading size="lg" color={textColor} fontWeight="800">
+            {isSignup ? 'Create account' : `Sign in to ${brandTitle}`}
+          </Heading>
           <Text fontSize="sm" color={mutedColor} mt={1}>
-            {isSignup ? "Create an account" : "Sign in to continue"}
+            {isPublicStore
+              ? 'Access your orders, saved addresses, and rewards.'
+              : 'Private catalog: sign in with an approved buyer account to view pricing.'}
           </Text>
         </Box>
 
         <form onSubmit={handleEmailAuth} style={{ width: '100%' }}>
-          <VStack spacing={4}>
+          <VStack spacing={3.5}>
             <FormControl>
-              <FormLabel fontSize="sm" color={mutedColor}>Email</FormLabel>
-              <Input type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} bg={inputBg} borderColor={inputBorder} borderRadius="12px" h="48px" />
+              <FormLabel fontSize="xs" fontWeight="600" color={mutedColor} mb={1}>Email</FormLabel>
+              <Input type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} h="42px" />
             </FormControl>
             <FormControl>
-              <Box display="flex" justifyContent="space-between" alignItems="center">
-                <FormLabel fontSize="sm" color={mutedColor} mb={0}>Password</FormLabel>
+              <Flex justify="space-between" align="center" mb={1}>
+                <FormLabel fontSize="xs" fontWeight="600" color={mutedColor} mb={0}>Password</FormLabel>
                 {!isSignup && (
-                  <Button variant="link" colorScheme="brand" size="xs" onClick={handleForgotPassword}>
-                    Forgot Password?
+                  <Button variant="link" color="accent.600" size="xs" onClick={handleForgotPassword}>
+                    Forgot password?
                   </Button>
                 )}
-              </Box>
-              <Input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} bg={inputBg} borderColor={inputBorder} borderRadius="12px" h="48px" mt={2} />
+              </Flex>
+              <Input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} h="42px" />
             </FormControl>
-            <Button
-              type="submit"
-              colorScheme="brand"
-              w="full"
-              h="48px"
-              borderRadius="12px"
-              mt={2}
-              isLoading={isSubmitting}
-              fontWeight="700"
-            >
-              {isSignup ? "Sign Up" : "Log In"}
+            <Button type="submit" variant="solid" w="full" h="44px" mt={1} isLoading={isSubmitting}>
+              {isSignup ? 'Create account' : 'Sign in'}
             </Button>
           </VStack>
         </form>
 
         <HStack w="full">
           <Divider borderColor={dividerColor} />
-          <Text fontSize="xs" color="gray.400" whiteSpace="nowrap">OR CONTINUE WITH</Text>
+          <Text fontSize="xs" color={mutedColor} whiteSpace="nowrap">or</Text>
           <Divider borderColor={dividerColor} />
         </HStack>
 
-        {/* Google Button */}
         <Button
           w="full"
-          h="52px"
-          size="lg"
+          h="44px"
           variant="outline"
-          leftIcon={<Icon as={FcGoogle} boxSize={6} />}
+          leftIcon={<Icon as={FcGoogle} boxSize={5} />}
           onClick={handleGoogleClick}
           isLoading={isSubmitting}
-          borderWidth="1.5px"
-          borderColor={inputBorder}
-          borderRadius="12px"
-          _hover={{ borderColor: 'brand.500', transform: 'translateY(-1px)' }}
-          transition="all 0.2s"
           fontWeight="600"
-          color={textColor}
         >
-          Google
+          Continue with Google
         </Button>
 
-        <Button variant="ghost" size="sm" onClick={() => setIsSignup(!isSignup)} colorScheme="brand">
-          {isSignup ? "Already have an account? Log In" : "Don't have an account? Sign Up"}
+        <Button variant="ghost" size="sm" onClick={() => setIsSignup(!isSignup)}>
+          {isSignup ? 'Already have an account? Sign in' : 'New buyer? Create an account'}
         </Button>
-
       </VStack>
     </PageWrapper>
   );

@@ -47,6 +47,22 @@ function resolveUnitPrice(product, quantity, selectedVariant) {
   return basePrice;
 }
 
+function isPrivateStoreMode(sellerData) {
+  return String(sellerData?.storeMode || 'public').trim().toLowerCase() === 'private';
+}
+
+async function assertStorefrontBuyerAccess({ db, sellerData, buyerId, storeHandle }) {
+  if (!isPrivateStoreMode(sellerData)) return;
+  const normalizedHandle = String(storeHandle || '').trim().toLowerCase();
+  const accessSnap = await db.collection('store_access_requests').doc(`${buyerId}_${normalizedHandle}`).get();
+  const accessStatus = accessSnap.exists ? String(accessSnap.data()?.status || '').trim().toLowerCase() : '';
+  if (accessStatus !== 'approved') {
+    throw buildError('FORBIDDEN', {
+      message: 'Store access approval is required before placing orders in this private store.',
+    });
+  }
+}
+
 /**
  * Authoritative storefront checkout: computes totals from Firestore product/seller records,
  * validates & decrements inventory atomically, and optionally allocates a UPI payment bucket.
@@ -85,6 +101,12 @@ async function createStorefrontOrder({
 
   const sellerSnap = await db.collection('users').doc(sellerId).get();
   const sellerData = sellerSnap.exists ? (sellerSnap.data() || {}) : {};
+  await assertStorefrontBuyerAccess({
+    db,
+    sellerData,
+    buyerId,
+    storeHandle: normalizedHandle,
+  });
   const inventoryTracking = sellerData.inventoryTracking !== false;
   const taxRate = Math.max(0, Number(sellerData.taxRate || 0));
 
@@ -405,6 +427,8 @@ async function transitionRewardClaim({ claimId, action, sellerUid, storeHandle }
 module.exports = {
   areVariantsEqual,
   resolveUnitPrice,
+  isPrivateStoreMode,
+  assertStorefrontBuyerAccess,
   createStorefrontOrder,
   cancelStorefrontOrder,
   transitionRewardClaim,

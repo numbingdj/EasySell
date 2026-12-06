@@ -4,26 +4,25 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/background">
+    android:background="?attr/colorSurface">
 
-    <!-- Beautiful Gradient Header -->
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fitsSystemWindows="true"
-        android:background="@drawable/bg_gradient_header"
+        android:background="?attr/colorSurface"
         app:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="64dp"
-            app:title="Add New Product"
-            app:titleTextColor="@color/white"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationContentDescription="@string/cd_back"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:title="@string/product_add_title"
             app:titleTextAppearance="@style/TextHeadline2"
-            app:navigationIconTint="@color/white" />
+            app:titleTextColor="?attr/colorOnSurface" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -32,6 +31,7 @@
         android:id="@+id/main_scroll_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         android:fillViewport="true"
         android:scrollbars="none"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
@@ -40,18 +40,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingHorizontal="16dp"
             android:paddingTop="12dp"
-            android:paddingBottom="24dp"
-            android:paddingHorizontal="16dp">
+            android:paddingBottom="24dp">
 
             <!-- Progress Steps Indicator -->
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -90,7 +93,7 @@
                         android:layout_width="0dp"
                         android:layout_height="2dp"
                         android:layout_weight="0.5"
-                        android:background="@color/gray_300"
+                        android:background="?attr/colorOutlineVariant"
                         android:layout_marginBottom="20dp"/>
 
                     <!-- Step 2: Media -->
@@ -112,7 +115,7 @@
                             android:layout_height="wrap_content"
                             android:text="Media"
                             android:textSize="11sp"
-                            android:textColor="@color/text_tertiary"
+                            android:textColor="?attr/colorOutline"
                             android:layout_marginTop="6dp"/>
 
                     </LinearLayout>
@@ -122,7 +125,7 @@
                         android:layout_width="0dp"
                         android:layout_height="2dp"
                         android:layout_weight="0.5"
-                        android:background="@color/gray_300"
+                        android:background="?attr/colorOutlineVariant"
                         android:layout_marginBottom="20dp"/>
 
                     <!-- Step 3: Details -->
@@ -144,23 +147,26 @@
                             android:layout_height="wrap_content"
                             android:text="Details"
                             android:textSize="11sp"
-                            android:textColor="@color/text_tertiary"
+                            android:textColor="?attr/colorOutline"
                             android:layout_marginTop="6dp"/>
 
                     </LinearLayout>
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- STEP 1: ESSENTIAL INFORMATION (Always Visible) -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -307,10 +313,11 @@
                             android:layout_width="wrap_content"
                             android:layout_height="56dp"
                             android:layout_marginStart="8dp"
+                            app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
                             app:cardCornerRadius="12dp"
                             app:cardElevation="0dp"
                             app:strokeWidth="1dp"
-                            app:strokeColor="@color/border">
+                            app:strokeColor="?attr/colorOutline">
 
                             <Spinner
                                 android:id="@+id/price_unit_spinner"
@@ -351,15 +358,16 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <!-- Discount Badge -->
-                    <androidx.cardview.widget.CardView
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
                         android:layout_marginTop="8dp"
                         android:visibility="gone"
                         app:cardCornerRadius="20dp"
-                        app:cardBackgroundColor="@color/success_bg"
-                        app:cardElevation="0dp">
+                        app:cardBackgroundColor="?attr/colorTertiaryContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <TextView
                             android:id="@+id/discount_percentage_text"
@@ -367,13 +375,13 @@
                             android:layout_height="wrap_content"
                             android:paddingHorizontal="16dp"
                             android:paddingVertical="8dp"
-                            android:textColor="@color/success"
+                            android:textColor="?attr/colorOnTertiaryContainer"
                             android:textStyle="bold"
                             android:textSize="13sp"
                             android:visibility="visible"
                             tools:text="50% OFF"/>
 
-                    </androidx.cardview.widget.CardView>
+                    </com.google.android.material.card.MaterialCardView>
 
                 </LinearLayout>
 
@@ -381,12 +389,15 @@
 
             <!-- STEP 2: MEDIA & VISUALS -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -471,12 +482,13 @@
                             android:layout_marginBottom="20dp"/>
 
                         <!-- Media Preview -->
-                        <androidx.cardview.widget.CardView
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:cardCornerRadius="16dp"
                             app:cardElevation="0dp"
-                            app:cardBackgroundColor="@color/gray_50">
+                            app:strokeWidth="0dp"
+                            app:cardBackgroundColor="?attr/colorSurfaceContainerLow">
 
                             <HorizontalScrollView
                                 android:layout_width="match_parent"
@@ -493,7 +505,7 @@
 
                             </HorizontalScrollView>
 
-                        </androidx.cardview.widget.CardView>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <!-- Upload Button -->
                         <com.google.android.material.button.MaterialButton
@@ -505,12 +517,14 @@
                             android:textAllCaps="false"
                             android:textSize="15sp"
                             android:textStyle="bold"
+                            android:textColor="?attr/colorPrimary"
                             app:icon="@drawable/ic_upload"
+                            app:iconTint="?attr/colorPrimary"
                             app:iconGravity="textStart"
                             app:iconPadding="8dp"
                             app:cornerRadius="12dp"
                             app:strokeWidth="2dp"
-                            app:strokeColor="@color/primary"
+                            app:strokeColor="?attr/colorPrimary"
                             style="@style/Widget.Material3.Button.OutlinedButton"/>
 
                     </LinearLayout>
@@ -522,12 +536,15 @@
             <!-- STEP 3: INVENTORY & STOCK -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/inventory_card"
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -611,12 +628,13 @@
                             android:layout_marginBottom="20dp"/>
 
                         <!-- In Stock Toggle -->
-                        <androidx.cardview.widget.CardView
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:cardCornerRadius="12dp"
                             app:cardElevation="0dp"
-                            app:cardBackgroundColor="@color/gray_50">
+                            app:strokeWidth="0dp"
+                            app:cardBackgroundColor="?attr/colorSurfaceContainerLow">
 
                             <com.google.android.material.switchmaterial.SwitchMaterial
                                 android:id="@+id/in_stock_switch"
@@ -625,11 +643,11 @@
                                 android:text="Product is In Stock"
                                 android:textSize="15sp"
                                 android:textStyle="bold"
-                                android:textColor="@color/text_primary"
+                                android:textColor="?attr/colorOnSurface"
                                 android:checked="true"
                                 android:padding="16dp"/>
 
-                        </androidx.cardview.widget.CardView>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <!-- Quantity -->
                         <com.google.android.material.textfield.TextInputLayout
@@ -695,12 +713,15 @@
 
             <!-- ADDITIONAL DETAILS (Collapsed by default) -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -861,12 +882,15 @@
             <!-- PRICING ADVANCED (Collapsed) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/pricing_card"
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -950,11 +974,13 @@
                             style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="+ Add Price Tier"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="Add Price Tier"
                             android:textAllCaps="false"
                             app:icon="@drawable/ic_add"
                             app:iconGravity="start"
-                            android:textColor="@color/primary"/>
+                            app:iconTint="?attr/colorPrimary"
+                            android:textColor="?attr/colorPrimary"/>
 
                     </LinearLayout>
 
@@ -964,12 +990,15 @@
 
             <!-- PRODUCT VARIANTS (Collapsed) -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1034,12 +1063,13 @@
                             android:background="@color/divider"
                             android:layout_marginBottom="20dp"/>
 
-                        <androidx.cardview.widget.CardView
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             app:cardCornerRadius="12dp"
                             app:cardElevation="0dp"
-                            app:cardBackgroundColor="@color/gray_50">
+                            app:strokeWidth="0dp"
+                            app:cardBackgroundColor="?attr/colorSurfaceContainerLow">
 
                             <com.google.android.material.switchmaterial.SwitchMaterial
                                 android:id="@+id/has_variants_switch"
@@ -1048,10 +1078,10 @@
                                 android:text="This product has variants"
                                 android:textSize="15sp"
                                 android:textStyle="bold"
-                                android:textColor="@color/text_primary"
+                                android:textColor="?attr/colorOnSurface"
                                 android:padding="16dp"/>
 
-                        </androidx.cardview.widget.CardView>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <LinearLayout
                             android:id="@+id/variants_management_container"
@@ -1081,14 +1111,17 @@
                                 style="@style/Widget.Material3.Button.TextButton"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="+ Add Option"
+                                android:minHeight="@dimen/touch_target_min"
+                                android:text="Add Option"
                                 android:textAllCaps="false"
                                 app:icon="@drawable/ic_add"
                                 app:iconGravity="start"
-                                android:textColor="@color/primary"/>
+                                app:iconTint="?attr/colorPrimary"
+                                android:textColor="?attr/colorPrimary"/>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/button_generate_variants"
+                                style="@style/ButtonPrimary"
                                 android:layout_width="match_parent"
                                 android:layout_height="56dp"
                                 android:layout_marginTop="16dp"
@@ -1115,12 +1148,15 @@
 
             <!-- SHIPPING & TAXES (Collapsed) -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1250,10 +1286,11 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="56dp"
                                 android:layout_marginStart="8dp"
+                                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
                                 app:cardCornerRadius="12dp"
                                 app:cardElevation="0dp"
                                 app:strokeWidth="1dp"
-                                app:strokeColor="@color/border">
+                                app:strokeColor="?attr/colorOutline">
 
                                 <Spinner
                                     android:id="@+id/weight_unit_spinner"
@@ -1273,12 +1310,15 @@
 
             <!-- CUSTOM FIELDS (Collapsed) -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/surface">
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1354,11 +1394,13 @@
                             style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="+ Add Custom Field"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:text="Add Custom Field"
                             android:textAllCaps="false"
                             app:icon="@drawable/ic_add"
                             app:iconGravity="start"
-                            android:textColor="@color/primary"/>
+                            app:iconTint="?attr/colorPrimary"
+                            android:textColor="?attr/colorPrimary"/>
 
                     </LinearLayout>
 
@@ -1374,9 +1416,10 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/button_save_product"
+                    style="@style/ButtonPrimary"
                     android:layout_width="match_parent"
                     android:layout_height="64dp"
-                    android:text="Save Product"
+                    android:text="@string/product_save"
                     android:textAllCaps="false"
                     android:textSize="17sp"
                     android:textStyle="bold"
@@ -1385,6 +1428,7 @@
                     app:iconGravity="textStart"
                     app:iconSize="24dp"
                     app:iconPadding="12dp"
+                    app:iconTint="?attr/colorOnPrimary"
                     android:elevation="4dp"/>
 
                 <ProgressBar
@@ -1393,7 +1437,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:visibility="gone"
-                    android:indeterminateTint="@color/white"/>
+                    android:indeterminateTint="?attr/colorOnPrimary"/>
 
             </FrameLayout>
 
