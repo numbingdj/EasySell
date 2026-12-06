@@ -126,54 +126,62 @@ export const AuthProvider = ({ children }) => {
       if (!docSnap.exists()) return null;
 
       const profile = { ...docSnap.data() };
-      if (effectiveStoreHandle) {
-        const accessReqRef = doc(db, 'store_access_requests', `${uid}_${effectiveStoreHandle}`);
-        const accessReqSnap = await getDoc(accessReqRef);
-        profile.status = accessReqSnap.exists() ? accessReqSnap.data().status : undefined;
+      if (effectiveStoreHandle && !isStorePublic(storeConfig)) {
+        try {
+          const accessReqRef = doc(db, 'store_access_requests', `${uid}_${effectiveStoreHandle}`);
+          const accessReqSnap = await getDoc(accessReqRef);
+          profile.status = accessReqSnap.exists() ? accessReqSnap.data().status : undefined;
+        } catch (err) {
+          console.warn('Unable to read store access status:', err?.code || err?.message);
+          profile.status = undefined;
+        }
       }
 
       return profile;
     },
-    [effectiveStoreHandle]
+    [effectiveStoreHandle, storeConfig]
   );
 
   // --- 3. SAVE NEW PROFILE & REQUEST ACCESS ---
   const saveUserProfile = async (uid, details) => {
     const userRef = doc(db, 'users', uid);
+    const existingSnap = await getDoc(userRef);
+    const payload = {
+      uid,
+      email: details.email,
+      displayName: details.name,
+      photoURL: details.photoURL || '',
+      phoneNumber: details.phone || '',
+      gstPan: details.gstPan || '',
+      businessName: details.businessName || '',
+      address: details.address || '',
+      cardPhotoUrl: details.cardPhotoUrl || '',
+    };
+    if (!existingSnap.exists()) {
+      payload.userType = 'buyer';
+      payload.createdAt = serverTimestamp();
+    }
 
-    await setDoc(
-      userRef,
-      {
-        uid,
-        email: details.email,
-        displayName: details.name,
-        photoURL: details.photoURL || '',
-        phoneNumber: details.phone || '',
-        gstPan: details.gstPan || '',
-        businessName: details.businessName || '',
-        address: details.address || '',
-        cardPhotoUrl: details.cardPhotoUrl || '',
-        userType: 'buyer',
-        createdAt: serverTimestamp(),
-      },
-      { merge: true }
-    );
+    await setDoc(userRef, payload, { merge: true });
 
     if (effectiveStoreHandle && !isStorePublic(storeConfig)) {
       const accessReqRef = doc(db, 'store_access_requests', `${uid}_${effectiveStoreHandle}`);
-      await setDoc(accessReqRef, {
-        buyerUid: uid,
-        storeHandle: effectiveStoreHandle,
-        status: 'pending',
-        buyerName: details.name,
-        buyerEmail: details.email,
-        buyerPhone: details.phone || '',
-        buyerGst: details.gstPan || '',
-        buyerBusinessName: details.businessName || '',
-        buyerAddress: details.address || '',
-        buyerCardPhotoUrl: details.cardPhotoUrl || '',
-        createdAt: serverTimestamp(),
-      });
+      const existingReq = await getDoc(accessReqRef).catch(() => null);
+      if (!existingReq || !existingReq.exists()) {
+        await setDoc(accessReqRef, {
+          buyerUid: uid,
+          storeHandle: effectiveStoreHandle,
+          status: 'pending',
+          buyerName: details.name,
+          buyerEmail: details.email,
+          buyerPhone: details.phone || '',
+          buyerGst: details.gstPan || '',
+          buyerBusinessName: details.businessName || '',
+          buyerAddress: details.address || '',
+          buyerCardPhotoUrl: details.cardPhotoUrl || '',
+          createdAt: serverTimestamp(),
+        });
+      }
     }
 
     if (auth.currentUser && effectiveStoreHandle) {
@@ -371,37 +379,43 @@ export const AuthProvider = ({ children }) => {
     if (!storeConfigLoaded) return undefined;
 
     const unsubscribe = onAuthStateChanged(auth, async (userAuth) => {
-      if (userAuth) {
-        setCurrentUser(userAuth);
-        let profile = await getUserProfile(userAuth.uid);
-        // Auto-create minimal buyer doc on public stores so payment API auth never 403s
-        if (!profile && isStorePublicMode) {
-          try {
-            await setDoc(
-              doc(db, 'users', userAuth.uid),
-              {
-                uid: userAuth.uid,
-                email: userAuth.email || '',
-                displayName: userAuth.displayName || '',
-                photoURL: userAuth.photoURL || '',
-                userType: 'buyer',
-                createdAt: serverTimestamp(),
-              },
-              { merge: true }
-            );
-            profile = await getUserProfile(userAuth.uid);
-          } catch (err) {
-            console.error('Failed to auto-provision public buyer profile:', err);
+      try {
+        if (userAuth) {
+          setCurrentUser(userAuth);
+          let profile = await getUserProfile(userAuth.uid);
+          // Auto-create minimal buyer doc on public stores so payment API auth never 403s
+          if (!profile && isStorePublicMode) {
+            try {
+              await setDoc(
+                doc(db, 'users', userAuth.uid),
+                {
+                  uid: userAuth.uid,
+                  email: userAuth.email || '',
+                  displayName: userAuth.displayName || '',
+                  photoURL: userAuth.photoURL || '',
+                  userType: 'buyer',
+                  createdAt: serverTimestamp(),
+                },
+                { merge: true }
+              );
+              profile = await getUserProfile(userAuth.uid);
+            } catch (err) {
+              console.error('Failed to auto-provision public buyer profile:', err);
+            }
           }
+          setUserData(profile);
+          fetchBuyerPoints(userAuth.uid);
+        } else {
+          setCurrentUser(null);
+          setUserData(null);
+          setBuyerPoints(null);
         }
-        setUserData(profile);
-        fetchBuyerPoints(userAuth.uid);
-      } else {
-        setCurrentUser(null);
+      } catch (err) {
+        console.error('Auth state hydration error:', err);
         setUserData(null);
-        setBuyerPoints(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     });
 
     return unsubscribe;

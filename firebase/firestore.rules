@@ -135,8 +135,11 @@ service cloud.firestore {
     // -------------------------
     match /store_access_requests/{requestId} {
       allow read: if isAuth() && (
-        sameStore(resource.data.storeHandle) ||
-        resource.data.buyerUid == request.auth.uid
+        requestId.split("_")[0] == request.auth.uid ||
+        (resource != null && (
+          sameStore(resource.data.storeHandle) ||
+          resource.data.buyerUid == request.auth.uid
+        ))
       );
       allow create: if isNonAnonAuth()
         && request.resource.data.buyerUid == request.auth.uid
