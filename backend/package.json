@@ -7,7 +7,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test tests/unit",
-    "lint": "node scripts/lintCheck.js",
+    "lint": "eslint . && node scripts/lintCheck.js",
     "smoke:payment": "node tests/smoke/paymentSmoke.js"
   },
   "keywords": [],
@@ -19,5 +19,10 @@
     "express": "^5.1.0",
     "firebase-admin": "^13.6.0",
     "minimist": "^1.2.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^8.57.1",
+    "eslint": "^8.57.1",
+    "globals": "^15.14.0"
   }
 }

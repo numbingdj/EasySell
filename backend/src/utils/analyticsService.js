@@ -64,7 +64,7 @@ exports.trackOrder = async (rawHandle, orderData) => {
   );
 
   if (orderData?.buyerEmail) {
-    const sanitizedEmail = String(orderData.buyerEmail).trim().toLowerCase().replace(/[\.#$\[\]/]/g, '_');
+    const sanitizedEmail = String(orderData.buyerEmail).trim().toLowerCase().replace(/[.#$[\]/]/g, '_');
     const buyerRef = db.collection('analytics').doc(storeHandle).collection('topBuyers').doc(sanitizedEmail);
 
     await db.runTransaction(async (tx) => {

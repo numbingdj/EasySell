@@ -166,7 +166,7 @@ async function correctUtrOnce(orderId, buyerId, newUtrNumber) {
       });
     }
 
-    if (Boolean(order.utrCorrected)) {
+    if (order.utrCorrected) {
       throw buildError('UTR_CORRECTION_ALREADY_USED');
     }
 
