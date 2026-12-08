@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import {
   Container, Heading, VStack, FormControl, FormLabel, Input, Button,
   Box, Text, useToast, SimpleGrid, Alert, AlertIcon,
-  AlertTitle, AlertDescription, HStack, Radio, RadioGroup, Stack, useColorModeValue, Icon, Flex
+  AlertTitle, AlertDescription, HStack, Radio, RadioGroup, Stack, useColorModeValue, Icon, Flex, Link
 } from '@chakra-ui/react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import SpinnerComponent from '../components/Spinner';
@@ -607,6 +607,18 @@ const CheckoutPage = () => {
                   >
                     Place Order · {formatCurrency(displayGrandTotal)}
                   </Button>
+
+                  <Text fontSize="xs" color={mutedColor} textAlign="center" lineHeight="1.6">
+                    By placing an order, you agree to the{' '}
+                    <Link as={RouterLink} to="/terms" textDecoration="underline" fontWeight="600">
+                      Terms of Service
+                    </Link>
+                    {' '}and{' '}
+                    <Link as={RouterLink} to="/shipping-refund-policy" textDecoration="underline" fontWeight="600">
+                      Shipping &amp; Refund Policy
+                    </Link>
+                    .
+                  </Text>
 
                   <HStack justify="center" spacing={2} pt={1}>
                     <Icon as={FiShield} color="green.400" boxSize={3.5} />

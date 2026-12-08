@@ -12,6 +12,7 @@ import {
   HStack,
   Skeleton,
   Button,
+  Link,
 } from '@chakra-ui/react';
 import { useAuth } from '../context/AuthContext';
 import { FiMail, FiPhone, FiMessageCircle, FiMapPin, FiArrowLeft, FiExternalLink, FiHelpCircle } from 'react-icons/fi';
@@ -168,6 +169,26 @@ const ContactPage = () => {
               <Text color={mutedColor} fontSize="sm" lineHeight="1.65" maxW="46ch">
                 Individual stores manage their own catalog, pricing, and customer support. Open any active storefront from the directory to see its direct phone, email, or WhatsApp details.
               </Text>
+              <Box w="full" p={4} borderRadius="10px" borderWidth="1px" borderColor={cardBorder} textAlign="left">
+                <Text fontSize="xs" fontWeight="700" color={textColor} mb={1}>
+                  Platform &amp; Grievance Redressal
+                </Text>
+                <Text fontSize="xs" color={mutedColor} lineHeight="1.6">
+                  For storefront disputes, data privacy inquiries, or buyer grievances, review our{' '}
+                  <Link as={RouterLink} to="/privacy-policy" color={iconColor} fontWeight="600" textDecoration="underline">
+                    Privacy Policy
+                  </Link>
+                  {', '}
+                  <Link as={RouterLink} to="/terms" color={iconColor} fontWeight="600" textDecoration="underline">
+                    Terms of Service
+                  </Link>
+                  {', and '}
+                  <Link as={RouterLink} to="/shipping-refund-policy" color={iconColor} fontWeight="600" textDecoration="underline">
+                    Shipping &amp; Refund Policy
+                  </Link>
+                  . Inquiries are acknowledged within 48 hours and resolved within 30 days.
+                </Text>
+              </Box>
               <HStack spacing={3} pt={2} flexWrap="wrap" justify="center">
                 <Button as={RouterLink} to="/" variant="solid" size="md">
                   Browse storefronts

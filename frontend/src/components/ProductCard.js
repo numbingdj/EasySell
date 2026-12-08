@@ -129,6 +129,7 @@ const ProductCard = ({ product }) => {
           transition="transform 0.3s ease"
           _groupHover={{ transform: 'scale(1.03)' }}
           loading="lazy"
+          decoding="async"
         />
 
         <Flex position="absolute" top={2.5} left={2.5} direction="column" gap={1.5} alignItems="flex-start" zIndex={2}>

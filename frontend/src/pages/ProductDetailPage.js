@@ -321,6 +321,8 @@ const ProductDetailPage = () => {
                     objectFit="contain"
                     w="100%"
                     h="100%"
+                    loading="eager"
+                    fetchpriority="high"
                     fallbackSrc={PRODUCT_FALLBACK_IMAGE}
                     cursor="zoom-in"
                     onClick={onOpen}

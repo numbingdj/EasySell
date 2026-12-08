@@ -23,6 +23,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "verify:build": "node scripts/verify-build.js",
     "test": "react-scripts test",
     "lint": "eslint src",
     "eject": "react-scripts eject"

@@ -64,7 +64,7 @@ export default function Footer({ storeContext }) {
             </Text>
           </HStack>
 
-          <HStack spacing={6} fontSize="xs" fontWeight="600" color={linkColor} flexWrap="wrap">
+          <HStack spacing={{ base: 4, md: 6 }} fontSize="xs" fontWeight="600" color={linkColor} flexWrap="wrap">
             <Link as={RouterLink} to={isStorefront ? '/#store-collections' : '/#browse-stores'} _hover={{ color: linkHoverColor }}>
               {isStorefront ? 'Collections' : 'Stores'}
             </Link>
@@ -79,6 +79,15 @@ export default function Footer({ storeContext }) {
                 Rewards
               </Link>
             )}
+            <Link as={RouterLink} to="/privacy-policy" _hover={{ color: linkHoverColor }}>
+              Privacy
+            </Link>
+            <Link as={RouterLink} to="/terms" _hover={{ color: linkHoverColor }}>
+              Terms
+            </Link>
+            <Link as={RouterLink} to="/shipping-refund-policy" _hover={{ color: linkHoverColor }}>
+              Shipping &amp; Refunds
+            </Link>
           </HStack>
         </Flex>
       </Container>

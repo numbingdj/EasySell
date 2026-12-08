@@ -26,6 +26,9 @@ const RequestProductPage = lazy(() => import('./pages/RequestProductPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const AboutUsPage = lazy(() => import('./pages/AboutUsPage'));
 const RewardsPage = lazy(() => import('./pages/RewardsPage'));
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
+const TermsOfServicePage = lazy(() => import('./pages/TermsOfServicePage'));
+const RefundShippingPolicyPage = lazy(() => import('./pages/RefundShippingPolicyPage'));
 
 const getStoreSlug = () => {
   const context = resolveStoreContext();
@@ -90,6 +93,9 @@ function App() {
               <Route path="/product/:productId" element={<ProductDetailPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/rewards" element={<RewardsPage />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsOfServicePage />} />
+              <Route path="/shipping-refund-policy" element={<RefundShippingPolicyPage />} />
               <Route
                 path="/request-product"
                 element={

@@ -226,6 +226,8 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
                   src={storeLogo}
                   alt={storeTitle}
                   boxSize={{ base: '56px', md: '72px' }}
+                  loading="eager"
+                  fetchpriority="high"
                   borderRadius="12px"
                   objectFit="cover"
                   borderWidth="1px"
@@ -339,6 +341,7 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
                       alt={catalogue.name}
                       objectFit="cover"
                       loading="lazy"
+                      decoding="async"
                       fallbackSrc={COLLECTION_FALLBACK_IMAGE}
                       transition="transform 0.35s ease"
                       _groupHover={{ transform: 'scale(1.03)' }}

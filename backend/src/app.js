@@ -8,6 +8,7 @@ const mediaRoutes = require('./routes/mediaRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const internalRoutes = require('./routes/internalRoutes');
+const seoRoutes = require('./routes/seoRoutes');
 const requestContext = require('./middleware/requestContext');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -85,6 +86,8 @@ function createApp() {
   app.use('/api/admin/payment', paymentAdminRoutes);
   app.use('/api/analytics', analyticsRoutes);
   app.use('/api/internal', internalRoutes);
+  app.use('/api/seo', seoRoutes);
+  app.use('/', seoRoutes);
   app.use('/api', notificationRoutes);
 
   app.use(errorHandler);

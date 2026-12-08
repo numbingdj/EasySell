@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Container,
   Heading,
@@ -14,6 +14,9 @@ import {
   Center,
   Image,
   Skeleton,
+  Input,
+  InputGroup,
+  InputLeftElement,
 } from '@chakra-ui/react';
 import { Link as RouterLink } from 'react-router-dom';
 import { db } from '../firebase';
@@ -26,6 +29,7 @@ import {
   FiBox,
   FiLink,
   FiExternalLink,
+  FiSearch,
 } from 'react-icons/fi';
 import SeoHead from '../components/SeoHead';
 import { buildPlatformJsonLd } from '../utils/seo';
@@ -134,6 +138,7 @@ const StoreCard = ({ store }) => {
 const HomePage = () => {
   const [stores, setStores] = useState([]);
   const [loadingStores, setLoadingStores] = useState(true);
+  const [storeSearch, setStoreSearch] = useState('');
 
   useEffect(() => {
     const fetchStores = async () => {
@@ -157,6 +162,16 @@ const HomePage = () => {
   const scrollToStores = () => {
     document.getElementById('browse-stores')?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const filteredStores = useMemo(() => {
+    const term = storeSearch.trim().toLowerCase();
+    if (!term) return stores;
+    return stores.filter((store) => {
+      const name = String(store.businessName || store.storeName || '').toLowerCase();
+      const handle = String(store.storeHandle || '').toLowerCase();
+      return name.includes(term) || handle.includes(term);
+    });
+  }, [stores, storeSearch]);
 
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
   const surfaceBg = useColorModeValue('#FFFFFF', '#191C21');
@@ -231,7 +246,7 @@ const HomePage = () => {
 
       <Box as="section" id="browse-stores" bg={surfaceBg} borderTopWidth="1px" borderColor={borderColor} py={{ base: 12, md: 16 }}>
         <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
-          <Flex justify="space-between" align="baseline" mb={6} flexWrap="wrap" gap={2}>
+          <Flex justify="space-between" align={{ base: 'stretch', md: 'center' }} mb={6} flexWrap="wrap" gap={4}>
             <Box>
               <Heading size="lg" color={headingColor}>
                 Active storefronts
@@ -240,6 +255,22 @@ const HomePage = () => {
                 Open any store below to browse its published collections.
               </Text>
             </Box>
+
+            {stores.length > 0 && (
+              <InputGroup maxW={{ base: 'full', md: '320px' }}>
+                <InputLeftElement pointerEvents="none" h="full">
+                  <Icon as={FiSearch} color={subtitleColor} />
+                </InputLeftElement>
+                <Input
+                  aria-label="Search active storefronts"
+                  placeholder="Search stores by name or handle"
+                  value={storeSearch}
+                  onChange={(e) => setStoreSearch(e.target.value)}
+                  size="md"
+                  fontSize="sm"
+                />
+              </InputGroup>
+            )}
           </Flex>
 
           {loadingStores ? (
@@ -252,13 +283,58 @@ const HomePage = () => {
             <Center py={10}>
               <Text color={subtitleColor} fontSize="sm">No storefronts published yet.</Text>
             </Center>
+          ) : filteredStores.length === 0 ? (
+            <Center py={10}>
+              <VStack spacing={3}>
+                <Text color={subtitleColor} fontSize="sm">
+                  No storefronts match &ldquo;{storeSearch.trim()}&rdquo;.
+                </Text>
+                <Button size="sm" variant="outline" onClick={() => setStoreSearch('')}>
+                  Clear search
+                </Button>
+              </VStack>
+            </Center>
           ) : (
             <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing={4}>
-              {stores.map((store) => (
+              {filteredStores.map((store) => (
                 <StoreCard key={store.id} store={store} />
               ))}
             </SimpleGrid>
           )}
+        </Container>
+      </Box>
+
+      <Box as="section" bg={pageBg} borderTopWidth="1px" borderColor={borderColor} py={{ base: 12, md: 16 }}>
+        <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
+          <Heading as="h2" size="lg" color={headingColor} mb={6}>
+            How EasySell storefronts work
+          </Heading>
+          <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
+            <Box bg={surfaceBg} borderWidth="1px" borderColor={borderColor} borderRadius="12px" p={6}>
+              <Heading as="h3" size="sm" color={headingColor} mb={2}>
+                Dedicated storefront URL or custom domain
+              </Heading>
+              <Text color={subtitleColor} fontSize="sm" lineHeight="1.65">
+                Every seller receives an isolated storefront at their chosen handle or custom domain, complete with collections, variant stock, and direct contact links.
+              </Text>
+            </Box>
+            <Box bg={surfaceBg} borderWidth="1px" borderColor={borderColor} borderRadius="12px" p={6}>
+              <Heading as="h3" size="sm" color={headingColor} mb={2}>
+                Wholesale access control &amp; bulk slabs
+              </Heading>
+              <Text color={subtitleColor} fontSize="sm" lineHeight="1.65">
+                Keep retail catalogs open to everyone or enable private B2B mode so only verified buyers see wholesale rates, tax breakdowns, and quantity tiers.
+              </Text>
+            </Box>
+            <Box bg={surfaceBg} borderWidth="1px" borderColor={borderColor} borderRadius="12px" p={6}>
+              <Heading as="h3" size="sm" color={headingColor} mb={2}>
+                Direct UPI payment verification
+              </Heading>
+              <Text color={subtitleColor} fontSize="sm" lineHeight="1.65">
+                Accept direct UPI payments with unique payable tracking, buyer UTR proof submission, and real-time order status updates synced to Android.
+              </Text>
+            </Box>
+          </SimpleGrid>
         </Container>
       </Box>
     </Box>
