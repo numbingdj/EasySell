@@ -359,12 +359,13 @@ const Navbar = ({ storeContext }) => {
                 </MenuList>
               </Menu>
             ) : (
-              <HStack spacing={2}>
+              <HStack spacing={2} flexShrink={0}>
                 <Button
                   as={RouterLink}
                   to="/login"
                   variant={isStorefront ? 'solid' : 'ghost'}
                   size="sm"
+                  display={isStorefront ? 'inline-flex' : { base: 'none', sm: 'inline-flex' }}
                 >
                   Sign in
                 </Button>
@@ -374,6 +375,7 @@ const Navbar = ({ storeContext }) => {
                     to="/signup"
                     variant="solid"
                     size="sm"
+                    px={{ base: 3, sm: 4 }}
                   >
                     Create store
                   </Button>
