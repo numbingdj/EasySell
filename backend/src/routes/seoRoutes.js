@@ -3,6 +3,7 @@ const config = require('../config/env');
 const { getDb } = require('../utils/firebaseAdmin');
 const {
   buildRobotsTxt,
+  buildSitemapIndexXml,
   buildSitemapXml,
   resolveHostTarget,
   toIsoDate,
@@ -19,9 +20,9 @@ function pickProductImage(product = {}) {
   return mediaImg || product.imageUrl || (Array.isArray(product.images) ? product.images[0] : null) || null;
 }
 
-async function collectMainEntries(db, rootDomain) {
+function collectMainEntries(rootDomain) {
   const base = `https://${rootDomain}`;
-  const entries = [
+  return [
     { loc: `${base}/`, changefreq: 'daily', priority: '1.0' },
     { loc: `${base}/about-us`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${base}/contact`, changefreq: 'monthly', priority: '0.6' },
@@ -29,13 +30,16 @@ async function collectMainEntries(db, rootDomain) {
     { loc: `${base}/terms`, changefreq: 'yearly', priority: '0.4' },
     { loc: `${base}/shipping-refund-policy`, changefreq: 'yearly', priority: '0.4' },
   ];
+}
 
+async function collectSitemapIndexEntries(db, rootDomain) {
+  const entries = [{ loc: `https://${rootDomain}/sitemap.xml` }];
   if (!db) return entries;
 
   const snap = await db
     .collection('stores')
     .where('storeHandle', '!=', '')
-    .limit(200)
+    .limit(500)
     .get();
 
   snap.docs.forEach((doc) => {
@@ -43,14 +47,12 @@ async function collectMainEntries(db, rootDomain) {
     const handle = String(data.storeHandle || '').trim().toLowerCase();
     if (!handle) return;
     const customDomain = String(data.customDomain || '').trim().toLowerCase();
-    const loc = customDomain ? `https://${customDomain}/` : `https://${handle}.${rootDomain}/`;
+    const loc = customDomain
+      ? `https://${customDomain}/sitemap.xml`
+      : `https://${handle}.${rootDomain}/sitemap.xml`;
     entries.push({
       loc,
       lastmod: toIsoDate(data.updatedAt),
-      changefreq: 'daily',
-      priority: '0.8',
-      imageUrl: data.logoUrl || data.profileImageUrl || null,
-      imageTitle: data.businessName || data.storeName || handle,
     });
   });
 
@@ -144,12 +146,12 @@ function createSeoRouter({ dbProvider = getDb } = {}) {
     let entries = [];
     try {
       entries = target.type === 'main'
-        ? await collectMainEntries(db, config.rootStorefrontDomain)
+        ? collectMainEntries(config.rootStorefrontDomain)
         : await collectTenantEntries(db, target);
     } catch (err) {
       console.error('Dynamic sitemap query failed, serving fallback entries:', err?.message || err);
       entries = target.type === 'main'
-        ? await collectMainEntries(null, config.rootStorefrontDomain)
+        ? collectMainEntries(config.rootStorefrontDomain)
         : await collectTenantEntries(null, target);
     }
 
@@ -158,8 +160,30 @@ function createSeoRouter({ dbProvider = getDb } = {}) {
     res.send(buildSitemapXml(entries));
   };
 
+  const handleSitemapIndex = async (_req, res) => {
+    let db = null;
+    try {
+      db = dbProvider();
+    } catch {
+      db = null;
+    }
+
+    let sitemaps = [];
+    try {
+      sitemaps = await collectSitemapIndexEntries(db, config.rootStorefrontDomain);
+    } catch (err) {
+      console.error('Sitemap index query failed, serving fallback entries:', err?.message || err);
+      sitemaps = await collectSitemapIndexEntries(null, config.rootStorefrontDomain);
+    }
+
+    res.set('Content-Type', 'application/xml; charset=utf-8');
+    res.set('Cache-Control', 'public, max-age=1800, s-maxage=3600');
+    res.send(buildSitemapIndexXml(sitemaps));
+  };
+
   router.get('/robots.txt', handleRobots);
   router.get('/sitemap.xml', handleSitemap);
+  router.get('/sitemap-index.xml', handleSitemapIndex);
 
   return router;
 }

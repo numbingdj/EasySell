@@ -31,7 +31,7 @@
       ]
     },
     {
-      "source": "/(robots\\.txt|sitemap\\.xml|manifest\\.json)",
+      "source": "/(robots\\.txt|sitemap\\.xml|sitemap-index\\.xml|manifest\\.json)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -84,6 +84,12 @@
     },
     {
       "source": "/sitemap.xml",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/sitemap-index.xml",
       "destination": {
         "service": "backend"
       }

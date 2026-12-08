@@ -147,7 +147,13 @@ test('seoRoutes serves host-aware sitemap.xml and robots.txt for main and tenant
     assert.equal(mainSitemap.status, 200);
     assert.match(mainSitemap.headers['content-type'], /application\/xml/);
     assert.match(mainSitemap.body, /https:\/\/store\.mmproperty\.in\/privacy-policy/);
-    assert.match(mainSitemap.body, /https:\/\/damn\.store\.mmproperty\.in\//);
+    assert.doesNotMatch(mainSitemap.body, /damn\.store\.mmproperty\.in/);
+
+    const sitemapIndex = await requestText(server, '/sitemap-index.xml', { Host: 'store.mmproperty.in' });
+    assert.equal(sitemapIndex.status, 200);
+    assert.match(sitemapIndex.body, /<sitemapindex/);
+    assert.match(sitemapIndex.body, /https:\/\/store\.mmproperty\.in\/sitemap\.xml/);
+    assert.match(sitemapIndex.body, /https:\/\/damn\.store\.mmproperty\.in\/sitemap\.xml/);
 
     const tenantSitemap = await requestText(server, '/sitemap.xml', { Host: 'damn.store.mmproperty.in' });
     assert.equal(tenantSitemap.status, 200);

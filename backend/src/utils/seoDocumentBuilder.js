@@ -103,6 +103,30 @@ function buildSitemapXml(entries = []) {
   ].join('\n');
 }
 
+function buildSitemapIndexXml(sitemaps = []) {
+  const seen = new Set();
+  const blocks = [];
+
+  for (const item of sitemaps) {
+    if (!item || !item.loc) continue;
+    if (seen.has(item.loc)) continue;
+    seen.add(item.loc);
+    if (blocks.length >= MAX_SITEMAP_URLS) break;
+
+    const lines = ['  <sitemap>', `    <loc>${escapeXml(item.loc)}</loc>`];
+    if (item.lastmod) lines.push(`    <lastmod>${escapeXml(item.lastmod)}</lastmod>`);
+    lines.push('  </sitemap>');
+    blocks.push(lines.join('\n'));
+  }
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...blocks,
+    '</sitemapindex>',
+  ].join('\n');
+}
+
 function buildRobotsTxt(host) {
   const resolvedHost = normalizeHost(host);
   return [
@@ -127,6 +151,7 @@ function buildRobotsTxt(host) {
 
 module.exports = {
   buildRobotsTxt,
+  buildSitemapIndexXml,
   buildSitemapXml,
   escapeXml,
   normalizeHost,
