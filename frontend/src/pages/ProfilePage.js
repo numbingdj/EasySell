@@ -4,14 +4,11 @@ import {
     SimpleGrid, Button, Icon, useColorModeValue, Divider, Flex,
     FormControl, FormLabel, Input, FormErrorMessage, useToast
 } from '@chakra-ui/react';
-import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { isStorePublic } from '../utils/storeAccess';
 import { FiUser, FiMail, FiPhone, FiFileText, FiLogOut, FiCheckCircle, FiClock, FiAlertCircle, FiEdit2, FiSave, FiX } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
-
-const MotionBox = motion(Box);
 
 const InfoItem = ({ icon, label, value }) => {
     const bg = useColorModeValue('#F8FAFC', '#222731');
@@ -130,7 +127,7 @@ const ProfilePage = () => {
         <Box minH="90vh" bg={pageBg} py={{ base: 6, md: 10 }}>
             <SeoHead title="Your Profile" siteName="EasySell" noindex />
             <Container maxW="container.lg" px={{ base: 4, md: 6 }}>
-                <MotionBox initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+                <Box>
                     <Flex direction={{ base: 'column', md: 'row' }} gap={6}>
 
                         {/* Left: Identity Card */}
@@ -277,7 +274,7 @@ const ProfilePage = () => {
                         </Box>
 
                     </Flex>
-                </MotionBox>
+                </Box>
             </Container>
         </Box>
     );

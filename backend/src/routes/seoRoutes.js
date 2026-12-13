@@ -1,4 +1,6 @@
 const express = require('express');
+const fs = require('node:fs/promises');
+const path = require('node:path');
 const config = require('../config/env');
 const { getDb } = require('../utils/firebaseAdmin');
 const {
@@ -8,6 +10,50 @@ const {
   resolveHostTarget,
   toIsoDate,
 } = require('../utils/seoDocumentBuilder');
+const {
+  injectSeoIntoHtml,
+  isCrawlerUserAgent,
+  resolveSeoMetadata,
+} = require('../utils/seoMetaBuilder');
+
+let cachedTemplateHtml = null;
+
+async function defaultTemplateLoader() {
+  if (cachedTemplateHtml) return cachedTemplateHtml;
+
+  const localBuildPath = path.resolve(__dirname, '../../../frontend/build/index.html');
+  try {
+    const fileHtml = await fs.readFile(localBuildPath, 'utf8');
+    if (fileHtml && fileHtml.includes('</head>')) {
+      cachedTemplateHtml = fileHtml;
+      return fileHtml;
+    }
+  } catch {
+    // Expected in Vercel backend service container where frontend build sits in another service.
+  }
+
+  const internalFrontendUrl = String(process.env.FRONTEND_INTERNAL_URL || '').trim();
+  if (internalFrontendUrl) {
+    try {
+      const targetUrl = new URL('/index.html', internalFrontendUrl).toString();
+      const response = await fetch(targetUrl, {
+        headers: { 'User-Agent': 'EasySell-SeoMetaFetcher/1.0' },
+        signal: AbortSignal.timeout(2500),
+      });
+      if (response.ok) {
+        const remoteHtml = await response.text();
+        if (remoteHtml && remoteHtml.includes('</head>')) {
+          cachedTemplateHtml = remoteHtml;
+          return remoteHtml;
+        }
+      }
+    } catch (err) {
+      console.warn('Frontend index.html fetch via service binding failed:', err?.message || err);
+    }
+  }
+
+  return null;
+}
 
 function getRequestHost(req) {
   return req.headers['x-forwarded-host'] || req.headers.host || config.rootStorefrontDomain;
@@ -124,7 +170,7 @@ async function collectTenantEntries(db, target) {
   return entries;
 }
 
-function createSeoRouter({ dbProvider = getDb } = {}) {
+function createSeoRouter({ dbProvider = getDb, templateLoader = defaultTemplateLoader } = {}) {
   const router = express.Router();
 
   const handleRobots = (req, res) => {
@@ -181,9 +227,53 @@ function createSeoRouter({ dbProvider = getDb } = {}) {
     res.send(buildSitemapIndexXml(sitemaps));
   };
 
+  const handleSeoHtml = async (req, res, next) => {
+    const isCrawler = isCrawlerUserAgent(req.headers['user-agent']);
+    const explicitRender = req.query?.__seo === '1';
+    if (req.path === '/' && !isCrawler && !explicitRender) {
+      return next();
+    }
+
+    let db = null;
+    try {
+      db = dbProvider();
+    } catch {
+      db = null;
+    }
+
+    const host = getRequestHost(req);
+    const rawPath = String(req.query?.path || req.originalUrl || req.path || '/');
+    const [metadata, templateHtml] = await Promise.all([
+      resolveSeoMetadata({
+        db,
+        host,
+        rootDomain: config.rootStorefrontDomain,
+        rawPath,
+      }),
+      templateLoader().catch(() => null),
+    ]);
+
+    const html = injectSeoIntoHtml(templateHtml, metadata);
+    res.set('Content-Type', 'text/html; charset=utf-8');
+    res.set('Vary', 'User-Agent');
+    res.set('Cache-Control', 'public, max-age=300, s-maxage=900');
+    return res.send(html);
+  };
+
   router.get('/robots.txt', handleRobots);
   router.get('/sitemap.xml', handleSitemap);
   router.get('/sitemap-index.xml', handleSitemapIndex);
+  router.get('/render', handleSeoHtml);
+  router.get('/', handleSeoHtml);
+  router.get('/catalogue/:catalogueId', handleSeoHtml);
+  router.get('/product/:catalogueId/:productId', handleSeoHtml);
+  router.get('/product/:productId', handleSeoHtml);
+  router.get('/about-us', handleSeoHtml);
+  router.get('/contact', handleSeoHtml);
+  router.get('/rewards', handleSeoHtml);
+  router.get('/privacy-policy', handleSeoHtml);
+  router.get('/terms', handleSeoHtml);
+  router.get('/shipping-refund-policy', handleSeoHtml);
 
   return router;
 }

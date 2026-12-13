@@ -39,6 +39,16 @@ function makeMockDb(collections = {}) {
             },
           };
         },
+        doc(docId) {
+          return {
+            async get() {
+              const found = items.find((item) => item.id === docId);
+              return found
+                ? { exists: true, id: found.id, data: () => ({ ...found.data }) }
+                : { exists: false };
+            },
+          };
+        },
       };
     },
   };
@@ -165,6 +175,77 @@ test('seoRoutes serves host-aware sitemap.xml and robots.txt for main and tenant
     const tenantRobots = await requestText(server, '/robots.txt', { Host: 'damn.store.mmproperty.in' });
     assert.equal(tenantRobots.status, 200);
     assert.match(tenantRobots.body, /Sitemap: https:\/\/damn\.store\.mmproperty\.in\/sitemap\.xml/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('seoRoutes injects store and product metadata for crawlers while leaving non-bot root untouched', async () => {
+  const mockDb = makeMockDb({
+    stores: [
+      {
+        id: 'seller_1',
+        data: {
+          ownerUid: 'seller_1',
+          storeHandle: 'damn',
+          businessName: 'Damn Wholesale',
+          storeMode: 'private',
+          logoUrl: 'https://res.cloudinary.com/demo/logo.png',
+        },
+      },
+    ],
+    products: [
+      {
+        id: 'prod_visible',
+        data: {
+          userId: 'seller_1',
+          catalogueId: 'cat_1',
+          title: 'Cotton Shirt',
+          price: 950,
+          imageUrl: 'https://res.cloudinary.com/demo/shirt.png',
+          isVisibleInCatalogue: true,
+        },
+      },
+    ],
+  });
+
+  const app = express();
+  app.use(
+    '/',
+    createSeoRouter({
+      dbProvider: () => mockDb,
+      templateLoader: async () =>
+        '<!DOCTYPE html><html><head><title>Default</title><script type="application/ld+json" id="easysell-jsonld">{}</script></head><body><div id="root"></div></body></html>',
+    })
+  );
+  app.get('/', (_req, res) => res.send('Vyparsetu Backend is running!'));
+  const server = app.listen(0);
+
+  try {
+    const humanRoot = await requestText(server, '/', {
+      Host: 'damn.store.mmproperty.in',
+      'User-Agent': 'Mozilla/5.0 Chrome/120.0.0.0',
+    });
+    assert.equal(humanRoot.status, 200);
+    assert.equal(humanRoot.body, 'Vyparsetu Backend is running!');
+
+    const botStore = await requestText(server, '/', {
+      Host: 'damn.store.mmproperty.in',
+      'User-Agent': 'WhatsApp/2.23.20.0 A',
+    });
+    assert.equal(botStore.status, 200);
+    assert.match(botStore.headers['content-type'], /text\/html/);
+    assert.equal(botStore.headers.vary, 'User-Agent');
+    assert.match(botStore.body, /<title>Damn Wholesale<\/title>/);
+    assert.match(botStore.body, /og:image" content="https:\/\/res\.cloudinary\.com\/demo\/logo\.png"/);
+
+    const botProduct = await requestText(server, '/product/cat_1/prod_visible', {
+      Host: 'damn.store.mmproperty.in',
+      'User-Agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)',
+    });
+    assert.equal(botProduct.status, 200);
+    assert.match(botProduct.body, /<title>Cotton Shirt \| Damn Wholesale<\/title>/);
+    assert.doesNotMatch(botProduct.body, /"price":950/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

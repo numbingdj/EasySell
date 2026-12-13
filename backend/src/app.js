@@ -70,10 +70,6 @@ function createApp() {
 
   app.use(express.json({ limit: '1mb' }));
 
-  app.get('/', (_req, res) => {
-    res.send('Vyparsetu Backend is running!');
-  });
-
   const handleHealth = (_req, res) => {
     res.json({ ok: true, env: config.nodeEnv });
   };
@@ -88,6 +84,9 @@ function createApp() {
   app.use('/api/internal', internalRoutes);
   app.use('/api/seo', seoRoutes);
   app.use('/', seoRoutes);
+  app.get('/', (_req, res) => {
+    res.send('Vyparsetu Backend is running!');
+  });
   app.use('/api', notificationRoutes);
 
   app.use(errorHandler);
