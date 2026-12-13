@@ -18,9 +18,15 @@
             android:layout_height="?attr/actionBarSize"
             app:navigationContentDescription="@string/cd_close"
             app:navigationIcon="@drawable/ic_close"
+            app:navigationIconTint="?attr/colorOnSurface"
             app:title="@string/edit_profile_title"
             app:titleTextAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
             app:titleTextColor="?attr/colorOnSurface" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <ScrollView

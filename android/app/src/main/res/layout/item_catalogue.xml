@@ -10,6 +10,7 @@
     android:layout_marginBottom="@dimen/spacing_md"
     android:clickable="true"
     android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
     app:cardCornerRadius="@dimen/radius_xl"
     app:strokeColor="?attr/colorOutlineVariant"
