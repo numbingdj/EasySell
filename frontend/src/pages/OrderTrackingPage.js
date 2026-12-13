@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link as RouterLink } from 'react-router-dom';
 import { doc, getDoc, Timestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
@@ -9,7 +9,7 @@ import {
   AlertDescription, HStack, Tooltip, useColorModeValue, Icon, Badge,
   Button, FormControl, FormLabel, Input, Link, useToast
 } from '@chakra-ui/react';
-import { FiCheck, FiPackage, FiClock, FiTruck, FiCheckCircle, FiMapPin, FiMessageCircle, FiPhone, FiAlertTriangle, FiUpload, FiX } from 'react-icons/fi';
+import { FiArrowLeft, FiCheck, FiPackage, FiClock, FiTruck, FiCheckCircle, FiMapPin, FiMessageCircle, FiPhone, FiAlertTriangle, FiUpload, FiX } from 'react-icons/fi';
 import SpinnerComponent from '../components/Spinner';
 import {
   getPaymentStatus,
@@ -46,10 +46,11 @@ const OrderTrackingPage = () => {
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
   const cardBg = useColorModeValue('#FFFFFF', '#191C21');
   const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
-  const textColor = useColorModeValue('gray.800', 'white');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
-  const priceColor = useColorModeValue('brand.600', 'brand.300');
-  const altBg = useColorModeValue('gray.50', 'whiteAlpha.50');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const priceColor = useColorModeValue('#111827', '#F9FAFB');
+  const accentColor = useColorModeValue('accent.600', 'accent.400');
+  const altBg = useColorModeValue('#EEF2F6', '#222731');
   const successColor = useColorModeValue('green.600', 'green.300');
 
   const {
@@ -248,47 +249,64 @@ const OrderTrackingPage = () => {
   return (
     <Box minH="100vh" bg={pageBg} py={{ base: 6, md: 10 }}>
       <SeoHead title="Order Details" siteName="EasySell" noindex />
-      <Container maxW="container.lg">
-        <VStack spacing={6} align="stretch">
+      <Container maxW="container.lg" px={{ base: 4, md: 6 }}>
+        <VStack spacing={5} align="stretch">
+          <Link
+            as={RouterLink}
+            to="/orders"
+            display="inline-flex"
+            alignItems="center"
+            gap={1.5}
+            fontSize="xs"
+            fontWeight="600"
+            color={mutedColor}
+            _hover={{ color: textColor }}
+            w="fit-content"
+          >
+            <FiArrowLeft />
+            Back to orders
+          </Link>
 
           {/* Header */}
-          <Box p={6} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={cardBg} boxShadow="card">
+          <Box p={6} borderWidth="1px" borderColor={borderColor} borderRadius="12px" bg={cardBg} boxShadow="card">
             <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
               <Box>
                 <Heading fontSize={{ base: 'lg', md: 'xl' }} color={textColor} fontWeight="800" letterSpacing="-0.02em">
                   Order Details
                 </Heading>
-                <Text fontSize="xs" color={mutedColor} mt={1}>ID: {order.id}</Text>
-                <Text fontSize="xs" color={mutedColor}>
+                <Text fontSize="xs" color={mutedColor} mt={1} className="tabular-nums">ID: {order.id}</Text>
+                <Text fontSize="xs" color={mutedColor} className="tabular-nums">
                   {orderDate?.toDate ? orderDate.toDate().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'N/A'}
                 </Text>
               </Box>
-              <Badge
-                borderRadius="full"
-                px={4}
-                py={1.5}
-                fontSize="xs"
-                fontWeight="700"
-                colorScheme={status === 'Placed' ? 'blue' : status === 'Processing' ? 'purple' : status === 'Shipped' ? 'orange' : status === 'Delivered' ? 'green' : status === 'Cancelled' ? 'red' : 'gray'}
-              >
-                {status}
-              </Badge>
-              {showCompletePaymentCta && (
-                <Button size="sm" colorScheme="brand" onClick={() => navigate(`/order-payment/${catalogueId}/${orderId}`)}>
-                  Complete Payment
-                </Button>
-              )}
-              {canCancelOrder && (
-                <Button size="sm" variant="outline" colorScheme="red" onClick={handleCancelOrder} isLoading={cancelOrderLoading}>
-                  Cancel Order
-                </Button>
-              )}
+              <HStack spacing={2.5} flexWrap="wrap">
+                <Badge
+                  borderRadius="6px"
+                  px={3}
+                  py={1}
+                  fontSize="xs"
+                  fontWeight="700"
+                  colorScheme={status === 'Placed' ? 'blue' : status === 'Processing' ? 'purple' : status === 'Shipped' ? 'orange' : status === 'Delivered' ? 'green' : status === 'Cancelled' ? 'red' : 'gray'}
+                >
+                  {status}
+                </Badge>
+                {showCompletePaymentCta && (
+                  <Button size="sm" variant="solid" onClick={() => navigate(`/order-payment/${catalogueId}/${orderId}`)}>
+                    Complete Payment
+                  </Button>
+                )}
+                {canCancelOrder && (
+                  <Button size="sm" variant="outline" colorScheme="red" onClick={handleCancelOrder} isLoading={cancelOrderLoading}>
+                    Cancel Order
+                  </Button>
+                )}
+              </HStack>
             </Flex>
           </Box>
 
           {/* Progress Stepper */}
-          <Box p={6} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={cardBg} boxShadow="card">
-            <Text fontSize="xs" fontWeight="700" color="brand.500" textTransform="uppercase" letterSpacing="0.1em" mb={5}>
+          <Box p={6} borderWidth="1px" borderColor={borderColor} borderRadius="12px" bg={cardBg} boxShadow="card">
+            <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.08em" mb={5}>
               Order Progress
             </Text>
 
@@ -302,7 +320,7 @@ const OrderTrackingPage = () => {
                 left="0"
                 w={isCancelled ? '0%' : currentIdx === 0 ? '10%' : currentIdx === 1 ? '40%' : currentIdx === 2 ? '70%' : currentIdx === 3 ? '100%' : '0%'}
                 h="3px"
-                bg={isCancelled ? 'red.400' : 'brand.500'}
+                bg={isCancelled ? 'red.400' : accentColor}
                 borderRadius="full"
                 transition="width 0.8s ease"
               />
@@ -318,7 +336,7 @@ const OrderTrackingPage = () => {
                       <Flex
                         w={8} h={8}
                         borderRadius="full"
-                        bg={isCancelled ? (index === 0 ? 'red.500' : altBg) : (isCompleted ? 'brand.500' : altBg)}
+                        bg={isCancelled ? (index === 0 ? 'red.500' : altBg) : (isCompleted ? accentColor : altBg)}
                         color={isCompleted || (isCancelled && index === 0) ? 'white' : mutedColor}
                         align="center" justify="center"
                         transition="all 0.2s"
@@ -336,7 +354,7 @@ const OrderTrackingPage = () => {
 
               {isCancelled && (
                 <Center mt={5}>
-                  <Badge colorScheme="red" borderRadius="full" px={4} py={1.5} fontSize="sm" fontWeight="700">
+                  <Badge colorScheme="red" borderRadius="6px" px={3} py={1} fontSize="xs" fontWeight="700">
                     ORDER CANCELLED
                   </Badge>
                 </Center>
@@ -346,7 +364,7 @@ const OrderTrackingPage = () => {
 
           {/* Items */}
           <Box>
-            <Text fontSize="xs" fontWeight="700" color="brand.500" textTransform="uppercase" letterSpacing="0.1em" mb={4}>
+            <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.08em" mb={3} className="tabular-nums">
               Items ({items.length})
             </Text>
             <VStack spacing={3} align="stretch">
@@ -360,7 +378,7 @@ const OrderTrackingPage = () => {
                     p={4}
                     borderWidth="1px"
                     borderColor={borderColor}
-                    borderRadius="14px"
+                    borderRadius="12px"
                     bg={cardBg}
                     align="center"
                     gap={4}
@@ -371,33 +389,33 @@ const OrderTrackingPage = () => {
                       alt={item.title || 'Order item'}
                       boxSize={{ base: "60px", md: "70px" }}
                       objectFit="cover"
-                      borderRadius="10px"
+                      borderRadius="8px"
                       fallbackSrc={PRODUCT_FALLBACK_IMAGE}
                       flexShrink={0}
                     />
                     <Box flex="1" w="full">
                       <Text fontWeight="600" fontSize="sm" color={textColor} noOfLines={1}>{item.title}</Text>
                       {variantOptions && <Text fontSize="xs" color={mutedColor}>{variantOptions}</Text>}
-                      <Text fontSize="xs" color={mutedColor}>Qty: {item.quantity}</Text>
+                      <Text fontSize="xs" color={mutedColor} className="tabular-nums">Qty: {item.quantity}</Text>
                       {priceDetails.taxAmountUnit > 0 ? (
                       <Tooltip
                         label={`Unit: ${formatCurrency(priceDetails.effectiveUnitPricePreTax)} + Tax: ${formatCurrency(priceDetails.taxAmountUnit)} = ${formatCurrency(priceDetails.finalUnitPriceWithTax)}`}
                         placement='bottom-start' hasArrow
                       >
-                        <Text fontSize="xs" color={mutedColor} cursor="help" mt={0.5}>
+                        <Text fontSize="xs" color={mutedColor} cursor="help" mt={0.5} className="tabular-nums">
                           {formatCurrency(priceDetails.finalUnitPriceWithTax)} / unit
                         </Text>
                       </Tooltip>
                       ) : (
-                        <Text fontSize="xs" color={mutedColor} mt={0.5}>
+                        <Text fontSize="xs" color={mutedColor} mt={0.5} className="tabular-nums">
                           {formatCurrency(priceDetails.finalUnitPriceWithTax)} / unit
                         </Text>
                       )}
                     </Box>
                     <VStack align="end" spacing={0} flexShrink={0}>
-                      <Text fontWeight="700" fontSize="sm" color={priceColor}>{formatCurrency(priceDetails.lineItemTotal)}</Text>
+                      <Text fontWeight="700" fontSize="sm" color={priceColor} className="tabular-nums">{formatCurrency(priceDetails.lineItemTotal)}</Text>
                       {priceDetails.lineItemTax > 0 && (
-                        <Text fontSize="xs" color={mutedColor}>Tax: {formatCurrency(priceDetails.lineItemTax)}</Text>
+                        <Text fontSize="xs" color={mutedColor} className="tabular-nums">Tax: {formatCurrency(priceDetails.lineItemTax)}</Text>
                       )}
                     </VStack>
                   </Flex>
@@ -408,16 +426,16 @@ const OrderTrackingPage = () => {
 
           {/* Summary */}
           <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
-            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={cardBg} boxShadow="card">
+            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="12px" bg={cardBg} boxShadow="card">
               <HStack spacing={2} mb={3}>
-                <Icon as={FiMapPin} color="brand.500" boxSize={4} />
+                <Icon as={FiMapPin} color={accentColor} boxSize={4} />
                 <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.06em">Shipping Address</Text>
               </HStack>
               <VStack align="start" spacing={1} fontSize="sm" color={textColor}>
                 <Text fontWeight="600">{shippingAddress.name}</Text>
                 <Text color={mutedColor}>{shippingAddress.address}</Text>
                 <Text color={mutedColor}>{shippingAddress.city}, {shippingAddress.pincode}</Text>
-                <Text color={mutedColor}>Phone: {shippingAddress.phone}</Text>
+                <Text color={mutedColor} className="tabular-nums">Phone: {shippingAddress.phone}</Text>
                 {order.transportName && (
                   <Text color={mutedColor} mt={2}>
                     <Text as="span" fontWeight="600" color={textColor}>Transport: </Text>
@@ -426,17 +444,17 @@ const OrderTrackingPage = () => {
                 )}
               </VStack>
             </Box>
-            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={altBg} boxShadow="card">
+            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="12px" bg={cardBg} boxShadow="card">
               <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.06em" mb={3}>
                 Order Totals
               </Text>
               <VStack align="stretch" spacing={2} fontSize="sm">
-                <Flex justify="space-between"><Text color={mutedColor}>Subtotal</Text><Text fontWeight="600" color={textColor}>{formatCurrency(orderSubtotal)}</Text></Flex>
+                <Flex justify="space-between"><Text color={mutedColor}>Subtotal</Text><Text fontWeight="600" color={textColor} className="tabular-nums">{formatCurrency(orderSubtotal)}</Text></Flex>
                 {rewardDiscount > 0 && (
                   <Box>
                     <Flex justify="space-between" align="start">
                       <Text color={mutedColor}>Reward Discount</Text>
-                      <Text fontWeight="700" color={successColor}>-{formatCurrency(rewardDiscount)}</Text>
+                      <Text fontWeight="700" color={successColor} className="tabular-nums">-{formatCurrency(rewardDiscount)}</Text>
                     </Flex>
                     {rewardRedeemed?.title && (
                       <Text fontSize="xs" color={mutedColor} mt={1} textAlign="right">
@@ -446,12 +464,12 @@ const OrderTrackingPage = () => {
                   </Box>
                 )}
                 {orderTax > 0 && (
-                  <Flex justify="space-between"><Text color={mutedColor}>Tax</Text><Text fontWeight="600" color={textColor}>{formatCurrency(orderTax)}</Text></Flex>
+                  <Flex justify="space-between"><Text color={mutedColor}>Tax</Text><Text fontWeight="600" color={textColor} className="tabular-nums">{formatCurrency(orderTax)}</Text></Flex>
                 )}
                 <Divider borderColor={borderColor} />
                 <Flex justify="space-between" pt={1}>
                   <Text fontWeight="700" color={textColor}>Total</Text>
-                  <Text fontWeight="800" fontSize="lg" color={priceColor}>{formatCurrency(totalAmount)}</Text>
+                  <Text fontWeight="800" fontSize="lg" color={priceColor} className="tabular-nums">{formatCurrency(totalAmount)}</Text>
                 </Flex>
               </VStack>
             </Box>
@@ -459,35 +477,35 @@ const OrderTrackingPage = () => {
 
           {/* B2B Payment Panel */}
           {paymentOrderId && (
-            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={cardBg} boxShadow="card">
+            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="12px" bg={cardBg} boxShadow="card">
               <VStack align="stretch" spacing={3}>
                 <HStack justify="space-between" align="start">
                   <Box>
                     <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.06em">
                       Payment Tracking
                     </Text>
-                    <Text fontSize="xs" color={mutedColor} mt={1}>Payment Order ID: {paymentOrderId}</Text>
+                    <Text fontSize="xs" color={mutedColor} mt={1} className="tabular-nums">Payment Order ID: {paymentOrderId}</Text>
                   </Box>
-                  <Badge colorScheme={paymentInfo?.paymentStatus === 'RECONCILED' ? 'green' : paymentInfo?.paymentStatus === 'DISPUTED' ? 'red' : 'blue'}>
+                  <Badge borderRadius="6px" colorScheme={paymentInfo?.paymentStatus === 'RECONCILED' ? 'green' : paymentInfo?.paymentStatus === 'DISPUTED' ? 'red' : 'blue'}>
                     {paymentInfo?.paymentStatus || order.paymentStatus || 'PENDING'}
                   </Badge>
                 </HStack>
 
                 {order.paymentUniquePayableAmount && (
-                  <Text fontSize="sm" color={textColor}>Payable: {formatCurrency(Number(order.paymentUniquePayableAmount || 0))}</Text>
+                  <Text fontSize="sm" fontWeight="600" color={textColor} className="tabular-nums">Payable: {formatCurrency(Number(order.paymentUniquePayableAmount || 0))}</Text>
                 )}
 
                 {order.paymentUpiDeepLink && (
-                  <Link href={order.paymentUpiDeepLink} color="brand.500" fontWeight="600" isExternal>
+                  <Link href={order.paymentUpiDeepLink} color={accentColor} fontWeight="600" isExternal w="fit-content">
                     Open UPI App
                   </Link>
                 )}
 
                 <FormControl isRequired>
-                  <FormLabel fontSize="xs" color={mutedColor}>Payment Screenshot (Required)</FormLabel>
+                  <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Payment Screenshot (Required)</FormLabel>
                   {paymentProofPreview ? (
-                    <Box position="relative" borderRadius="12px" overflow="hidden" borderWidth="1px" borderColor={borderColor}>
-                      <Image src={paymentProofPreview} alt="Payment proof" maxW="280px" borderRadius="12px" />
+                    <Box position="relative" w="fit-content" borderRadius="10px" overflow="hidden" borderWidth="1px" borderColor={borderColor}>
+                      <Image src={paymentProofPreview} alt="Payment proof" maxW="280px" />
                       <Button
                         size="xs"
                         colorScheme="red"
@@ -495,6 +513,7 @@ const OrderTrackingPage = () => {
                         position="absolute"
                         top={2}
                         right={2}
+                        aria-label="Remove payment proof"
                         onClick={handleRemovePaymentProof}
                       >
                         <FiX />
@@ -523,7 +542,7 @@ const OrderTrackingPage = () => {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel fontSize="xs" color={mutedColor}>UTR Number (Optional, 12 digits)</FormLabel>
+                  <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>UTR Number (Optional, 12 digits)</FormLabel>
                   <Input
                     value={utrInput}
                     onChange={(e) => setUtrInput(e.target.value.replace(/\D/g, '').slice(0, 12))}
@@ -533,7 +552,7 @@ const OrderTrackingPage = () => {
                 </FormControl>
 
                 <HStack spacing={2} flexWrap="wrap">
-                  <Button size="sm" colorScheme="blue" onClick={() => handlePaymentAction('submit')} isDisabled={!canSubmitUtr || paymentProofUploading} isLoading={paymentActionLoading || paymentProofUploading}>
+                  <Button size="sm" variant="solid" onClick={() => handlePaymentAction('submit')} isDisabled={!canSubmitUtr || paymentProofUploading} isLoading={paymentActionLoading || paymentProofUploading}>
                     Submit Payment Proof
                   </Button>
                   <Button size="sm" variant="outline" colorScheme="orange" onClick={() => handlePaymentAction('correct')} isDisabled={!canCorrectUtr} isLoading={paymentActionLoading}>
@@ -548,14 +567,14 @@ const OrderTrackingPage = () => {
           )}
 
           {!paymentOrderId && hasPaymentSetupFailure && (
-            <Alert status="warning" borderRadius="12px">
+            <Alert status="warning" borderRadius="10px">
               <AlertIcon />
               <Box>
                 <AlertTitle>Payment setup pending</AlertTitle>
                 <AlertDescription>
                   {order.paymentIntegrationError || 'Payment is not set up for this order yet.'}
                 </AlertDescription>
-                <Button mt={3} size="sm" colorScheme="brand" onClick={() => navigate(`/order-payment/${catalogueId}/${orderId}`)}>
+                <Button mt={3} size="sm" variant="solid" onClick={() => navigate(`/order-payment/${catalogueId}/${orderId}`)}>
                   Open Payment Screen
                 </Button>
               </Box>
@@ -564,7 +583,7 @@ const OrderTrackingPage = () => {
 
           {/* Contact Support — shown when payment has progressed beyond PENDING */}
           {paymentInProgress && (
-            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={cardBg} boxShadow="card">
+            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="12px" bg={cardBg} boxShadow="card">
               <HStack spacing={2} mb={3}>
                 <Icon as={FiAlertTriangle} color="orange.400" boxSize={4} />
                 <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.06em">
@@ -578,7 +597,6 @@ const OrderTrackingPage = () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  colorScheme="brand"
                   onClick={() => navigate('/contact')}
                   leftIcon={<Icon as={FiPhone} />}
                 >

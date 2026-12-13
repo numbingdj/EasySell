@@ -19,6 +19,7 @@ import { isDiscountReward, getRewardSavings } from '../utils/rewardDiscount';
 import { FiShield, FiArrowRight, FiMapPin, FiCreditCard } from 'react-icons/fi';
 import SeoHead from '../components/SeoHead';
 import CheckoutOrderSummary from '../components/checkout/CheckoutOrderSummary';
+import CheckoutStepper from '../components/checkout/CheckoutStepper';
 
 const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
 
@@ -147,16 +148,18 @@ const CheckoutPage = () => {
   // Theme
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
   const cardBg = useColorModeValue('#FFFFFF', '#191C21');
-  const textColor = useColorModeValue('gray.800', 'white');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
-  const borderColor = useColorModeValue('gray.100', 'whiteAlpha.100');
-  const hoverBg = useColorModeValue('gray.50', 'whiteAlpha.100');
-  const inputBorder = useColorModeValue('gray.200', 'whiteAlpha.200');
-  const priceColor = useColorModeValue('brand.600', 'brand.300');
-  const stepBg = useColorModeValue('brand.50', 'whiteAlpha.100');
-  const stepActiveColor = useColorModeValue('brand.600', 'brand.300');
-  const selectedBillingBg = useColorModeValue('brand.50', 'whiteAlpha.50');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
+  const hoverBg = useColorModeValue('#F8FAFC', '#222731');
+  const inputBorder = useColorModeValue('#DCE2EA', '#2A303C');
+  const priceColor = useColorModeValue('#111827', '#F9FAFB');
+  const stepBg = useColorModeValue('#EFF6FF', 'rgba(59, 130, 246, 0.14)');
+  const stepActiveColor = useColorModeValue('accent.600', 'accent.400');
+  const selectedBillingBg = useColorModeValue('#EFF6FF', 'rgba(59, 130, 246, 0.1)');
   const quantityInputBgActive = useColorModeValue('blackAlpha.50', 'whiteAlpha.100');
+  const rewardBannerBg = useColorModeValue('#ECFDF5', 'rgba(16, 185, 129, 0.12)');
+  const rewardBannerText = useColorModeValue('#047857', '#34D399');
 
   useEffect(() => {
     if (currentUser) {
@@ -377,8 +380,8 @@ const CheckoutPage = () => {
         <SeoHead title="Checkout" siteName="EasySell" noindex />
         <Container centerContent py={20}>
           <VStack spacing={4}>
-            <Heading size="md" color={textColor}>Your cart is empty.</Heading>
-            <Button colorScheme="brand" onClick={() => navigate('/')}>Continue Shopping</Button>
+            <Heading size="md" color={textColor}>Your cart is empty</Heading>
+            <Button variant="solid" onClick={() => navigate('/')}>Browse catalog</Button>
           </VStack>
         </Container>
       </Box>
@@ -388,16 +391,17 @@ const CheckoutPage = () => {
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 10 }}>
       <SeoHead title="Checkout" siteName="EasySell" noindex />
-      <Container maxW="container.xl">
+      <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
+        <CheckoutStepper activeStep={2} />
         {/* Header */}
-        <Heading fontSize={{ base: 'xl', md: '2xl' }} color={textColor} fontWeight="800" letterSpacing="-0.02em" mb={8}>
-          Checkout
+        <Heading fontSize={{ base: 'xl', md: '2xl' }} color={textColor} fontWeight="800" letterSpacing="-0.02em" mb={6}>
+          Shipping &amp; Review
         </Heading>
 
         {error && (
-          <Alert status="error" mb={6} borderRadius="12px">
+          <Alert status="error" mb={6} borderRadius="10px">
             <AlertIcon />
-            <AlertTitle mr={2}>Order Error!</AlertTitle>
+            <AlertTitle mr={2}>Order Error</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -411,13 +415,13 @@ const CheckoutPage = () => {
                 mb={6}
                 p={6}
                 borderWidth="1px"
-                borderRadius="16px"
+                borderRadius="12px"
                 borderColor={borderColor}
                 bg={cardBg}
                 boxShadow="card"
               >
                 <HStack spacing={3} mb={4}>
-                  <Flex w={8} h={8} bg={stepBg} borderRadius="10px" align="center" justify="center">
+                  <Flex w={8} h={8} bg={stepBg} borderRadius="8px" align="center" justify="center">
                     <Icon as={FiCreditCard} color={stepActiveColor} boxSize={4} />
                   </Flex>
                   <Text fontSize="sm" fontWeight="700" color={textColor} textTransform="uppercase" letterSpacing="0.06em">
@@ -430,14 +434,14 @@ const CheckoutPage = () => {
                       flex="1"
                       p={4}
                       borderWidth="1.5px"
-                      borderRadius="12px"
-                      borderColor={billingMode === 'withBill' ? 'brand.500' : borderColor}
+                      borderRadius="8px"
+                      borderColor={billingMode === 'withBill' ? stepActiveColor : borderColor}
                       bg={billingMode === 'withBill' ? selectedBillingBg : 'transparent'}
                       cursor="pointer"
                       onClick={() => setBillingMode('withBill')}
-                      transition="all 0.2s"
+                      transition="all 0.16s ease"
                     >
-                      <Radio value='withBill' colorScheme='brand' size="sm">
+                      <Radio value='withBill' colorScheme='blue' size="sm">
                         <VStack align="start" spacing={0} ml={1}>
                           <Text fontWeight="600" fontSize="sm" color={textColor}>With Bill</Text>
                           <Text fontSize="xs" color={mutedColor}>Tax included in total</Text>
@@ -448,14 +452,14 @@ const CheckoutPage = () => {
                       flex="1"
                       p={4}
                       borderWidth="1.5px"
-                      borderRadius="12px"
-                      borderColor={billingMode === 'withoutBill' ? 'brand.500' : borderColor}
+                      borderRadius="8px"
+                      borderColor={billingMode === 'withoutBill' ? stepActiveColor : borderColor}
                       bg={billingMode === 'withoutBill' ? selectedBillingBg : 'transparent'}
                       cursor="pointer"
                       onClick={() => setBillingMode('withoutBill')}
-                      transition="all 0.2s"
+                      transition="all 0.16s ease"
                     >
-                      <Radio value='withoutBill' colorScheme='brand' size="sm">
+                      <Radio value='withoutBill' colorScheme='blue' size="sm">
                         <VStack align="start" spacing={0} ml={1}>
                           <Text fontWeight="600" fontSize="sm" color={textColor}>Without Bill</Text>
                           <Text fontSize="xs" color={mutedColor}>Tax excluded from total</Text>
@@ -471,13 +475,13 @@ const CheckoutPage = () => {
             <Box
               p={6}
               borderWidth="1px"
-              borderRadius="16px"
+              borderRadius="12px"
               borderColor={borderColor}
               bg={cardBg}
               boxShadow="card"
             >
               <HStack spacing={3} mb={5}>
-                <Flex w={8} h={8} bg={stepBg} borderRadius="10px" align="center" justify="center">
+                <Flex w={8} h={8} bg={stepBg} borderRadius="8px" align="center" justify="center">
                   <Icon as={FiMapPin} color={stepActiveColor} boxSize={4} />
                 </Flex>
                 <Text fontSize="sm" fontWeight="700" color={textColor} textTransform="uppercase" letterSpacing="0.06em">
@@ -488,15 +492,13 @@ const CheckoutPage = () => {
               <form onSubmit={handlePlaceOrder}>
                 <VStack spacing={4}>
                   <FormControl isRequired id="name">
-                    <FormLabel fontSize="sm" fontWeight="600" color={mutedColor}>Full Name</FormLabel>
+                    <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Full Name</FormLabel>
                     <Input
                       name="name"
                       borderColor={inputBorder}
-                      borderRadius="12px"
+                      borderRadius="8px"
                       color={textColor}
-                      h="44px"
-                      _focus={{ borderColor: 'brand.400', boxShadow: '0 0 0 1px var(--chakra-colors-brand-400)' }}
-                      _hover={{ borderColor: 'gray.300' }}
+                      h="42px"
                       onChange={handleInputChange}
                       value={shippingInfo.name}
                       placeholder="John Doe"
@@ -504,18 +506,16 @@ const CheckoutPage = () => {
                   </FormControl>
 
                   <FormControl isRequired id="phone">
-                    <FormLabel fontSize="sm" fontWeight="600" color={mutedColor}>
+                    <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>
                       Phone Number
                     </FormLabel>
                     <Input
                       name="phone"
                       type="tel"
                       borderColor={inputBorder}
-                      borderRadius="12px"
+                      borderRadius="8px"
                       color={textColor}
-                      h="44px"
-                      _focus={{ borderColor: 'brand.400', boxShadow: '0 0 0 1px var(--chakra-colors-brand-400)' }}
-                      _hover={{ borderColor: 'gray.300' }}
+                      h="42px"
                       onChange={handleInputChange}
                       value={shippingInfo.phone}
                       placeholder="9876543210"
@@ -524,15 +524,13 @@ const CheckoutPage = () => {
                   </FormControl>
 
                   <FormControl isRequired id="address">
-                    <FormLabel fontSize="sm" fontWeight="600" color={mutedColor}>Address</FormLabel>
+                    <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Address</FormLabel>
                     <Input
                       name="address"
                       borderColor={inputBorder}
-                      borderRadius="12px"
+                      borderRadius="8px"
                       color={textColor}
-                      h="44px"
-                      _focus={{ borderColor: 'brand.400', boxShadow: '0 0 0 1px var(--chakra-colors-brand-400)' }}
-                      _hover={{ borderColor: 'gray.300' }}
+                      h="42px"
                       onChange={handleInputChange}
                       value={shippingInfo.address}
                       placeholder="123 Main Street, Apt 4B"
@@ -541,30 +539,26 @@ const CheckoutPage = () => {
 
                   <HStack w="full" spacing={4}>
                     <FormControl isRequired id="city">
-                      <FormLabel fontSize="sm" fontWeight="600" color={mutedColor}>City</FormLabel>
+                      <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>City</FormLabel>
                       <Input
                         name="city"
                         borderColor={inputBorder}
-                        borderRadius="12px"
+                        borderRadius="8px"
                         color={textColor}
-                        h="44px"
-                        _focus={{ borderColor: 'brand.400', boxShadow: '0 0 0 1px var(--chakra-colors-brand-400)' }}
-                        _hover={{ borderColor: 'gray.300' }}
+                        h="42px"
                         onChange={handleInputChange}
                         value={shippingInfo.city}
                         placeholder="Mumbai"
                       />
                     </FormControl>
                     <FormControl isRequired id="pincode">
-                      <FormLabel fontSize="sm" fontWeight="600" color={mutedColor}>Pincode</FormLabel>
+                      <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Pincode</FormLabel>
                       <Input
                         name="pincode"
                         borderColor={inputBorder}
-                        borderRadius="12px"
+                        borderRadius="8px"
                         color={textColor}
-                        h="44px"
-                        _focus={{ borderColor: 'brand.400', boxShadow: '0 0 0 1px var(--chakra-colors-brand-400)' }}
-                        _hover={{ borderColor: 'gray.300' }}
+                        h="42px"
                         onChange={handleInputChange}
                         value={shippingInfo.pincode}
                         placeholder="400001"
@@ -573,17 +567,15 @@ const CheckoutPage = () => {
                   </HStack>
 
                   <FormControl id="transportName">
-                    <FormLabel fontSize="sm" fontWeight="600" color={mutedColor}>
+                    <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>
                       Preferred Transport Name (Optional)
                     </FormLabel>
                     <Input
                       name="transportName"
                       borderColor={inputBorder}
-                      borderRadius="12px"
+                      borderRadius="8px"
                       color={textColor}
-                      h="44px"
-                      _focus={{ borderColor: 'brand.400', boxShadow: '0 0 0 1px var(--chakra-colors-brand-400)' }}
-                      _hover={{ borderColor: 'gray.300' }}
+                      h="42px"
                       onChange={handleInputChange}
                       value={shippingInfo.transportName}
                       placeholder="e.g., VRL Logistics, XYZ Cargo"
@@ -592,18 +584,18 @@ const CheckoutPage = () => {
 
                   <Button
                     type="submit"
-                    colorScheme="brand"
+                    variant="solid"
                     size="lg"
                     w="full"
                     mt={4}
-                    h="52px"
-                    borderRadius="12px"
+                    h="48px"
+                    borderRadius="8px"
                     isLoading={isSubmitting}
                     loadingText="Processing Order..."
                     disabled={isSubmitting || cartItems.length === 0 || loadingProductData}
                     rightIcon={<FiArrowRight />}
                     fontWeight="700"
-                    variant="solid"
+                    className="tabular-nums"
                   >
                     Place Order · {formatCurrency(displayGrandTotal)}
                   </Button>
@@ -664,6 +656,8 @@ const CheckoutPage = () => {
               stepBg,
               stepActiveColor,
               quantityInputBgActive,
+              rewardBannerBg,
+              rewardBannerText,
             }}
           />
         </SimpleGrid>

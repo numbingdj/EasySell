@@ -10,6 +10,9 @@ import {
   HStack,
   Icon,
   Image,
+  Input,
+  InputGroup,
+  InputLeftElement,
   SimpleGrid,
   Skeleton,
   Stack,
@@ -23,7 +26,7 @@ import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { resolveStoreContext } from '../utils/storeResolver';
 import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
-import { FiChevronRight, FiLock, FiShoppingBag } from 'react-icons/fi';
+import { FiChevronRight, FiLock, FiSearch, FiShoppingBag } from 'react-icons/fi';
 import SeoHead from '../components/SeoHead';
 import { buildStorefrontJsonLd } from '../utils/seo';
 import { COLLECTION_FALLBACK_IMAGE } from '../utils/mediaFallback';
@@ -41,6 +44,7 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
   const { currentUser, userData, storeConfig, storeConfigLoaded, effectiveStoreHandle } = useAuth();
   const [storeOwner, setStoreOwner] = useState(null);
   const [catalogues, setCatalogues] = useState([]);
+  const [collectionQuery, setCollectionQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -137,6 +141,16 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
     currentUser,
     userData,
   });
+
+  const filteredCatalogues = useMemo(() => {
+    const q = collectionQuery.trim().toLowerCase();
+    if (!q) return catalogues;
+    return catalogues.filter(
+      (cat) =>
+        cat.name?.toLowerCase().includes(q) ||
+        cat.description?.toLowerCase().includes(q)
+    );
+  }, [catalogues, collectionQuery]);
 
   if (loading) {
     return (
@@ -304,20 +318,49 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
       </Box>
 
       <Container id="store-collections" maxW="container.xl" pt={{ base: 8, md: 10 }} px={{ base: 4, md: 6 }}>
-        <Flex justify="space-between" align="baseline" mb={5}>
-          <Heading as="h2" color={textColor} fontSize={{ base: 'lg', md: 'xl' }} fontWeight="700">
-            Collections
-          </Heading>
-          {catalogues.length > 0 && (
-            <Text fontSize="xs" color={descColor} fontWeight="600" className="tabular-nums">
-              {catalogues.length} {catalogues.length === 1 ? 'collection' : 'collections'}
-            </Text>
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          justify="space-between"
+          align={{ base: 'stretch', sm: 'center' }}
+          gap={4}
+          mb={5}
+        >
+          <HStack spacing={3} align="baseline">
+            <Heading as="h2" color={textColor} fontSize={{ base: 'lg', md: 'xl' }} fontWeight="700">
+              Collections
+            </Heading>
+            {catalogues.length > 0 && (
+              <Text fontSize="xs" color={descColor} fontWeight="600" className="tabular-nums">
+                {collectionQuery.trim()
+                  ? `${filteredCatalogues.length} of ${catalogues.length}`
+                  : `${catalogues.length} ${catalogues.length === 1 ? 'collection' : 'collections'}`}
+              </Text>
+            )}
+          </HStack>
+
+          {catalogues.length > 3 && (
+            <InputGroup maxW={{ base: 'full', sm: '280px' }} size="sm">
+              <InputLeftElement pointerEvents="none" h="full">
+                <Icon as={FiSearch} color={descColor} />
+              </InputLeftElement>
+              <Input
+                aria-label="Filter collections"
+                placeholder="Find a collection"
+                value={collectionQuery}
+                onChange={(e) => setCollectionQuery(e.target.value)}
+                bg={surfaceBg}
+                borderColor={borderColor}
+                borderRadius="8px"
+                h="38px"
+                fontSize="sm"
+              />
+            </InputGroup>
           )}
         </Flex>
 
-        {catalogues.length > 0 ? (
+        {filteredCatalogues.length > 0 ? (
           <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={5}>
-            {catalogues.map((catalogue) => (
+            {filteredCatalogues.map((catalogue) => (
               <Box
                 key={catalogue.id}
                 as={RouterLink}
@@ -369,6 +412,29 @@ const StorefrontPage = ({ subdomain, storeContext }) => {
               </Box>
             ))}
           </SimpleGrid>
+        ) : catalogues.length > 0 ? (
+          <Box
+            bg={surfaceBg}
+            borderWidth="1px"
+            borderColor={borderColor}
+            borderRadius="12px"
+            py={12}
+            px={6}
+            textAlign="center"
+          >
+            <Center w={12} h={12} bg={mutedSurface} borderRadius="10px" mx="auto" mb={4}>
+              <Icon as={FiSearch} w={5} h={5} color={descColor} />
+            </Center>
+            <Heading size="md" color={textColor} mb={2}>
+              No matching collections
+            </Heading>
+            <Text color={descColor} mb={5} maxW="420px" mx="auto" fontSize="sm">
+              No collections matched "{collectionQuery.trim()}".
+            </Text>
+            <Button variant="outline" size="sm" onClick={() => setCollectionQuery('')}>
+              Clear search
+            </Button>
+          </Box>
         ) : (
           <Box
             bg={surfaceBg}

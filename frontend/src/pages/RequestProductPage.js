@@ -29,11 +29,12 @@ const RequestProductPage = () => {
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
   const cardBg = useColorModeValue('#FFFFFF', '#191C21');
   const cardBorder = useColorModeValue('#DCE2EA', '#2A303C');
-  const textColor = useColorModeValue('gray.800', 'white');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
-  const inputBg = useColorModeValue('gray.50', 'whiteAlpha.50');
-  const inputBorder = useColorModeValue('gray.200', 'whiteAlpha.200');
-  const iconBg = useColorModeValue('brand.50', 'whiteAlpha.100');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const inputBg = useColorModeValue('#FFFFFF', '#191C21');
+  const inputBorder = useColorModeValue('#DCE2EA', '#2A303C');
+  const iconBg = useColorModeValue('#EFF6FF', 'rgba(59, 130, 246, 0.14)');
+  const accentColor = useColorModeValue('accent.600', 'accent.400');
 
   const handleImageSelect = (e) => {
     const file = e.target.files[0];
@@ -105,61 +106,61 @@ const RequestProductPage = () => {
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 12 }}>
       <SeoHead title="Request a Product" siteName="EasySell" noindex />
-      <Container maxW="container.sm">
+      <Container maxW="container.sm" px={{ base: 4, md: 6 }}>
         {/* Back */}
-        <Button variant="ghost" leftIcon={<FiArrowLeft />} mb={6} onClick={() => navigate(-1)} color={mutedColor} _hover={{ color: textColor }}>
+        <Button variant="ghost" leftIcon={<FiArrowLeft />} mb={5} onClick={() => navigate(-1)} color={mutedColor} _hover={{ color: textColor }}>
           Back to Store
         </Button>
 
-        <Box bg={cardBg} borderWidth="1px" borderColor={cardBorder} borderRadius="20px" p={{ base: 6, md: 10 }} boxShadow="sm">
+        <Box bg={cardBg} borderWidth="1px" borderColor={cardBorder} borderRadius="12px" p={{ base: 6, md: 9 }} boxShadow="card">
           {/* Header */}
-          <VStack spacing={3} mb={8} textAlign="center">
-            <Flex w={14} h={14} bg={iconBg} borderRadius="full" align="center" justify="center">
-              <Icon as={FiPackage} w={7} h={7} color="brand.500" />
+          <VStack spacing={3} mb={7} textAlign="center">
+            <Flex w={12} h={12} bg={iconBg} borderRadius="10px" align="center" justify="center">
+              <Icon as={FiPackage} w={6} h={6} color={accentColor} />
             </Flex>
             <Heading size="lg" color={textColor}>Request a Product</Heading>
-            <Text color={mutedColor} fontSize="sm">Can't find what you're looking for? Let the store know!</Text>
+            <Text color={mutedColor} fontSize="sm">Need an item that isn't listed yet? Send details to the store team.</Text>
           </VStack>
 
           <form onSubmit={handleSubmit}>
-            <VStack spacing={5}>
+            <VStack spacing={4}>
               <FormControl isRequired>
-                <FormLabel fontSize="sm" color={mutedColor}>Product Name</FormLabel>
-                <Input value={productName} onChange={(e) => setProductName(e.target.value)} bg={inputBg} borderColor={inputBorder} borderRadius="12px" h="48px" placeholder="e.g. Samsung Galaxy S24" />
+                <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Product Name</FormLabel>
+                <Input value={productName} onChange={(e) => setProductName(e.target.value)} bg={inputBg} borderColor={inputBorder} borderRadius="8px" h="42px" placeholder="e.g. Samsung Galaxy S24" />
               </FormControl>
 
               <FormControl>
-                <FormLabel fontSize="sm" color={mutedColor}>Description / Specifications</FormLabel>
-                <Textarea value={description} onChange={(e) => setDescription(e.target.value)} bg={inputBg} borderColor={inputBorder} borderRadius="12px" placeholder="Color, size, model, or any other details..." rows={3} />
+                <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Description / Specifications</FormLabel>
+                <Textarea value={description} onChange={(e) => setDescription(e.target.value)} bg={inputBg} borderColor={inputBorder} borderRadius="8px" placeholder="Color, size, model, or any other details..." rows={3} />
               </FormControl>
 
               <FormControl>
-                <FormLabel fontSize="sm" color={mutedColor}>Quantity</FormLabel>
-                <Input value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ''))} bg={inputBg} borderColor={inputBorder} borderRadius="12px" h="48px" placeholder="1" type="text" />
+                <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Quantity</FormLabel>
+                <Input value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ''))} bg={inputBg} borderColor={inputBorder} borderRadius="8px" h="42px" placeholder="1" type="text" />
               </FormControl>
 
               {/* Image Upload */}
               <FormControl>
-                <FormLabel fontSize="sm" color={mutedColor}>Reference Image (Optional)</FormLabel>
+                <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Reference Image (Optional)</FormLabel>
                 {imagePreview ? (
-                  <Box position="relative" borderRadius="12px" overflow="hidden" borderWidth="1px" borderColor={inputBorder}>
+                  <Box position="relative" borderRadius="10px" overflow="hidden" borderWidth="1px" borderColor={inputBorder}>
                     <Image src={imagePreview} alt="Preview" maxH="200px" w="full" objectFit="cover" />
-                    <Button position="absolute" top={2} right={2} size="xs" colorScheme="red" borderRadius="full" onClick={removeImage}>
+                    <Button position="absolute" top={2} right={2} size="xs" colorScheme="red" borderRadius="full" aria-label="Remove image" onClick={removeImage}>
                       <FiX />
                     </Button>
                   </Box>
                 ) : (
-                  <Center borderWidth="2px" borderStyle="dashed" borderColor={inputBorder} borderRadius="12px" py={8} cursor="pointer" _hover={{ borderColor: 'brand.400' }} transition="all 0.2s" onClick={() => document.getElementById('req-img-upload').click()}>
-                    <VStack spacing={2}>
-                      <Icon as={FiUpload} w={6} h={6} color={mutedColor} />
-                      <Text fontSize="sm" color={mutedColor}>Click to upload</Text>
+                  <Center borderWidth="1.5px" borderStyle="dashed" borderColor={inputBorder} borderRadius="10px" py={7} cursor="pointer" _hover={{ borderColor: accentColor }} transition="all 0.16s" onClick={() => document.getElementById('req-img-upload').click()}>
+                    <VStack spacing={1.5}>
+                      <Icon as={FiUpload} w={5} h={5} color={mutedColor} />
+                      <Text fontSize="sm" color={mutedColor}>Click to upload reference photo</Text>
                     </VStack>
                   </Center>
                 )}
                 <Input id="req-img-upload" type="file" accept="image/*" onChange={handleImageSelect} display="none" />
               </FormControl>
 
-              <Button type="submit" colorScheme="brand" w="full" h="48px" borderRadius="12px" fontWeight="700" isLoading={isSubmitting} loadingText="Submitting...">
+              <Button type="submit" variant="solid" w="full" h="44px" borderRadius="8px" fontWeight="700" isLoading={isSubmitting} loadingText="Submitting...">
                 Submit Request
               </Button>
             </VStack>

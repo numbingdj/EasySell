@@ -38,6 +38,7 @@ import {
 } from '../services/paymentApi';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload';
 import SeoHead from '../components/SeoHead';
+import CheckoutStepper from '../components/checkout/CheckoutStepper';
 import {
   formatCurrency,
   getOrderPaymentFlags,
@@ -68,8 +69,9 @@ const OrderPaymentPage = () => {
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
   const cardBg = useColorModeValue('#FFFFFF', '#191C21');
   const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
-  const textColor = useColorModeValue('gray.800', 'white');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const accentColor = useColorModeValue('accent.600', 'accent.400');
 
   const {
     paymentOrderId,
@@ -346,15 +348,16 @@ const OrderPaymentPage = () => {
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 10 }}>
       <SeoHead title="Complete Payment" siteName="EasySell" noindex />
-      <Container maxW="container.md">
+      <Container maxW="container.md" px={{ base: 4, md: 6 }}>
+        <CheckoutStepper activeStep={3} />
         <VStack spacing={5} align="stretch">
-          <Box p={6} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={cardBg} boxShadow="card">
+          <Box p={6} borderWidth="1px" borderColor={borderColor} borderRadius="12px" bg={cardBg} boxShadow="card">
             <HStack justify="space-between" align="start" flexWrap="wrap" spacing={4}>
               <Box>
                 <Heading fontSize={{ base: 'lg', md: 'xl' }} color={textColor} fontWeight="800" letterSpacing="-0.02em">
                   Complete Payment
                 </Heading>
-                <Text fontSize="sm" color={mutedColor} mt={1}>
+                <Text fontSize="sm" color={mutedColor} mt={1} className="tabular-nums">
                   Order ID: {orderId}
                 </Text>
                 <Text fontSize="xs" color={mutedColor} mt={1}>
@@ -363,11 +366,11 @@ const OrderPaymentPage = () => {
               </Box>
               <HStack spacing={2}>
                 {!paymentOrderId && (
-                  <Button size="sm" colorScheme="brand" onClick={handleRetryPaymentSetup} isLoading={paymentSetupLoading}>
+                  <Button size="sm" variant="solid" onClick={handleRetryPaymentSetup} isLoading={paymentSetupLoading}>
                     Retry Payment Setup
                   </Button>
                 )}
-                <Button size="sm" variant="outline" colorScheme="brand" onClick={() => navigate(`/order-details/${catalogueId}/${orderId}`)}>
+                <Button size="sm" variant="outline" onClick={() => navigate(`/order-details/${catalogueId}/${orderId}`)}>
                   View Order Details
                 </Button>
               </HStack>
@@ -375,7 +378,7 @@ const OrderPaymentPage = () => {
           </Box>
 
           {error && (
-            <Alert status="error" borderRadius="12px">
+            <Alert status="error" borderRadius="10px">
               <AlertIcon />
               <AlertTitle mr={2}>Error</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
@@ -384,14 +387,14 @@ const OrderPaymentPage = () => {
 
           {/* Bucket health warning — show if unhealthy and payment is still PENDING */}
           {!error && paymentOrderId && bucketHealthChecked && !bucketHealthy && effectivePaymentStatus === 'PENDING' && (
-            <Alert status="warning" borderRadius="12px">
+            <Alert status="warning" borderRadius="10px">
               <AlertIcon />
               <Box>
                 <AlertTitle>Payment route needs refresh</AlertTitle>
                 <AlertDescription>
                   The collection account assigned to your order is no longer available. Click below to get a fresh payment route.
                 </AlertDescription>
-                <Button mt={3} size="sm" colorScheme="brand" onClick={handleRetryPaymentSetup} isLoading={paymentSetupLoading}>
+                <Button mt={3} size="sm" variant="solid" onClick={handleRetryPaymentSetup} isLoading={paymentSetupLoading}>
                   Refresh Payment Setup
                 </Button>
               </Box>
@@ -399,7 +402,7 @@ const OrderPaymentPage = () => {
           )}
 
           {!error && !paymentOrderId && (
-            <Alert status={paymentSetupStatus === 'FAILED' ? 'warning' : 'info'} borderRadius="12px">
+            <Alert status={paymentSetupStatus === 'FAILED' ? 'warning' : 'info'} borderRadius="10px">
               <AlertIcon />
               <Box>
                 <AlertTitle>No payment order found</AlertTitle>
@@ -412,11 +415,11 @@ const OrderPaymentPage = () => {
                   </Text>
                 )}
                 <HStack mt={3} spacing={2}>
-                  <Button size="sm" colorScheme="brand" onClick={handleRetryPaymentSetup} isLoading={paymentSetupLoading}>
+                  <Button size="sm" variant="solid" onClick={handleRetryPaymentSetup} isLoading={paymentSetupLoading}>
                     Retry Payment Setup
                   </Button>
                   {paymentSetupRetryable && (
-                    <Badge colorScheme="yellow">Retryable</Badge>
+                    <Badge colorScheme="yellow" borderRadius="6px">Retryable</Badge>
                   )}
                 </HStack>
               </Box>
@@ -424,23 +427,23 @@ const OrderPaymentPage = () => {
           )}
 
           {!error && paymentOrderId && (
-            <Box p={6} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={cardBg} boxShadow="card">
+            <Box p={6} borderWidth="1px" borderColor={borderColor} borderRadius="12px" bg={cardBg} boxShadow="card">
               <VStack align="stretch" spacing={4}>
                 <HStack justify="space-between" align="start">
                   <Box>
                     <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.06em">
                       Payment Tracking
                     </Text>
-                    <Text fontSize="xs" color={mutedColor} mt={1}>
+                    <Text fontSize="xs" color={mutedColor} mt={1} className="tabular-nums">
                       Payment Order ID: {paymentOrderId}
                     </Text>
                   </Box>
-                  <Badge colorScheme={effectivePaymentStatus === 'RECONCILED' ? 'green' : effectivePaymentStatus === 'DISPUTED' ? 'red' : 'blue'}>
+                  <Badge borderRadius="6px" colorScheme={effectivePaymentStatus === 'RECONCILED' ? 'green' : effectivePaymentStatus === 'DISPUTED' ? 'red' : 'blue'}>
                     {effectivePaymentStatus}
                   </Badge>
                 </HStack>
 
-                <Text fontSize="sm" color={textColor}>
+                <Text fontSize="md" fontWeight="700" color={textColor} className="tabular-nums">
                   Payable: {formatCurrency(Number(order?.paymentUniquePayableAmount || order?.totalAmount || 0))}
                 </Text>
 
@@ -451,7 +454,7 @@ const OrderPaymentPage = () => {
                       src={order.paymentQrImageUrl}
                       alt="UPI Payment QR"
                       maxW="260px"
-                      borderRadius="12px"
+                      borderRadius="10px"
                       borderWidth="1px"
                       borderColor={borderColor}
                     />
@@ -459,16 +462,16 @@ const OrderPaymentPage = () => {
                 )}
 
                 {order?.paymentUpiDeepLink && (
-                  <Link href={order.paymentUpiDeepLink} isExternal color="brand.500" fontWeight="600" w="fit-content">
+                  <Link href={order.paymentUpiDeepLink} isExternal color={accentColor} fontWeight="600" w="fit-content">
                     Open UPI App
                   </Link>
                 )}
 
                 <FormControl isRequired>
-                  <FormLabel fontSize="xs" color={mutedColor}>Payment Screenshot (Required)</FormLabel>
+                  <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Payment Screenshot (Required)</FormLabel>
                   {paymentProofPreview ? (
-                    <Box position="relative" borderRadius="12px" overflow="hidden" borderWidth="1px" borderColor={borderColor}>
-                      <Image src={paymentProofPreview} alt="Payment proof" maxW="280px" borderRadius="12px" />
+                    <Box position="relative" w="fit-content" borderRadius="10px" overflow="hidden" borderWidth="1px" borderColor={borderColor}>
+                      <Image src={paymentProofPreview} alt="Payment proof" maxW="280px" />
                       <Button
                         size="xs"
                         colorScheme="red"
@@ -476,6 +479,7 @@ const OrderPaymentPage = () => {
                         position="absolute"
                         top={2}
                         right={2}
+                        aria-label="Remove payment proof"
                         onClick={handleRemovePaymentProof}
                       >
                         <FiX />
@@ -514,7 +518,7 @@ const OrderPaymentPage = () => {
                 </FormControl>
 
                 <HStack spacing={2} flexWrap="wrap">
-                  <Button size="sm" colorScheme="blue" onClick={() => handlePaymentAction('submit')} isDisabled={!canSubmitUtr || paymentProofUploading} isLoading={paymentActionLoading || paymentProofUploading}>
+                  <Button size="sm" variant="solid" onClick={() => handlePaymentAction('submit')} isDisabled={!canSubmitUtr || paymentProofUploading} isLoading={paymentActionLoading || paymentProofUploading}>
                     Submit Payment Proof
                   </Button>
                   <Button size="sm" variant="outline" colorScheme="orange" onClick={() => handlePaymentAction('correct')} isDisabled={!canCorrectUtr} isLoading={paymentActionLoading}>
@@ -530,7 +534,7 @@ const OrderPaymentPage = () => {
 
           {/* Contact Support — shown when payment has progressed beyond PENDING */}
           {paymentInProgress && (
-            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="16px" bg={cardBg} boxShadow="card">
+            <Box p={5} borderWidth="1px" borderColor={borderColor} borderRadius="12px" bg={cardBg} boxShadow="card">
               <HStack spacing={2} mb={3}>
                 <Icon as={FiAlertTriangle} color="orange.400" boxSize={4} />
                 <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.06em">
@@ -544,7 +548,6 @@ const OrderPaymentPage = () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  colorScheme="brand"
                   onClick={() => navigate('/contact')}
                   leftIcon={<Icon as={FiPhone} />}
                 >

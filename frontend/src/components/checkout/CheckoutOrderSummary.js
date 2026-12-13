@@ -56,6 +56,8 @@ const CheckoutOrderSummary = ({
     stepBg,
     stepActiveColor,
     quantityInputBgActive,
+    rewardBannerBg,
+    rewardBannerText,
   } = colors;
 
   return (
@@ -66,20 +68,20 @@ const CheckoutOrderSummary = ({
         p={6}
         borderWidth="1px"
         borderColor={borderColor}
-        borderRadius="20px"
+        borderRadius="12px"
         bg={cardBg}
         boxShadow="card"
         position="sticky"
         top="80px"
       >
         <HStack spacing={3}>
-          <Flex w={8} h={8} bg={stepBg} borderRadius="10px" align="center" justify="center">
+          <Flex w={8} h={8} bg={stepBg} borderRadius="8px" align="center" justify="center">
             <Icon as={FiShoppingBag} color={stepActiveColor} boxSize={4} />
           </Flex>
           <Text fontSize="sm" fontWeight="700" color={textColor} textTransform="uppercase" letterSpacing="0.06em">
             Order Summary
           </Text>
-          <Badge borderRadius="full" colorScheme="brand" ml="auto">{itemCount} items</Badge>
+          <Badge borderRadius="6px" colorScheme="gray" ml="auto" className="tabular-nums">{itemCount} {itemCount === 1 ? 'item' : 'items'}</Badge>
         </HStack>
 
         <Divider borderColor={borderColor} />
@@ -302,10 +304,10 @@ const CheckoutOrderSummary = ({
         )}
 
         {storeConfig?.rewardsEnabled && (
-          <Box bg="green.50" borderRadius="8px" px={4} py={2} mb={1}>
+          <Box bg={rewardBannerBg || 'green.50'} borderRadius="8px" px={4} py={2.5} mb={1}>
             <HStack>
-              <Icon as={FiStar} color="green.500" boxSize={3} />
-              <Text fontSize="xs" color="green.700" fontWeight="600">
+              <Icon as={FiStar} color={rewardBannerText || 'green.500'} boxSize={3.5} />
+              <Text fontSize="xs" color={rewardBannerText || 'green.700'} fontWeight="600" className="tabular-nums">
                 You'll earn ~{Math.floor(displayGrandTotal * (storeConfig.rewardsPointsPerRupee || 1))} points from this order
               </Text>
             </HStack>
@@ -315,14 +317,14 @@ const CheckoutOrderSummary = ({
         <VStack spacing={2} align="stretch">
           <Flex justify="space-between">
             <Text fontSize="sm" color={mutedColor}>Subtotal</Text>
-            <Text fontSize="sm" fontWeight="600" color={textColor}>{formatCurrency(cartSubtotal)}</Text>
+            <Text fontSize="sm" fontWeight="600" color={textColor} className="tabular-nums">{formatCurrency(cartSubtotal)}</Text>
           </Flex>
           {cartTotalTax > 0 && (
             <Flex justify="space-between">
               <HStack spacing={1}>
                 <Text fontSize="sm" color={billingMode === 'withBill' ? mutedColor : 'gray.400'}>Tax</Text>
                 {billingMode === 'withoutBill' && (
-                  <Badge colorScheme="purple" variant="outline" fontSize="0.5em" borderRadius="full">Excl.</Badge>
+                  <Badge colorScheme="gray" variant="outline" fontSize="0.65rem" borderRadius="6px">Excl.</Badge>
                 )}
               </HStack>
               <Text
@@ -330,6 +332,7 @@ const CheckoutOrderSummary = ({
                 fontWeight="600"
                 color={billingMode === 'withBill' ? textColor : 'gray.400'}
                 textDecoration={billingMode === 'withoutBill' ? 'line-through' : 'none'}
+                className="tabular-nums"
               >
                 {formatCurrency(cartTotalTax)}
               </Text>
@@ -340,7 +343,7 @@ const CheckoutOrderSummary = ({
               <HStack spacing={1}>
                 <Text fontSize="sm" color="green.600">Reward Discount</Text>
               </HStack>
-              <Text fontSize="sm" fontWeight="600" color="green.600">-{formatCurrency(rewardDiscount)}</Text>
+              <Text fontSize="sm" fontWeight="600" color="green.600" className="tabular-nums">-{formatCurrency(rewardDiscount)}</Text>
             </Flex>
           )}
 
@@ -348,7 +351,7 @@ const CheckoutOrderSummary = ({
 
           <Flex justify="space-between" align="center" pt={1}>
             <Text fontSize="md" fontWeight="700" color={textColor}>Total</Text>
-            <Text fontSize="xl" fontWeight="800" color={priceColor}>
+            <Text fontSize="xl" fontWeight="800" color={priceColor} className="tabular-nums">
               {formatCurrency(displayGrandTotal)}
             </Text>
           </Flex>

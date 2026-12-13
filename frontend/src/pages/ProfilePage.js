@@ -14,17 +14,19 @@ import SeoHead from '../components/SeoHead';
 const MotionBox = motion(Box);
 
 const InfoItem = ({ icon, label, value }) => {
-    const bg = useColorModeValue('gray.50', 'whiteAlpha.50');
-    const iconBg = useColorModeValue('brand.50', 'whiteAlpha.100');
-    const textColor = useColorModeValue('gray.800', 'white');
+    const bg = useColorModeValue('#F8FAFC', '#222731');
+    const iconBg = useColorModeValue('#EFF6FF', 'rgba(59, 130, 246, 0.14)');
+    const iconColor = useColorModeValue('accent.600', 'accent.400');
+    const textColor = useColorModeValue('#111827', '#F3F4F6');
+    const labelColor = useColorModeValue('#6B7280', '#9CA3AF');
 
     return (
-        <HStack align="center" spacing={3} p={3.5} rounded="12px" bg={bg}>
-            <Flex align="center" justify="center" boxSize={9} rounded="10px" bg={iconBg} color="brand.500">
+        <HStack align="center" spacing={3} p={3.5} rounded="10px" bg={bg}>
+            <Flex align="center" justify="center" boxSize={9} rounded="8px" bg={iconBg} color={iconColor} flexShrink={0}>
                 <Icon as={icon} boxSize={4} />
             </Flex>
             <VStack align="start" spacing={0}>
-                <Text fontSize="xs" fontWeight="600" color="gray.400" textTransform="uppercase" letterSpacing="0.06em">{label}</Text>
+                <Text fontSize="xs" fontWeight="600" color={labelColor} textTransform="uppercase" letterSpacing="0.06em">{label}</Text>
                 <Text fontSize="sm" fontWeight="500" color={textColor}>{value || 'Not provided'}</Text>
             </VStack>
         </HStack>
@@ -50,9 +52,11 @@ const ProfilePage = () => {
     const pageBg = useColorModeValue('#F6F8FA', '#12151B');
     const cardBg = useColorModeValue('#FFFFFF', '#191C21');
     const cardBorder = useColorModeValue('#DCE2EA', '#2A303C');
-    const textColor = useColorModeValue('gray.800', 'white');
-    const mutedColor = useColorModeValue('gray.500', 'gray.400');
-    const inputBorder = useColorModeValue('gray.200', 'whiteAlpha.200');
+    const textColor = useColorModeValue('#111827', '#F3F4F6');
+    const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+    const accentColor = useColorModeValue('accent.600', 'accent.400');
+    const inputBorder = useColorModeValue('#DCE2EA', '#2A303C');
+    const logoutHoverBg = useColorModeValue('#FEF2F2', 'rgba(239, 68, 68, 0.14)');
 
     const validate = () => {
         let tempErrors = {};
@@ -113,20 +117,20 @@ const ProfilePage = () => {
     if (!currentUser) return null;
 
     const getStatusBadge = (status) => {
-        if (isPublicStore) return <Badge colorScheme="blue" borderRadius="full" px={3} py={1} fontSize="xs"><HStack spacing={1}><Icon as={FiUser} boxSize={3} /><Text>Shopper</Text></HStack></Badge>;
+        if (isPublicStore) return <Badge colorScheme="blue" borderRadius="6px" px={2.5} py={0.5} fontSize="xs"><HStack spacing={1}><Icon as={FiUser} boxSize={3} /><Text>Shopper</Text></HStack></Badge>;
         switch (status) {
-            case 'approved': return <Badge colorScheme="green" borderRadius="full" px={3} py={1} fontSize="xs"><HStack spacing={1}><Icon as={FiCheckCircle} boxSize={3} /><Text>Verified</Text></HStack></Badge>;
-            case 'pending': return <Badge colorScheme="orange" borderRadius="full" px={3} py={1} fontSize="xs"><HStack spacing={1}><Icon as={FiClock} boxSize={3} /><Text>Pending</Text></HStack></Badge>;
-            case 'rejected': return <Badge colorScheme="red" borderRadius="full" px={3} py={1} fontSize="xs"><HStack spacing={1}><Icon as={FiAlertCircle} boxSize={3} /><Text>Rejected</Text></HStack></Badge>;
-            default: return <Badge colorScheme="gray" borderRadius="full" px={3} py={1} fontSize="xs">Guest</Badge>;
+            case 'approved': return <Badge colorScheme="green" borderRadius="6px" px={2.5} py={0.5} fontSize="xs"><HStack spacing={1}><Icon as={FiCheckCircle} boxSize={3} /><Text>Verified</Text></HStack></Badge>;
+            case 'pending': return <Badge colorScheme="orange" borderRadius="6px" px={2.5} py={0.5} fontSize="xs"><HStack spacing={1}><Icon as={FiClock} boxSize={3} /><Text>Pending</Text></HStack></Badge>;
+            case 'rejected': return <Badge colorScheme="red" borderRadius="6px" px={2.5} py={0.5} fontSize="xs"><HStack spacing={1}><Icon as={FiAlertCircle} boxSize={3} /><Text>Rejected</Text></HStack></Badge>;
+            default: return <Badge colorScheme="gray" borderRadius="6px" px={2.5} py={0.5} fontSize="xs">Guest</Badge>;
         }
     };
 
     return (
         <Box minH="90vh" bg={pageBg} py={{ base: 6, md: 10 }}>
             <SeoHead title="Your Profile" siteName="EasySell" noindex />
-            <Container maxW="container.lg">
-                <MotionBox initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+            <Container maxW="container.lg" px={{ base: 4, md: 6 }}>
+                <MotionBox initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
                     <Flex direction={{ base: 'column', md: 'row' }} gap={6}>
 
                         {/* Left: Identity Card */}
@@ -134,33 +138,29 @@ const ProfilePage = () => {
                             <VStack
                                 bg={cardBg}
                                 p={6}
-                                borderRadius="20px"
+                                borderRadius="12px"
                                 borderWidth="1px"
                                 borderColor={cardBorder}
+                                borderTopWidth="3px"
+                                borderTopColor={accentColor}
                                 boxShadow="card"
                                 spacing={5}
                                 textAlign="center"
-                                position="relative"
-                                overflow="hidden"
                             >
-                                {/* Header gradient */}
-                                <Box position="absolute" top={0} left={0} w="full" h="80px" bgGradient="linear(to-r, brand.500, accent.500)" />
-
-                                <Box position="relative" mt={8}>
+                                <Box position="relative" mt={2}>
                                     <Avatar
                                         size="xl"
                                         src={currentUser.photoURL}
                                         name={currentUser.displayName || currentUser.email}
-                                        borderWidth="3px"
-                                        borderColor={cardBg}
-                                        boxShadow="lg"
+                                        borderWidth="2px"
+                                        borderColor={cardBorder}
                                     />
                                     {userData?.status === 'approved' && (
-                                        <Box position="absolute" bottom={1} right={1} bg="green.400" boxSize={5} rounded="full" borderWidth="2px" borderColor={cardBg} />
+                                        <Box position="absolute" bottom={1} right={1} bg="green.400" boxSize={4} rounded="full" borderWidth="2px" borderColor={cardBg} />
                                     )}
                                 </Box>
 
-                                <VStack spacing={0}>
+                                <VStack spacing={0.5}>
                                     <Heading size="md" color={textColor} fontWeight="800">{currentUser.displayName || 'User'}</Heading>
                                     <Text color={mutedColor} fontSize="xs">{currentUser.email}</Text>
                                 </VStack>
@@ -169,9 +169,9 @@ const ProfilePage = () => {
 
                                 <Divider borderColor={cardBorder} />
 
-                                <VStack spacing={0}>
-                                    <Text fontSize="xs" color="gray.400" fontWeight="600" textTransform="uppercase" letterSpacing="0.06em">Member Since</Text>
-                                    <Text fontWeight="600" fontSize="sm" color={textColor}>
+                                <VStack spacing={0.5}>
+                                    <Text fontSize="xs" color={mutedColor} fontWeight="600" textTransform="uppercase" letterSpacing="0.06em">Member Since</Text>
+                                    <Text fontWeight="600" fontSize="sm" color={textColor} className="tabular-nums">
                                         {currentUser.metadata?.creationTime ? new Date(currentUser.metadata.creationTime).toLocaleDateString(undefined, { year: 'numeric', month: 'long' }) : 'Recently'}
                                     </Text>
                                 </VStack>
@@ -179,12 +179,11 @@ const ProfilePage = () => {
                                 <VStack w="full" spacing={2}>
                                     <Button
                                         w="full"
-                                        variant={isEditing ? "ghost" : "solid"}
-                                        colorScheme={isEditing ? "gray" : "brand"}
+                                        variant={isEditing ? "outline" : "solid"}
                                         leftIcon={<Icon as={isEditing ? FiX : FiEdit2} />}
                                         onClick={handleEditToggle}
-                                        borderRadius="12px"
-                                        h="42px"
+                                        borderRadius="8px"
+                                        h="40px"
                                         fontSize="sm"
                                     >
                                         {isEditing ? "Cancel" : "Edit Profile"}
@@ -198,8 +197,8 @@ const ProfilePage = () => {
                                             onClick={handleSave}
                                             isLoading={isSubmitting}
                                             loadingText="Saving..."
-                                            borderRadius="12px"
-                                            h="42px"
+                                            borderRadius="8px"
+                                            h="40px"
                                             fontSize="sm"
                                         >
                                             Save Changes
@@ -212,10 +211,10 @@ const ProfilePage = () => {
                                         color="red.400"
                                         leftIcon={<Icon as={FiLogOut} />}
                                         onClick={handleLogout}
-                                        borderRadius="12px"
-                                        h="42px"
+                                        borderRadius="8px"
+                                        h="40px"
                                         fontSize="sm"
-                                        _hover={{ bg: 'red.50', color: 'red.600' }}
+                                        _hover={{ bg: logoutHoverBg, color: 'red.500' }}
                                     >
                                         Logout
                                     </Button>
@@ -226,8 +225,8 @@ const ProfilePage = () => {
                         {/* Right: Details */}
                         <Box flex="2">
                             <VStack spacing={4} align="stretch">
-                                <Box bg={cardBg} p={6} borderRadius="16px" borderWidth="1px" borderColor={cardBorder} boxShadow="card">
-                                    <Text fontSize="xs" fontWeight="700" color="brand.500" textTransform="uppercase" letterSpacing="0.1em" mb={4}>
+                                <Box bg={cardBg} p={6} borderRadius="12px" borderWidth="1px" borderColor={cardBorder} boxShadow="card">
+                                    <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.08em" mb={4}>
                                         Personal Information
                                     </Text>
                                     <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3}>
@@ -235,16 +234,16 @@ const ProfilePage = () => {
                                             <>
                                                 <FormControl isInvalid={errors.name}>
                                                     <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Full Name</FormLabel>
-                                                    <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} borderRadius="12px" borderColor={inputBorder} h="42px" _focus={{ borderColor: 'brand.400', boxShadow: '0 0 0 1px var(--chakra-colors-brand-400)' }} />
+                                                    <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} borderRadius="8px" borderColor={inputBorder} h="42px" />
                                                     <FormErrorMessage fontSize="xs">{errors.name}</FormErrorMessage>
                                                 </FormControl>
                                                 <FormControl>
                                                     <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Email (Read Only)</FormLabel>
-                                                    <Input value={userData?.email || currentUser.email} isReadOnly borderRadius="12px" h="42px" opacity={0.6} />
+                                                    <Input value={userData?.email || currentUser.email} isReadOnly borderRadius="8px" h="42px" opacity={0.6} />
                                                 </FormControl>
                                                 <FormControl isInvalid={errors.phone}>
                                                     <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>Phone Number</FormLabel>
-                                                    <Input value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} borderRadius="12px" type="tel" borderColor={inputBorder} h="42px" _focus={{ borderColor: 'brand.400', boxShadow: '0 0 0 1px var(--chakra-colors-brand-400)' }} />
+                                                    <Input value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} borderRadius="8px" type="tel" borderColor={inputBorder} h="42px" />
                                                     <FormErrorMessage fontSize="xs">{errors.phone}</FormErrorMessage>
                                                 </FormControl>
                                             </>
@@ -258,8 +257,8 @@ const ProfilePage = () => {
                                     </SimpleGrid>
                                 </Box>
 
-                                <Box bg={cardBg} p={6} borderRadius="16px" borderWidth="1px" borderColor={cardBorder} boxShadow="card">
-                                    <Text fontSize="xs" fontWeight="700" color="brand.500" textTransform="uppercase" letterSpacing="0.1em" mb={4}>
+                                <Box bg={cardBg} p={6} borderRadius="12px" borderWidth="1px" borderColor={cardBorder} boxShadow="card">
+                                    <Text fontSize="xs" fontWeight="700" color={mutedColor} textTransform="uppercase" letterSpacing="0.08em" mb={4}>
                                         Business Details
                                     </Text>
                                     {isEditing ? (
@@ -267,7 +266,7 @@ const ProfilePage = () => {
                                             <FormLabel fontSize="xs" fontWeight="600" color={mutedColor}>
                                                 {isPublicStore ? "GSTIN / PAN (Optional)" : "GSTIN / PAN Number"}
                                             </FormLabel>
-                                            <Input value={formData.gstPan} onChange={(e) => setFormData({ ...formData, gstPan: e.target.value.toUpperCase() })} borderRadius="12px" placeholder="Enter GSTIN or PAN" borderColor={inputBorder} h="42px" _focus={{ borderColor: 'brand.400', boxShadow: '0 0 0 1px var(--chakra-colors-brand-400)' }} />
+                                            <Input value={formData.gstPan} onChange={(e) => setFormData({ ...formData, gstPan: e.target.value.toUpperCase() })} borderRadius="8px" placeholder="Enter GSTIN or PAN" borderColor={inputBorder} h="42px" />
                                             <FormErrorMessage fontSize="xs">{errors.gstPan}</FormErrorMessage>
                                         </FormControl>
                                     ) : (

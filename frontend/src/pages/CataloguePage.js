@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { doc, getDoc, collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -12,6 +12,7 @@ import {
   VStack,
   HStack,
   Input,
+  Select,
   useToast,
   Flex,
   Icon,
@@ -26,6 +27,7 @@ import { FiArrowLeft, FiLock, FiSearch } from 'react-icons/fi';
 import ProductCard from '../components/ProductCard';
 import { useAuth } from '../context/AuthContext';
 import { canViewStorePricing, isStorePublic } from '../utils/storeAccess';
+import { getAvailableSortOptions, sortCatalogueProducts } from '../utils/catalogueSort';
 import SeoHead from '../components/SeoHead';
 import { buildCatalogueJsonLd } from '../utils/seo';
 
@@ -40,6 +42,7 @@ const CataloguePage = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('featured');
 
   const isPublicStore = isStorePublic(storeConfig);
   const hasAccess = canViewStorePricing({
@@ -108,11 +111,18 @@ const CataloguePage = () => {
     fetchData();
   }, [catalogueId, toast]);
 
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch = product.title?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = categoryFilter === 'All' || product.category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  });
+  const sortOptions = useMemo(() => getAvailableSortOptions(hasAccess), [hasAccess]);
+  const activeSortBy = !hasAccess && sortBy.startsWith('price-') ? 'featured' : sortBy;
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const matched = products.filter((product) => {
+      const matchesSearch = !q || product.title?.toLowerCase().includes(q) || product.sku?.toLowerCase().includes(q);
+      const matchesCategory = categoryFilter === 'All' || product.category === categoryFilter;
+      return matchesSearch && matchesCategory;
+    });
+    return sortCatalogueProducts(matched, activeSortBy, hasAccess);
+  }, [products, searchQuery, categoryFilter, activeSortBy, hasAccess]);
 
   const categories = ['All', ...new Set(products.map((p) => p.category).filter(Boolean))];
 
@@ -257,22 +267,45 @@ const CataloguePage = () => {
           direction={{ base: 'column', md: 'row' }}
           justify="space-between"
           align={{ base: 'stretch', md: 'center' }}
-          gap={4}
+          gap={3}
         >
-          <InputGroup maxW={{ base: 'full', md: '360px' }}>
-            <InputLeftElement pointerEvents="none" h="full">
-              <Icon as={FiSearch} color={descColor} />
-            </InputLeftElement>
-            <Input
-              placeholder="Search items in this collection"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+          <Flex gap={3} direction={{ base: 'column', sm: 'row' }} flex={{ md: '1' }} maxW={{ md: '560px' }}>
+            <InputGroup flex="1">
+              <InputLeftElement pointerEvents="none" h="full">
+                <Icon as={FiSearch} color={descColor} />
+              </InputLeftElement>
+              <Input
+                aria-label="Search products in collection"
+                placeholder="Search by item name or SKU"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                bg={surfaceBg}
+                borderColor={borderColor}
+                borderRadius="8px"
+                h="40px"
+                fontSize="sm"
+              />
+            </InputGroup>
+
+            <Select
+              aria-label="Sort products"
+              value={activeSortBy}
+              onChange={(e) => setSortBy(e.target.value)}
               bg={surfaceBg}
               borderColor={borderColor}
-              h="42px"
+              borderRadius="8px"
+              h="40px"
               fontSize="sm"
-            />
-          </InputGroup>
+              w={{ base: 'full', sm: '190px' }}
+              flexShrink={0}
+            >
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </Flex>
 
           {categories.length > 1 && (
             <Flex
@@ -291,9 +324,9 @@ const CataloguePage = () => {
                   <Button
                     key={cat}
                     onClick={() => setCategoryFilter(cat)}
-                    borderRadius="full"
+                    borderRadius="8px"
                     size="sm"
-                    px={4}
+                    px={3.5}
                     h="34px"
                     bg={active ? chipActiveBg : surfaceBg}
                     color={active ? chipActiveColor : descColor}

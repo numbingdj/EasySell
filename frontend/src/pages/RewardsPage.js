@@ -24,8 +24,11 @@ const RewardsPage = () => {
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
   const cardBg = useColorModeValue('#FFFFFF', '#191C21');
   const cardBorder = useColorModeValue('#DCE2EA', '#2A303C');
-  const textColor = useColorModeValue('gray.800', 'whiteAlpha.900');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
+  const mutedBg = useColorModeValue('#EEF2F6', '#222731');
+  const accentSoftBg = useColorModeValue('#EFF6FF', 'rgba(59, 130, 246, 0.14)');
+  const accentColor = useColorModeValue('accent.600', 'accent.400');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
 
   useEffect(() => {
     const fetchRewards = async () => {
@@ -176,39 +179,64 @@ const RewardsPage = () => {
         description={`Earn and redeem loyalty rewards on purchases from ${storeTitle}.`}
         canonicalPath="/rewards"
       />
-      <Container maxW="container.md">
+      <Container maxW="container.md" px={{ base: 4, md: 6 }}>
         <Button variant="ghost" leftIcon={<FiArrowLeft />} mb={4} onClick={() => navigate(-1)} color={mutedColor} _hover={{ color: textColor }}>
           Back
         </Button>
 
         {/* Points Balance Header */}
-        <Box bgGradient="linear(to-br, var(--store-accent), var(--store-primary))" borderRadius="16px" p={{ base: 4, md: 8 }} mb={4} color="white" textAlign="center">
-          <Icon as={FiStar} w={8} h={8} mb={3} />
-          <Text fontSize="sm" opacity={0.8} textTransform="uppercase" letterSpacing="0.1em" fontWeight="700">Your Points</Text>
-          <Heading size="2xl" mt={1}>{currentUser ? points.toLocaleString() : '—'}</Heading>
-          {currentUser && (
-            <HStack justify="center" mt={3} spacing={4}>
-              <Badge bg="whiteAlpha.200" color="white" px={3} py={1} borderRadius="full" fontSize="xs">
-                <Icon as={FiTrendingUp} mr={1} /> {totalEarned} earned all time
-              </Badge>
-            </HStack>
-          )}
-
-          {!currentUser && (
-            <VStack mt={3} spacing={3} align="center">
-              <Text fontSize="sm" opacity={0.85}>Sign in to start earning points and redeem rewards</Text>
-              <HStack>
-                <Button size="sm" colorScheme="brand" onClick={() => navigate('/login')}>Sign in to redeem</Button>
-                <Button size="sm" variant="outline" onClick={() => navigate('/signup')}>Create account</Button>
+        <Box
+          bg={cardBg}
+          borderWidth="1px"
+          borderColor={cardBorder}
+          borderRadius="12px"
+          boxShadow="card"
+          p={{ base: 6, md: 8 }}
+          mb={6}
+        >
+          <Flex
+            direction={{ base: 'column', sm: 'row' }}
+            justify="space-between"
+            align={{ base: 'flex-start', sm: 'center' }}
+            gap={4}
+          >
+            <Box>
+              <HStack spacing={2.5} mb={2}>
+                <Center boxSize={8} borderRadius="8px" bg={accentSoftBg} color={accentColor}>
+                  <Icon as={FiStar} boxSize={4} />
+                </Center>
+                <Text fontSize="xs" color={mutedColor} textTransform="uppercase" letterSpacing="0.08em" fontWeight="700">
+                  Points Balance
+                </Text>
               </HStack>
-            </VStack>
-          )}
-          <Text mt={3} fontSize="xs" opacity={0.6}>Earn {ppr} point{ppr !== 1 ? 's' : ''} per ₹1 spent</Text>
+              <Heading size={{ base: 'xl', md: '2xl' }} color={textColor} className="tabular-nums">
+                {currentUser ? `${points.toLocaleString()} pts` : '0 pts'}
+              </Heading>
+              <Text mt={1.5} fontSize="xs" color={mutedColor} className="tabular-nums">
+                Earn {ppr} point{ppr !== 1 ? 's' : ''} per ₹1 spent
+              </Text>
+            </Box>
+
+            {currentUser ? (
+              <Badge bg={mutedBg} color={textColor} px={3} py={1.5} borderRadius="8px" fontSize="xs" fontWeight="600" className="tabular-nums">
+                <Icon as={FiTrendingUp} mr={1.5} />
+                {totalEarned.toLocaleString()} earned all time
+              </Badge>
+            ) : (
+              <VStack spacing={2.5} align={{ base: 'flex-start', sm: 'flex-end' }}>
+                <Text fontSize="xs" color={mutedColor}>Sign in to earn points and claim rewards</Text>
+                <HStack spacing={2}>
+                  <Button size="sm" variant="solid" onClick={() => navigate('/login')}>Sign in</Button>
+                  <Button size="sm" variant="outline" onClick={() => navigate('/signup')}>Create account</Button>
+                </HStack>
+              </VStack>
+            )}
+          </Flex>
         </Box>
 
         {loading ? (
           <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
-            {[1, 2, 3].map(i => <Skeleton key={i} h="120px" borderRadius="16px" />)}
+            {[1, 2, 3].map(i => <Skeleton key={i} h="140px" borderRadius="12px" />)}
           </SimpleGrid>
         ) : (
           <>
@@ -229,15 +257,18 @@ const RewardsPage = () => {
                         key={item.id}
                         bg={cardBg}
                         borderWidth="1px"
-                        borderColor={canAfford ? 'purple.200' : cardBorder}
-                        borderRadius="16px"
+                        borderColor={canAfford ? accentColor : cardBorder}
+                        borderRadius="12px"
+                        boxShadow="card"
                         p={5}
-                        transition="all 0.2s"
-                        _hover={{ transform: 'translateY(-2px)', shadow: 'md' }}
+                        transition="border-color 0.16s ease, box-shadow 0.16s ease"
+                        _hover={{ boxShadow: 'cardHover' }}
                       >
-                        <Flex justify="space-between" align="start" mb={2}>
-                          <Text fontSize="2xl">🎁</Text>
-                          <Badge colorScheme={canAfford ? 'purple' : 'gray'} borderRadius="full" px={3}>
+                        <Flex justify="space-between" align="center" mb={3}>
+                          <Center boxSize={9} borderRadius="8px" bg={canAfford ? accentSoftBg : mutedBg} color={canAfford ? accentColor : mutedColor}>
+                            <Icon as={FiGift} boxSize={4} />
+                          </Center>
+                          <Badge colorScheme={canAfford ? 'blue' : 'gray'} borderRadius="6px" px={2.5} py={0.5} className="tabular-nums">
                             {item.pointsCost} pts
                           </Badge>
                         </Flex>
@@ -245,33 +276,34 @@ const RewardsPage = () => {
                         {item.description && (
                           <Text fontSize="xs" color={mutedColor} mt={1}>{item.description}</Text>
                         )}
-                        <Badge mt={2} colorScheme={
-                          item.type === 'percent_off' ? 'green' :
-                          item.type === 'flat_off' ? 'blue' :
-                          item.type === 'free_shipping' ? 'orange' : 'purple'
-                        } variant="subtle" fontSize="xs">
-                          {item.type === 'percent_off' ? `${item.value}% Off` :
-                           item.type === 'flat_off' ? `₹${item.value} Off` :
-                           item.type === 'free_shipping' ? 'Free Shipping' : 'Custom Reward'}
-                        </Badge>
-                        {!canAfford && (
-                          <Text fontSize="xs" color="orange.400" mt={2}>Need {(item.pointsCost || 0) - points} more points</Text>
-                        )}
-                        {isCustom && claimStatus && (
-                          <Badge mt={2} colorScheme={
-                            claimStatus === 'approved' ? 'green' :
-                            claimStatus === 'fulfilled' ? 'blue' :
-                            claimStatus === 'rejected' ? 'red' :
-                            claimStatus === 'cancelled' ? 'gray' : 'orange'
-                          } variant="subtle" fontSize="xs">
-                            Status: {claimStatus}
+                        <HStack spacing={2} mt={2.5} flexWrap="wrap">
+                          <Badge colorScheme={
+                            item.type === 'percent_off' ? 'green' :
+                            item.type === 'flat_off' ? 'blue' :
+                            item.type === 'free_shipping' ? 'orange' : 'purple'
+                          } variant="subtle" fontSize="xs" borderRadius="6px">
+                            {item.type === 'percent_off' ? `${item.value}% Off` :
+                             item.type === 'flat_off' ? `₹${item.value} Off` :
+                             item.type === 'free_shipping' ? 'Free Shipping' : 'Custom Reward'}
                           </Badge>
+                          {isCustom && claimStatus && (
+                            <Badge colorScheme={
+                              claimStatus === 'approved' ? 'green' :
+                              claimStatus === 'fulfilled' ? 'blue' :
+                              claimStatus === 'rejected' ? 'red' :
+                              claimStatus === 'cancelled' ? 'gray' : 'orange'
+                            } variant="subtle" fontSize="xs" borderRadius="6px">
+                              Status: {claimStatus}
+                            </Badge>
+                          )}
+                        </HStack>
+                        {!canAfford && (
+                          <Text fontSize="xs" color="orange.400" mt={2} className="tabular-nums">Need {(item.pointsCost || 0) - points} more points</Text>
                         )}
                         <Button
-                          mt={3}
+                          mt={3.5}
                           size="sm"
                           w="full"
-                          colorScheme={item.type === 'custom' ? 'purple' : 'brand'}
                           variant={canAfford ? 'solid' : 'outline'}
                           isDisabled={!canAfford || customClaimLocked}
                           isLoading={submittingRewardId === item.id}
@@ -303,7 +335,7 @@ const RewardsPage = () => {
 
             {/* Transaction History */}
             {transactions.length > 0 && (
-              <Box bg={cardBg} borderWidth="1px" borderColor={cardBorder} borderRadius="16px" p={5}>
+              <Box bg={cardBg} borderWidth="1px" borderColor={cardBorder} borderRadius="12px" boxShadow="card" p={5}>
                 <Heading size="sm" color={textColor} mb={4}>Points History</Heading>
                 <Table size="sm" variant="simple">
                   <Thead>
@@ -316,7 +348,7 @@ const RewardsPage = () => {
                   <Tbody>
                     {transactions.slice(-10).reverse().map((tx, i) => (
                       <Tr key={i}>
-                        <Td fontSize="xs" color={mutedColor}>
+                        <Td fontSize="xs" color={mutedColor} className="tabular-nums">
                           {tx.date?.toDate ? tx.date.toDate().toLocaleDateString() : 'N/A'}
                         </Td>
                         <Td>
@@ -324,11 +356,12 @@ const RewardsPage = () => {
                             colorScheme={tx.type === 'earn' || tx.type === 'refund_on_cancel' ? 'green' : 'red'}
                             variant="subtle"
                             fontSize="xs"
+                            borderRadius="6px"
                           >
                             {tx.type === 'earn' ? 'Earned' : tx.type === 'refund_on_cancel' ? 'Refunded' : 'Redeemed'}
                           </Badge>
                         </Td>
-                        <Td isNumeric fontWeight="600" color={tx.type === 'earn' || tx.type === 'refund_on_cancel' ? 'green.500' : 'red.500'}>
+                        <Td isNumeric fontWeight="600" className="tabular-nums" color={tx.type === 'earn' || tx.type === 'refund_on_cancel' ? 'green.500' : 'red.500'}>
                           {tx.type === 'earn' || tx.type === 'refund_on_cancel' ? '+' : ''}{tx.amount}
                         </Td>
                       </Tr>

@@ -21,7 +21,7 @@ import {
   runTransaction,
 } from 'firebase/firestore';
 import { auth, googleProvider, db } from '../firebase';
-import { Spinner, Center } from '@chakra-ui/react';
+import SpinnerComponent from '../components/Spinner';
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
 import { resolveStoreContext } from '../utils/storeResolver';
@@ -458,11 +458,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   if (loading || !storeConfigLoaded) {
-    return (
-      <Center height="100vh">
-        <Spinner size="xl" color="teal.500" />
-      </Center>
-    );
+    return <SpinnerComponent message="Loading storefront..." />;
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

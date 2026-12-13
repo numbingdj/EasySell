@@ -21,6 +21,7 @@ import {
   HStack,
   useColorModeValue,
   Flex,
+  IconButton,
   InputGroup,
   InputLeftElement,
   InputRightElement,
@@ -30,8 +31,9 @@ import {
 } from '@chakra-ui/react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
-import { FiUser, FiSmartphone, FiFileText, FiAlertCircle, FiCheckCircle, FiBriefcase, FiCamera, FiX } from 'react-icons/fi';
+import { FiUser, FiSmartphone, FiFileText, FiAlertCircle, FiCheckCircle, FiBriefcase, FiCamera, FiX, FiEye, FiEyeOff } from 'react-icons/fi';
 import SeoHead from '../components/SeoHead';
+import StoreLogoBadge from '../components/StoreLogoBadge';
 
 const PageWrapper = ({ children }) => {
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
@@ -50,9 +52,9 @@ const PageWrapper = ({ children }) => {
         bg={cardBg}
         borderWidth="1px"
         borderColor={cardBorder}
-        borderRadius="16px"
+        borderRadius="12px"
         boxShadow="card"
-        p={{ base: 6, md: 9 }}
+        p={{ base: 6, md: 8 }}
         w="full"
         maxW="440px"
       >
@@ -74,6 +76,7 @@ const LoginPage = () => {
     userData,
     signOut,
     storeConfig,
+    storeConfigLoaded,
     effectiveStoreHandle,
   } = useAuth();
   const navigate = useNavigate();
@@ -83,6 +86,7 @@ const LoginPage = () => {
   const [viewState, setViewState] = useState('login');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSignup, setIsSignup] = useState(location.pathname === '/signup');
+  const [showPassword, setShowPassword] = useState(false);
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authUser, setAuthUser] = useState(null);
@@ -95,6 +99,7 @@ const LoginPage = () => {
 
   const textColor = useColorModeValue('#111827', '#F3F4F6');
   const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const accentColor = useColorModeValue('accent.600', 'accent.400');
   const successColor = 'green.500';
   const errorColor = 'red.500';
   const inputBorder = useColorModeValue('#DCE2EA', '#2A303C');
@@ -104,6 +109,8 @@ const LoginPage = () => {
   const dividerColor = useColorModeValue('#DCE2EA', '#2A303C');
   const uploadHoverBg = useColorModeValue('#F8FAFC', 'whiteAlpha.50');
   const brandTitle = storeConfig?.businessName || storeConfig?.storeName || effectiveStoreHandle || 'EasySell';
+  const storeLogo = storeConfig?.logoUrl || storeConfig?.profileImageUrl || null;
+  const isStorefront = !!effectiveStoreHandle;
 
   useEffect(() => {
     if (currentUser) {
@@ -513,33 +520,75 @@ const LoginPage = () => {
   return (
     <PageWrapper>
       <VStack spacing={5}>
-        <Box textAlign="left" w="full">
-          <Heading size="lg" color={textColor} fontWeight="800">
-            {isSignup ? 'Create account' : `Sign in to ${brandTitle}`}
-          </Heading>
-          <Text fontSize="sm" color={mutedColor} mt={1}>
-            {isPublicStore
-              ? 'Access your orders, saved addresses, and rewards.'
-              : 'Private catalog: sign in with an approved buyer account to view pricing.'}
-          </Text>
-        </Box>
+        <VStack spacing={3} align="start" w="full">
+          <HStack spacing={2.5}>
+            <StoreLogoBadge
+              isStorefront={isStorefront}
+              storeLogo={storeLogo}
+              storeLabel={brandTitle}
+              storeConfigLoaded={storeConfigLoaded}
+              boxSize="28px"
+              borderColor={inputBorder}
+            />
+            <Text fontSize="sm" fontWeight="700" color={textColor}>
+              {brandTitle}
+            </Text>
+          </HStack>
+
+          <Box textAlign="left" w="full">
+            <Heading size="lg" color={textColor} fontWeight="800">
+              {isSignup ? 'Create account' : 'Welcome back'}
+            </Heading>
+            <Text fontSize="sm" color={mutedColor} mt={1}>
+              {isPublicStore
+                ? 'Access your orders, saved addresses, and rewards.'
+                : 'Private catalog: sign in with an approved buyer account to view pricing.'}
+            </Text>
+          </Box>
+        </VStack>
 
         <form onSubmit={handleEmailAuth} style={{ width: '100%' }}>
           <VStack spacing={3.5}>
             <FormControl>
               <FormLabel fontSize="xs" fontWeight="600" color={mutedColor} mb={1}>Email</FormLabel>
-              <Input type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} h="42px" />
+              <Input
+                type="email"
+                placeholder="you@company.com"
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+                borderColor={inputBorder}
+                h="42px"
+              />
             </FormControl>
             <FormControl>
               <Flex justify="space-between" align="center" mb={1}>
                 <FormLabel fontSize="xs" fontWeight="600" color={mutedColor} mb={0}>Password</FormLabel>
                 {!isSignup && (
-                  <Button variant="link" color="accent.600" size="xs" onClick={handleForgotPassword}>
+                  <Button variant="link" color={accentColor} size="xs" onClick={handleForgotPassword}>
                     Forgot password?
                   </Button>
                 )}
               </Flex>
-              <Input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} h="42px" />
+              <InputGroup>
+                <Input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  borderColor={inputBorder}
+                  h="42px"
+                  pr="40px"
+                />
+                <InputRightElement h="42px">
+                  <IconButton
+                    variant="ghost"
+                    size="xs"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    icon={<Icon as={showPassword ? FiEyeOff : FiEye} boxSize={4} color={mutedColor} />}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  />
+                </InputRightElement>
+              </InputGroup>
             </FormControl>
             <Button type="submit" variant="solid" w="full" h="44px" mt={1} isLoading={isSubmitting}>
               {isSignup ? 'Create account' : 'Sign in'}

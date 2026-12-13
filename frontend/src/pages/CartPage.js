@@ -29,6 +29,7 @@ import SpinnerComponent from "../components/Spinner";
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import SeoHead from '../components/SeoHead';
+import CheckoutStepper from '../components/checkout/CheckoutStepper';
 import { PRODUCT_FALLBACK_IMAGE } from '../utils/mediaFallback';
 import { formatCurrency } from '../utils/orderPaymentHelpers';
 import { formatRewardLabel, getRewardSavings } from '../utils/rewardDiscount';
@@ -56,17 +57,18 @@ const CartPage = () => {
   // Theme
   const pageBg = useColorModeValue('#F6F8FA', '#12151B');
   const cardBg = useColorModeValue('#FFFFFF', '#191C21');
-  const textColor = useColorModeValue('gray.800', 'white');
-  const mutedColor = useColorModeValue('gray.500', 'gray.400');
-  const borderColor = useColorModeValue('gray.100', 'whiteAlpha.100');
-  const inputBorder = useColorModeValue('gray.200', 'whiteAlpha.200');
-  const hoverBg = useColorModeValue('gray.50', 'whiteAlpha.100');
-  const priceColor = useColorModeValue('brand.600', 'brand.300');
-  const stepBg = useColorModeValue('brand.50', 'whiteAlpha.100');
-  const stepActiveColor = useColorModeValue('brand.600', 'brand.300');
-  const emptyIconBg = useColorModeValue('gray.100', 'whiteAlpha.100');
-  const imageBg = useColorModeValue('gray.50', '#0D0D12');
+  const textColor = useColorModeValue('#111827', '#F3F4F6');
+  const mutedColor = useColorModeValue('#4B5563', '#9CA3AF');
+  const borderColor = useColorModeValue('#DCE2EA', '#2A303C');
+  const inputBorder = useColorModeValue('#DCE2EA', '#2A303C');
+  const hoverBg = useColorModeValue('#F8FAFC', '#222731');
+  const priceColor = useColorModeValue('#111827', '#F9FAFB');
+  const stepBg = useColorModeValue('#EFF6FF', 'rgba(59, 130, 246, 0.14)');
+  const stepActiveColor = useColorModeValue('accent.600', 'accent.400');
+  const emptyIconBg = useColorModeValue('#EEF2F6', '#222731');
+  const imageBg = useColorModeValue('#F1F5F9', '#14171D');
   const quantityInputBgActive = useColorModeValue('blackAlpha.50', 'whiteAlpha.100');
+  const trashHoverBg = useColorModeValue('#FEF2F2', 'rgba(239, 68, 68, 0.14)');
 
   const displayGrandTotal = billingMode === "withBill" ? cartGrandTotal : cartSubtotal;
   const currentPoints = buyerPoints?.points || 0;
@@ -148,14 +150,14 @@ const CartPage = () => {
       <Box bg={pageBg} minH="80vh">
         <SeoHead title="Shopping Cart" siteName="EasySell" noindex />
         <Container maxW="container.md" py={20} centerContent>
-          <VStack spacing={6} p={10} bg={cardBg} borderRadius="20px" borderWidth="1px" borderColor={borderColor} boxShadow="card">
-            <Flex w={20} h={20} bg={emptyIconBg} borderRadius="full" align="center" justify="center">
-              <Icon as={FiShoppingCart} boxSize={10} color="gray.400" />
+          <VStack spacing={5} p={{ base: 8, md: 10 }} bg={cardBg} borderRadius="12px" borderWidth="1px" borderColor={borderColor} boxShadow="card" textAlign="center">
+            <Flex w={16} h={16} bg={emptyIconBg} borderRadius="12px" align="center" justify="center">
+              <Icon as={FiShoppingCart} boxSize={8} color={mutedColor} />
             </Flex>
-            <Heading size="lg" color={textColor}>Your Cart is Empty</Heading>
-            <Text color={mutedColor}>Looks like you haven't added anything yet.</Text>
-            <Button colorScheme="brand" size="lg" as={RouterLink} to="/" px={8} borderRadius="full">
-              Start Shopping
+            <Heading size="lg" color={textColor}>Your cart is empty</Heading>
+            <Text color={mutedColor} fontSize="sm">Add items from the catalog to build an order.</Text>
+            <Button variant="solid" size="md" as={RouterLink} to="/" px={7}>
+              Browse catalog
             </Button>
           </VStack>
         </Container>
@@ -166,16 +168,17 @@ const CartPage = () => {
   return (
     <Box bg={pageBg} minH="100vh" py={{ base: 6, md: 10 }}>
       <SeoHead title="Shopping Cart" siteName="EasySell" noindex />
-      <Container maxW="container.xl">
-        <Flex justify="space-between" align="center" mb={8}>
+      <Container maxW="container.xl" px={{ base: 4, md: 6 }}>
+        <CheckoutStepper activeStep={1} />
+        <Flex justify="space-between" align="center" mb={6}>
           <HStack spacing={3} align="baseline">
             <Heading fontSize={{ base: 'xl', md: '2xl' }} color={textColor} fontWeight="800" letterSpacing="-0.02em">
               Shopping Cart
             </Heading>
-            <Text fontSize="md" color={mutedColor} fontWeight="500">({itemCount} items)</Text>
+            <Text fontSize="sm" color={mutedColor} fontWeight="600" className="tabular-nums">({itemCount} {itemCount === 1 ? 'item' : 'items'})</Text>
           </HStack>
-          <Button variant="ghost" color={mutedColor} size="sm" onClick={clearCart} _hover={{ color: 'red.500' }}>
-            Clear All
+          <Button variant="ghost" color={mutedColor} size="sm" onClick={clearCart} _hover={{ color: 'red.500', bg: trashHoverBg }}>
+            Clear cart
           </Button>
         </Flex>
 
@@ -193,16 +196,16 @@ const CartPage = () => {
                     key={item.cartId}
                     p={{ base: 4, md: 5 }}
                     borderWidth="1px"
-                    borderRadius="16px"
+                    borderRadius="12px"
                     bg={cardBg}
                     borderColor={borderColor}
                     boxShadow="card"
-                    transition="all 0.2s"
-                    _hover={{ borderColor: 'brand.200' }}
+                    transition="border-color 0.16s ease"
+                    _hover={{ borderColor: stepActiveColor }}
                   >
                     <Flex direction={{ base: "column", sm: "row" }} gap={4}>
                       {/* Image */}
-                      <Box borderRadius="12px" overflow="hidden" w={{ base: "full", sm: "100px" }} h={{ base: "200px", sm: "100px" }} bg={imageBg} flexShrink={0}>
+                      <Box borderRadius="8px" overflow="hidden" w={{ base: "full", sm: "100px" }} h={{ base: "180px", sm: "100px" }} bg={imageBg} borderWidth="1px" borderColor={borderColor} flexShrink={0}>
                         <Image
                           src={item.imageUrl}
                           alt={item.title}
@@ -245,10 +248,10 @@ const CartPage = () => {
 
                           {/* Line Total */}
                           <VStack align="end" spacing={0}>
-                            <Text fontWeight="800" fontSize="lg" color={priceColor}>
+                            <Text fontWeight="800" fontSize="lg" color={priceColor} className="tabular-nums">
                               {formatCurrency(lineTotal)}
                             </Text>
-                            <Text fontSize="xs" color={mutedColor}>×{item.quantity}</Text>
+                            <Text fontSize="xs" color={mutedColor} className="tabular-nums">×{item.quantity}</Text>
                           </VStack>
                         </Flex>
 
@@ -258,7 +261,7 @@ const CartPage = () => {
                             spacing={0}
                             borderWidth="1px"
                             borderColor={borderColor}
-                            borderRadius="10px"
+                            borderRadius="8px"
                             overflow="hidden"
                           >
                             <IconButton
@@ -340,8 +343,8 @@ const CartPage = () => {
                             variant="ghost"
                             color="red.400"
                             size="sm"
-                            aria-label="Remove"
-                            _hover={{ bg: 'red.50', color: 'red.600' }}
+                            aria-label="Remove item"
+                            _hover={{ bg: trashHoverBg, color: 'red.500' }}
                             onClick={() => handleRemove(item.cartId, item.title)}
                           />
                         </Flex>
@@ -359,7 +362,7 @@ const CartPage = () => {
               p={6}
               borderWidth="1px"
               borderColor={borderColor}
-              borderRadius="20px"
+              borderRadius="12px"
               bg={cardBg}
               spacing={5}
               align="stretch"
@@ -381,22 +384,22 @@ const CartPage = () => {
                   <Stack direction="column" spacing={2}>
                     <Radio
                       value="withBill"
-                      colorScheme="brand"
+                      colorScheme="blue"
                       size="sm"
                     >
                       <HStack spacing={2}>
                         <Text fontSize="sm" color={textColor} fontWeight="500">With Bill</Text>
-                        <Badge colorScheme="green" fontSize="0.6em" borderRadius="full">Tax Incl.</Badge>
+                        <Badge colorScheme="green" fontSize="0.65rem" borderRadius="6px">Tax Incl.</Badge>
                       </HStack>
                     </Radio>
                     <Radio
                       value="withoutBill"
-                      colorScheme="brand"
+                      colorScheme="blue"
                       size="sm"
                     >
                       <HStack spacing={2}>
                         <Text fontSize="sm" color={textColor} fontWeight="500">Without Bill</Text>
-                        <Badge colorScheme="purple" fontSize="0.6em" borderRadius="full">Tax Excl.</Badge>
+                        <Badge colorScheme="gray" fontSize="0.65rem" borderRadius="6px">Tax Excl.</Badge>
                       </HStack>
                     </Radio>
                   </Stack>
@@ -410,13 +413,13 @@ const CartPage = () => {
               {/* Totals */}
               <VStack spacing={2.5} align="stretch">
                 {rewardsEnabled && (
-                  <Box bg={cardBg} borderWidth="1px" borderColor={borderColor} borderRadius="12px" p={4}>
+                  <Box bg={cardBg} borderWidth="1px" borderColor={borderColor} borderRadius="10px" p={4}>
                     <HStack justify="space-between" mb={1.5}>
                       <HStack spacing={2}>
                         <Icon as={FiGift} color={stepActiveColor} />
                         <Text fontSize="sm" fontWeight="700" color={textColor}>Rewards & Discounts</Text>
                       </HStack>
-                      <Badge colorScheme="gray" borderRadius="full" fontSize="xs" px={2.5} py={1}>{currentPoints} pts</Badge>
+                      <Badge colorScheme="gray" borderRadius="6px" fontSize="xs" px={2} py={0.5} className="tabular-nums">{currentPoints} pts</Badge>
                     </HStack>
                     <Text fontSize="xs" color={mutedColor} mb={3}>Choose one reward to apply</Text>
                     {rewardsLoading && (
@@ -425,7 +428,7 @@ const CartPage = () => {
                     {!rewardsLoading && availableRewards.length === 0 && (
                       <VStack align="stretch" spacing={2}>
                         <Text fontSize="xs" color={mutedColor}>No discount rewards are currently available.</Text>
-                        <Button size="sm" variant="outline" colorScheme="brand" onClick={() => navigate('/rewards')}>Browse Rewards</Button>
+                        <Button size="sm" variant="outline" onClick={() => navigate('/rewards')}>Browse Rewards</Button>
                       </VStack>
                     )}
                     <VStack align="stretch" spacing={2}>
@@ -433,7 +436,7 @@ const CartPage = () => {
                         size="sm"
                         variant="outline"
                         colorScheme="gray"
-                        borderRadius="10px"
+                        borderRadius="8px"
                         onClick={clearRedeemReward}
                       >
                         Do Not Use Reward Points
@@ -446,7 +449,7 @@ const CartPage = () => {
                           <Box
                             key={reward.id}
                             p={2.5}
-                            borderRadius="10px"
+                            borderRadius="8px"
                             borderWidth="1px"
                             bg={isSelected ? stepBg : 'transparent'}
                             borderColor={isSelected ? stepActiveColor : inputBorder}
@@ -488,14 +491,14 @@ const CartPage = () => {
 
                 <Flex justify="space-between">
                   <Text fontSize="sm" color={mutedColor}>Subtotal</Text>
-                  <Text fontSize="sm" fontWeight="600" color={textColor}>{formatCurrency(cartSubtotal)}</Text>
+                  <Text fontSize="sm" fontWeight="600" color={textColor} className="tabular-nums">{formatCurrency(cartSubtotal)}</Text>
                 </Flex>
                 {rewardDiscountPreview > 0 && (
                   <Flex justify="space-between">
                     <HStack spacing={1}>
                       <Text fontSize="sm" color="green.600">Reward Discount</Text>
                     </HStack>
-                    <Text fontSize="sm" fontWeight="600" color="green.600">-{formatCurrency(rewardDiscountPreview)}</Text>
+                    <Text fontSize="sm" fontWeight="600" color="green.600" className="tabular-nums">-{formatCurrency(rewardDiscountPreview)}</Text>
                   </Flex>
                 )}
                 {cartTotalTax > 0 && (
@@ -503,7 +506,7 @@ const CartPage = () => {
                   <HStack spacing={1}>
                     <Text fontSize="sm" color={billingMode === "withBill" ? mutedColor : "gray.400"}>Tax</Text>
                     {billingMode === "withoutBill" && (
-                      <Badge colorScheme="purple" variant="outline" fontSize="0.5em" borderRadius="full">Excl.</Badge>
+                      <Badge colorScheme="gray" variant="outline" fontSize="0.65rem" borderRadius="6px">Excl.</Badge>
                     )}
                   </HStack>
                   <Text
@@ -511,6 +514,7 @@ const CartPage = () => {
                     fontWeight="600"
                     color={billingMode === "withBill" ? textColor : "gray.400"}
                     textDecoration={billingMode === "withoutBill" ? "line-through" : "none"}
+                    className="tabular-nums"
                   >
                     {formatCurrency(cartTotalTax)}
                   </Text>
@@ -521,22 +525,22 @@ const CartPage = () => {
 
                 <Flex justify="space-between" align="center" pt={1}>
                   <Text fontSize="md" fontWeight="700" color={textColor}>Total</Text>
-                  <Text fontSize="xl" fontWeight="800" color={priceColor}>
+                  <Text fontSize="xl" fontWeight="800" color={priceColor} className="tabular-nums">
                     {formatCurrency(Math.max(0, displayGrandTotal - rewardDiscountPreview))}
                   </Text>
                 </Flex>
               </VStack>
 
               <Button
-                colorScheme="brand"
+                variant="solid"
                 size="lg"
                 w="full"
-                borderRadius="12px"
+                borderRadius="8px"
                 rightIcon={<FiArrowRight />}
                 onClick={handleCheckout}
                 fontWeight="700"
-                h="48px"
-                variant="solid"
+                h="46px"
+                className="tabular-nums"
               >
                 Checkout · {formatCurrency(Math.max(0, displayGrandTotal - rewardDiscountPreview))}
               </Button>
