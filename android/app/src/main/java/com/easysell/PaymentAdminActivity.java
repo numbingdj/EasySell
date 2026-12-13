@@ -660,27 +660,33 @@ public class PaymentAdminActivity extends AppCompatActivity implements PaymentAd
         boolean reviewActive = currentMode == QueueMode.REVIEW;
         boolean historyActive = currentMode == QueueMode.HISTORY;
 
-        int stroke1dp = Math.round(getResources().getDisplayMetrics().density);
-        int stroke2dp = stroke1dp * 2;
+        float density = getResources().getDisplayMetrics().density;
+        int stroke1dp = Math.round(density);
+        int stroke15dp = Math.max(stroke1dp + 1, Math.round(1.5f * density));
         int outlineVariant = ContextCompat.getColor(this, R.color.md_theme_outlineVariant);
+        int primary = ContextCompat.getColor(this, R.color.md_theme_primary);
+        int primaryContainer = ContextCompat.getColor(this, R.color.md_theme_primaryContainer);
+        int onPrimaryContainer = ContextCompat.getColor(this, R.color.md_theme_onPrimaryContainer);
+        int surfaceLowest = ContextCompat.getColor(this, R.color.md_theme_surfaceContainerLowest);
+        int onSurfaceVariant = ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant);
 
-        binding.chipPendingCard.setStrokeWidth(pendingActive ? stroke2dp : stroke1dp);
-        binding.chipPendingCard.setStrokeColor(pendingActive
-                ? ContextCompat.getColor(this, R.color.md_theme_warning)
-                : outlineVariant);
-        binding.chipPendingCard.setAlpha((allFull || pendingActive) ? 1f : 0.72f);
+        binding.chipPendingCard.setCardBackgroundColor(pendingActive ? primaryContainer : surfaceLowest);
+        binding.chipPendingCard.setStrokeWidth(pendingActive ? stroke15dp : stroke1dp);
+        binding.chipPendingCard.setStrokeColor(pendingActive ? primary : outlineVariant);
+        binding.textChipPendingCount.setTextColor(pendingActive ? onPrimaryContainer : onSurfaceVariant);
+        binding.chipPendingCard.setAlpha((allFull || pendingActive) ? 1f : 0.85f);
 
-        binding.chipReviewCard.setStrokeWidth(reviewActive ? stroke2dp : stroke1dp);
-        binding.chipReviewCard.setStrokeColor(reviewActive
-                ? ContextCompat.getColor(this, R.color.md_theme_info)
-                : outlineVariant);
-        binding.chipReviewCard.setAlpha((allFull || reviewActive) ? 1f : 0.72f);
+        binding.chipReviewCard.setCardBackgroundColor(reviewActive ? primaryContainer : surfaceLowest);
+        binding.chipReviewCard.setStrokeWidth(reviewActive ? stroke15dp : stroke1dp);
+        binding.chipReviewCard.setStrokeColor(reviewActive ? primary : outlineVariant);
+        binding.textChipReviewCount.setTextColor(reviewActive ? onPrimaryContainer : onSurfaceVariant);
+        binding.chipReviewCard.setAlpha((allFull || reviewActive) ? 1f : 0.85f);
 
-        binding.chipHistoryCard.setStrokeWidth(historyActive ? stroke2dp : stroke1dp);
-        binding.chipHistoryCard.setStrokeColor(historyActive
-                ? ContextCompat.getColor(this, R.color.md_theme_tertiary)
-                : outlineVariant);
-        binding.chipHistoryCard.setAlpha((allFull || historyActive) ? 1f : 0.72f);
+        binding.chipHistoryCard.setCardBackgroundColor(historyActive ? primaryContainer : surfaceLowest);
+        binding.chipHistoryCard.setStrokeWidth(historyActive ? stroke15dp : stroke1dp);
+        binding.chipHistoryCard.setStrokeColor(historyActive ? primary : outlineVariant);
+        binding.textChipHistoryCount.setTextColor(historyActive ? onPrimaryContainer : onSurfaceVariant);
+        binding.chipHistoryCard.setAlpha((allFull || historyActive) ? 1f : 0.85f);
     }
 
     private void updateRealtimeCounterChips() {

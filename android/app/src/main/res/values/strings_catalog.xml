@@ -27,6 +27,10 @@
     <string name="catalog_your_products">Products</string>
     <string name="catalog_manage_inventory">Manage pricing, stock, and buyer visibility</string>
     <string name="catalog_cd_toggle_view">Toggle compact or card product view</string>
+    <string name="catalog_search_products_hint">Search products by name or SKU…</string>
+    <string name="catalog_cd_clear_search">Clear product search</string>
+    <string name="catalog_empty_search_title">No matching products</string>
+    <string name="catalog_empty_search_subtitle">Try another keyword or clear the search filter.</string>
     <string name="catalog_no_products">No products yet</string>
     <string name="catalog_no_products_subtitle">Add your first item with photos and pricing to start sharing this catalogue.</string>
     <string name="catalog_add_first_product">Add First Product</string>
@@ -206,4 +210,6 @@
     <string name="product_detail_no_video_app">No app found to play this video</string>
     <string name="product_media_error_url">Image URL not found</string>
     <string name="product_media_tap_hint">Pinch to zoom, double-tap to reset</string>
+    <string name="product_live_price_preview_with_tax">Buyer pays ₹%1$s (incl. %2$s%% tax)</string>
+    <string name="product_live_price_preview_base">Buyer pays ₹%1$s (no tax)</string>
 </resources>

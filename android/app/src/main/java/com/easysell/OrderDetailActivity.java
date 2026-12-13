@@ -875,6 +875,11 @@ public class OrderDetailActivity extends AppCompatActivity {
         binding.timelineDot3.setBackgroundResource(stage >= OrderPresentationHelper.STAGE_SHIPPED ? R.drawable.bg_step_active : R.drawable.bg_step_inactive);
         binding.timelineDot4.setBackgroundResource(stage >= OrderPresentationHelper.STAGE_DELIVERED ? R.drawable.bg_step_active : R.drawable.bg_step_inactive);
 
+        binding.timelineDot1.setImageResource(stage >= OrderPresentationHelper.STAGE_PLACED ? R.drawable.ic_check : 0);
+        binding.timelineDot2.setImageResource(stage >= OrderPresentationHelper.STAGE_PROCESSING ? R.drawable.ic_check : 0);
+        binding.timelineDot3.setImageResource(stage >= OrderPresentationHelper.STAGE_SHIPPED ? R.drawable.ic_check : 0);
+        binding.timelineDot4.setImageResource(stage >= OrderPresentationHelper.STAGE_DELIVERED ? R.drawable.ic_check : 0);
+
         binding.timelineLabel1.setTextColor(stage >= OrderPresentationHelper.STAGE_PLACED ? primary : muted);
         binding.timelineLabel2.setTextColor(stage >= OrderPresentationHelper.STAGE_PROCESSING ? primary : muted);
         binding.timelineLabel3.setTextColor(stage >= OrderPresentationHelper.STAGE_SHIPPED ? primary : muted);

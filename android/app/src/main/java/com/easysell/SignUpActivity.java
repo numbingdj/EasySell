@@ -33,8 +33,8 @@ public class SignUpActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
-        EdgeToEdgeHelper.enableBrandHeader(this);
         binding = ActivitySignUpBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 

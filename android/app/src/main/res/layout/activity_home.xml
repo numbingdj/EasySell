@@ -1,215 +1,247 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/home_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical"
     tools:context=".HomeActivity">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/app_bar"
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        app:elevation="0dp"
-        app:liftOnScroll="false">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <LinearLayout
-            android:id="@+id/header_container"
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/app_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/header_gradient"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/spacing_lg"
-            android:paddingTop="@dimen/spacing_md"
-            android:paddingBottom="@dimen/spacing_lg">
+            android:background="?attr/colorSurfaceContainerLowest"
+            app:elevation="0dp"
+            app:liftOnScroll="false">
 
             <LinearLayout
+                android:id="@+id/header_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:minHeight="56dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/profile_icon"
-                    android:layout_width="@dimen/touch_target_min"
-                    android:layout_height="@dimen/touch_target_min"
-                    android:background="@drawable/icon_button_bg"
-                    android:clickable="true"
-                    android:contentDescription="@string/home_cd_profile"
-                    android:focusable="true"
-                    android:foreground="?attr/selectableItemBackgroundBorderless"
-                    android:padding="12dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_person"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.EasySell.Circle"
-                    app:tint="?attr/colorBrandHeaderOnSurface" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/spacing_md"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/home_greeting_hello"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorBrandHeaderOnSurfaceMuted" />
-
-                    <TextView
-                        android:id="@+id/profile_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="@string/home_default_seller_name"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                        android:textColor="?attr/colorBrandHeaderOnSurface" />
-
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/preview_icon"
-                    style="@style/ButtonIcon"
-                    android:layout_width="@dimen/touch_target_min"
-                    android:layout_height="@dimen/touch_target_min"
-                    android:contentDescription="@string/home_cd_preview_store"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    app:backgroundTint="@color/header_icon_bg"
-                    app:cornerRadius="@dimen/radius_full"
-                    app:icon="@drawable/ic_visibility"
-                    app:iconSize="@dimen/icon_md"
-                    app:iconTint="?attr/colorBrandHeaderOnSurface" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/more_actions_button"
-                    style="@style/ButtonIcon"
-                    android:layout_width="@dimen/touch_target_min"
-                    android:layout_height="@dimen/touch_target_min"
-                    android:layout_marginStart="@dimen/spacing_sm"
-                    android:contentDescription="@string/home_cd_more_actions"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    app:backgroundTint="@color/header_icon_bg"
-                    app:cornerRadius="@dimen/radius_full"
-                    app:icon="@drawable/ic_more_vert"
-                    app:iconSize="@dimen/icon_md"
-                    app:iconTint="?attr/colorBrandHeaderOnSurface" />
-
-            </LinearLayout>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/search_bar_card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md"
-                android:minHeight="@dimen/search_bar_height"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
-                app:cardCornerRadius="@dimen/search_bar_radius"
-                app:cardElevation="0dp"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="@dimen/card_stroke_width">
+                android:background="?attr/colorSurfaceContainerLowest"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/spacing_lg"
+                android:paddingTop="@dimen/spacing_md"
+                android:paddingBottom="@dimen/spacing_md">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:minHeight="@dimen/search_bar_height"
-                    android:orientation="horizontal"
-                    android:paddingStart="@dimen/spacing_lg"
-                    android:paddingEnd="@dimen/spacing_xs">
+                    android:minHeight="52dp"
+                    android:orientation="horizontal">
 
-                    <ImageView
-                        android:layout_width="@dimen/icon_md"
-                        android:layout_height="@dimen/icon_md"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_search"
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/profile_icon"
+                        android:layout_width="@dimen/touch_target_min"
+                        android:layout_height="@dimen/touch_target_min"
+                        android:background="@drawable/bg_circle_gray"
+                        android:clickable="true"
+                        android:contentDescription="@string/home_cd_profile"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:padding="12dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_person"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.EasySell.Circle"
+                        app:strokeColor="?attr/colorOutlineVariant"
+                        app:strokeWidth="1dp"
                         app:tint="?attr/colorOnSurfaceVariant" />
 
-                    <EditText
-                        android:id="@+id/search_input"
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_sm"
+                        android:layout_marginHorizontal="@dimen/spacing_md"
                         android:layout_weight="1"
-                        android:background="@null"
-                        android:hint="@string/home_search_hint"
-                        android:imeOptions="actionSearch"
-                        android:inputType="text"
-                        android:minHeight="@dimen/touch_target_min"
-                        android:singleLine="true"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textColorHint="?attr/colorOnSurfaceVariant" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_greeting_hello"
+                            android:textAppearance="?attr/textAppearanceLabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/profile_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/home_default_seller_name"
+                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                            android:textColor="?attr/colorOnSurface" />
+
+                    </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/clear_search_button"
+                        android:id="@+id/preview_icon"
                         style="@style/ButtonIcon"
                         android:layout_width="@dimen/touch_target_min"
                         android:layout_height="@dimen/touch_target_min"
-                        android:contentDescription="@string/home_cd_clear_search"
+                        android:contentDescription="@string/home_cd_preview_store"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        android:visibility="gone"
-                        app:icon="@drawable/ic_close"
+                        app:backgroundTint="?attr/colorSurfaceContainerLow"
+                        app:cornerRadius="@dimen/radius_full"
+                        app:icon="@drawable/ic_visibility"
                         app:iconSize="@dimen/icon_md"
-                        app:iconTint="?attr/colorOnSurfaceVariant" />
+                        app:iconTint="?attr/colorOnSurface" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/filter_icon"
+                        android:id="@+id/more_actions_button"
                         style="@style/ButtonIcon"
                         android:layout_width="@dimen/touch_target_min"
                         android:layout_height="@dimen/touch_target_min"
-                        android:contentDescription="@string/home_cd_sort_filter"
+                        android:layout_marginStart="@dimen/spacing_sm"
+                        android:contentDescription="@string/home_cd_more_actions"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        app:icon="@drawable/ic_tune"
+                        app:backgroundTint="?attr/colorSurfaceContainerLow"
+                        app:cornerRadius="@dimen/radius_full"
+                        app:icon="@drawable/ic_more_vert"
                         app:iconSize="@dimen/icon_md"
-                        app:iconTint="?attr/colorPrimary" />
+                        app:iconTint="?attr/colorOnSurface" />
 
                 </LinearLayout>
 
-            </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/search_bar_card"
+                    style="@style/CardOutlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_md"
+                    android:minHeight="@dimen/search_bar_height"
+                    app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                    app:cardCornerRadius="@dimen/search_bar_radius">
 
-        </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/search_bar_height"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/spacing_lg"
+                        android:paddingEnd="@dimen/spacing_xs">
 
-    </com.google.android.material.appbar.AppBarLayout>
+                        <ImageView
+                            android:layout_width="@dimen/icon_md"
+                            android:layout_height="@dimen/icon_md"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_search"
+                            app:tint="?attr/colorOnSurfaceVariant" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/swipe_refresh"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+                        <EditText
+                            android:id="@+id/search_input"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_sm"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:hint="@string/home_search_hint"
+                            android:imeOptions="actionSearch"
+                            android:inputType="text"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:singleLine="true"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textColorHint="?attr/colorOnSurfaceVariant" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/home_recycler_view"
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/clear_search_button"
+                            style="@style/ButtonIcon"
+                            android:layout_width="@dimen/touch_target_min"
+                            android:layout_height="@dimen/touch_target_min"
+                            android:contentDescription="@string/home_cd_clear_search"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:visibility="gone"
+                            app:icon="@drawable/ic_close"
+                            app:iconSize="@dimen/icon_md"
+                            app:iconTint="?attr/colorOnSurfaceVariant" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/filter_icon"
+                            style="@style/ButtonIcon"
+                            android:layout_width="@dimen/touch_target_min"
+                            android:layout_height="@dimen/touch_target_min"
+                            android:contentDescription="@string/home_cd_sort_filter"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            app:icon="@drawable/ic_tune"
+                            app:iconSize="@dimen/icon_md"
+                            app:iconTint="?attr/colorPrimary" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?attr/colorOutlineVariant" />
+
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="96dp"
-            android:scrollbars="vertical"
-            tools:listitem="@layout/item_catalogue" />
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/home_recycler_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="88dp"
+                android:scrollbars="vertical"
+                tools:listitem="@layout/item_catalogue" />
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fab_add_category"
-        android:layout_width="wrap_content"
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/fab_add_category"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="@dimen/spacing_lg"
+            android:contentDescription="@string/home_cd_add_category"
+            android:text="@string/home_new_category"
+            android:textColor="?attr/colorOnPrimary"
+            app:backgroundTint="?attr/colorPrimary"
+            app:icon="@drawable/ic_add"
+            app:iconTint="?attr/colorOnPrimary" />
+
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutlineVariant" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/home_bottom_nav"
+        style="@style/Widget.Material3.BottomNavigationView"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/spacing_xl"
-        android:contentDescription="@string/home_cd_add_category"
-        android:text="@string/home_new_category"
-        android:textColor="?attr/colorOnPrimary"
-        app:backgroundTint="?attr/colorPrimary"
-        app:icon="@drawable/ic_add"
-        app:iconTint="?attr/colorOnPrimary" />
+        app:backgroundTint="?attr/colorSurfaceContainerLowest"
+        app:elevation="0dp"
+        app:itemIconTint="@color/bottom_nav_selector"
+        app:itemRippleColor="@color/md_theme_primaryContainer"
+        app:itemTextColor="@color/bottom_nav_selector"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/home_bottom_nav_menu" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

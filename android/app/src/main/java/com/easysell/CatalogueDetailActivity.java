@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
@@ -24,6 +26,7 @@ import com.google.firebase.firestore.Query;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class CatalogueDetailActivity extends AppCompatActivity implements ProductAdapter.OnProductActionClickListener {
 
@@ -36,6 +39,8 @@ public class CatalogueDetailActivity extends AppCompatActivity implements Produc
     private String storeHandle;
     private ListenerRegistration productListener;
     private SharedPreferences prefs;
+    private final List<Product> allProducts = new ArrayList<>();
+    private String currentProductQuery = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -104,6 +109,34 @@ public class CatalogueDetailActivity extends AppCompatActivity implements Produc
         binding.buttonAddFirstProduct.setOnClickListener(v -> navigateToAddProduct(null));
         binding.btnShareCatalogue.setOnClickListener(v -> shareCatalogue());
         binding.btnPreviewCatalogue.setOnClickListener(v -> previewCatalogue());
+
+        setupSearchFilter();
+    }
+
+    private void setupSearchFilter() {
+        binding.catalogSearchInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                currentProductQuery = s != null ? s.toString().trim() : "";
+                binding.catalogClearSearchButton.setVisibility(
+                        currentProductQuery.isEmpty() ? View.GONE : View.VISIBLE
+                );
+                applyProductFilter();
+            }
+        });
+
+        binding.catalogClearSearchButton.setOnClickListener(v -> {
+            MotionHelper.hapticTap(v);
+            binding.catalogSearchInput.setText("");
+        });
     }
 
     @Override
@@ -154,22 +187,52 @@ public class CatalogueDetailActivity extends AppCompatActivity implements Produc
                 return;
             }
             List<Product> products = value != null ? value.toObjects(Product.class) : new ArrayList<>();
-            adapter.submitProducts(products);
+            allProducts.clear();
+            allProducts.addAll(products);
 
-            boolean isEmpty = products.isEmpty();
-            if (isEmpty) {
-                MotionHelper.crossfade(binding.emptyStateContainer, binding.productsRecyclerView);
-                binding.fabAddProduct.setVisibility(View.GONE);
-            } else {
-                MotionHelper.crossfade(binding.productsRecyclerView, binding.emptyStateContainer);
-                binding.fabAddProduct.setVisibility(View.VISIBLE);
-            }
             if (MotionHelper.areAnimationsEnabled(this)) {
-                MotionHelper.animateIntCount(binding.textTotalProductsCount, products.size());
+                MotionHelper.animateIntCount(binding.textTotalProductsCount, allProducts.size());
             } else {
-                binding.textTotalProductsCount.setText(String.valueOf(products.size()));
+                binding.textTotalProductsCount.setText(String.valueOf(allProducts.size()));
             }
+            binding.catalogSearchCard.setVisibility(allProducts.isEmpty() ? View.GONE : View.VISIBLE);
+            applyProductFilter();
         });
+    }
+
+    private void applyProductFilter() {
+        List<Product> filtered;
+        if (currentProductQuery.isEmpty()) {
+            filtered = new ArrayList<>(allProducts);
+        } else {
+            String queryLower = currentProductQuery.toLowerCase(Locale.ROOT);
+            filtered = new ArrayList<>();
+            for (Product product : allProducts) {
+                String title = product.getTitle() != null ? product.getTitle().toLowerCase(Locale.ROOT) : "";
+                String sku = product.getSku() != null ? product.getSku().toLowerCase(Locale.ROOT) : "";
+                if (title.contains(queryLower) || sku.contains(queryLower)) {
+                    filtered.add(product);
+                }
+            }
+        }
+
+        adapter.submitProducts(filtered);
+
+        if (filtered.isEmpty()) {
+            boolean hasQuery = !currentProductQuery.isEmpty();
+            binding.emptyTitleText.setText(
+                    hasQuery ? R.string.catalog_empty_search_title : R.string.catalog_no_products
+            );
+            binding.emptySubtitleText.setText(
+                    hasQuery ? R.string.catalog_empty_search_subtitle : R.string.catalog_no_products_subtitle
+            );
+            binding.buttonAddFirstProduct.setVisibility(hasQuery ? View.GONE : View.VISIBLE);
+            MotionHelper.crossfade(binding.emptyStateContainer, binding.productsRecyclerView);
+            binding.fabAddProduct.setVisibility(allProducts.isEmpty() ? View.GONE : View.VISIBLE);
+        } else {
+            MotionHelper.crossfade(binding.productsRecyclerView, binding.emptyStateContainer);
+            binding.fabAddProduct.setVisibility(View.VISIBLE);
+        }
     }
 
     private void updateViewToggleIcon(boolean compact) {

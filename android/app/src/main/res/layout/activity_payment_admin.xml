@@ -48,10 +48,11 @@
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="?attr/colorWarningContainer"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
             app:cardCornerRadius="@dimen/radius_lg"
-            app:strokeColor="?attr/colorWarning"
-            app:strokeWidth="2dp">
+            app:strokeColor="?attr/colorPrimary"
+            app:strokeWidth="1.5dp">
 
             <TextView
                 android:id="@+id/textChipPendingCount"
@@ -63,7 +64,7 @@
                 android:paddingHorizontal="@dimen/spacing_sm"
                 android:paddingVertical="@dimen/spacing_sm"
                 android:text="@string/payment_chip_pending_default"
-                android:textColor="@color/md_theme_onWarningContainer"
+                android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold" />
         </com.google.android.material.card.MaterialCardView>
 
@@ -76,7 +77,8 @@
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="?attr/colorInfoContainer"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
             app:cardCornerRadius="@dimen/radius_lg"
             app:strokeColor="?attr/colorOutlineVariant"
             app:strokeWidth="1dp">
@@ -91,7 +93,7 @@
                 android:paddingHorizontal="@dimen/spacing_sm"
                 android:paddingVertical="@dimen/spacing_sm"
                 android:text="@string/payment_chip_review_default"
-                android:textColor="@color/md_theme_onInfoContainer"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textStyle="bold" />
         </com.google.android.material.card.MaterialCardView>
 
@@ -103,7 +105,8 @@
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="?attr/colorTertiaryContainer"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
             app:cardCornerRadius="@dimen/radius_lg"
             app:strokeColor="?attr/colorOutlineVariant"
             app:strokeWidth="1dp">
@@ -118,7 +121,7 @@
                 android:paddingHorizontal="@dimen/spacing_sm"
                 android:paddingVertical="@dimen/spacing_sm"
                 android:text="@string/payment_chip_history_default"
-                android:textColor="@color/md_theme_onTertiaryContainer"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textStyle="bold" />
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
@@ -329,7 +332,11 @@
         style="@style/Widget.Material3.BottomNavigationView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurfaceContainer"
+        app:backgroundTint="?attr/colorSurfaceContainerLowest"
+        app:elevation="0dp"
+        app:itemIconTint="@color/bottom_nav_selector"
+        app:itemRippleColor="@color/md_theme_primaryContainer"
+        app:itemTextColor="@color/bottom_nav_selector"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/payment_admin_bottom_nav" />
 

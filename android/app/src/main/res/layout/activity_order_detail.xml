@@ -134,11 +134,16 @@
                             android:gravity="center"
                             android:orientation="vertical">
 
-                            <View
+                            <ImageView
                                 android:id="@+id/timeline_dot_1"
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:background="@drawable/bg_step_active" />
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:background="@drawable/bg_step_active"
+                                android:importantForAccessibility="no"
+                                android:padding="5dp"
+                                android:scaleType="centerInside"
+                                android:src="@drawable/ic_check"
+                                app:tint="?attr/colorOnPrimary" />
 
                             <TextView
                                 android:id="@+id/timeline_label_1"
@@ -155,7 +160,7 @@
                             android:id="@+id/timeline_line_1"
                             android:layout_width="0dp"
                             android:layout_height="2dp"
-                            android:layout_marginBottom="16dp"
+                            android:layout_marginBottom="18dp"
                             android:layout_weight="0.6"
                             android:background="?attr/colorOutlineVariant" />
 
@@ -166,11 +171,15 @@
                             android:gravity="center"
                             android:orientation="vertical">
 
-                            <View
+                            <ImageView
                                 android:id="@+id/timeline_dot_2"
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:background="@drawable/bg_step_inactive" />
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:background="@drawable/bg_step_inactive"
+                                android:importantForAccessibility="no"
+                                android:padding="5dp"
+                                android:scaleType="centerInside"
+                                app:tint="?attr/colorOnPrimary" />
 
                             <TextView
                                 android:id="@+id/timeline_label_2"
@@ -187,7 +196,7 @@
                             android:id="@+id/timeline_line_2"
                             android:layout_width="0dp"
                             android:layout_height="2dp"
-                            android:layout_marginBottom="16dp"
+                            android:layout_marginBottom="18dp"
                             android:layout_weight="0.6"
                             android:background="?attr/colorOutlineVariant" />
 
@@ -198,11 +207,15 @@
                             android:gravity="center"
                             android:orientation="vertical">
 
-                            <View
+                            <ImageView
                                 android:id="@+id/timeline_dot_3"
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:background="@drawable/bg_step_inactive" />
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:background="@drawable/bg_step_inactive"
+                                android:importantForAccessibility="no"
+                                android:padding="5dp"
+                                android:scaleType="centerInside"
+                                app:tint="?attr/colorOnPrimary" />
 
                             <TextView
                                 android:id="@+id/timeline_label_3"
@@ -219,7 +232,7 @@
                             android:id="@+id/timeline_line_3"
                             android:layout_width="0dp"
                             android:layout_height="2dp"
-                            android:layout_marginBottom="16dp"
+                            android:layout_marginBottom="18dp"
                             android:layout_weight="0.6"
                             android:background="?attr/colorOutlineVariant" />
 
@@ -230,11 +243,15 @@
                             android:gravity="center"
                             android:orientation="vertical">
 
-                            <View
+                            <ImageView
                                 android:id="@+id/timeline_dot_4"
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:background="@drawable/bg_step_inactive" />
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:background="@drawable/bg_step_inactive"
+                                android:importantForAccessibility="no"
+                                android:padding="5dp"
+                                android:scaleType="centerInside"
+                                app:tint="?attr/colorOnPrimary" />
 
                             <TextView
                                 android:id="@+id/timeline_label_4"

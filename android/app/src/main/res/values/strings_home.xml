@@ -95,4 +95,14 @@
     <string name="home_store_handle_missing_payments">Set your Store Link Prefix in Profile first.</string>
     <string name="home_store_handle_missing_preview">Please set your Store Link Prefix in Profile first.</string>
     <string name="home_no_browser_found">No browser app found.</string>
+
+    <!-- Bottom Navigation & Actionable Alerts -->
+    <string name="home_nav_catalog">Catalog</string>
+    <string name="home_nav_orders">Orders</string>
+    <string name="home_nav_payments">Payments</string>
+    <string name="home_nav_store">Store</string>
+    <string name="home_attention_requests_single">1 buyer verification waiting</string>
+    <string name="home_attention_requests_plural">%1$d buyer verifications waiting</string>
+    <string name="home_attention_requests_subtitle">Approve verified buyers to unlock catalog pricing.</string>
+    <string name="home_attention_review">Review</string>
 </resources>

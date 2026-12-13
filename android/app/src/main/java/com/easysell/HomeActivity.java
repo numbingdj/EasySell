@@ -83,6 +83,7 @@ public class HomeActivity extends AppCompatActivity implements
     private boolean isRefreshingProfile = false;
     private boolean isRefreshingOrders = false;
     private boolean isRefreshingCatalogues = false;
+    private boolean isSyncingBottomNav = false;
 
     private final ActivityResultLauncher<String> requestPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
@@ -98,14 +99,12 @@ public class HomeActivity extends AppCompatActivity implements
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdgeHelper.enableBrandHeader(this);
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
         binding = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         EdgeToEdgeHelper.applyTopInsetPadding(binding.headerContainer);
-        EdgeToEdgeHelper.applyBottomInsetPadding(binding.homeRecyclerView);
-        EdgeToEdgeHelper.applyBottomInsetMargin(binding.fabAddCategory);
 
         db = FirebaseFirestore.getInstance();
         catalogViewModel = new ViewModelProvider(this).get(HomeCatalogViewModel.class);
@@ -116,6 +115,7 @@ public class HomeActivity extends AppCompatActivity implements
         setupClickListeners();
         restoreCachedDashboardState();
         setupSearchInput();
+        setupBottomNavigation();
 
         applyCatalogueFilterAndSort();
         handleNotificationIntent(getIntent());
@@ -516,11 +516,57 @@ public class HomeActivity extends AppCompatActivity implements
     private void resetProfileImage() {
         Glide.with(this).clear(binding.profileIcon);
         binding.profileIcon.setImageResource(R.drawable.ic_person);
-        binding.profileIcon.setImageTintList(
-                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.brand_header_on_surface))
+        int fallbackTint = MaterialColors.getColor(
+                binding.profileIcon,
+                com.google.android.material.R.attr.colorOnSurfaceVariant,
+                ContextCompat.getColor(this, R.color.md_theme_onSurfaceVariant)
         );
+        binding.profileIcon.setImageTintList(ColorStateList.valueOf(fallbackTint));
         int paddingPx = Math.round(12 * getResources().getDisplayMetrics().density);
         binding.profileIcon.setPadding(paddingPx, paddingPx, paddingPx, paddingPx);
+    }
+
+    private void setupBottomNavigation() {
+        isSyncingBottomNav = true;
+        binding.homeBottomNav.setSelectedItemId(R.id.nav_catalog);
+        isSyncingBottomNav = false;
+
+        binding.homeBottomNav.setOnItemSelectedListener(item -> {
+            if (isSyncingBottomNav) {
+                return true;
+            }
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_catalog) {
+                binding.homeRecyclerView.smoothScrollToPosition(0);
+                return true;
+            } else if (itemId == R.id.nav_orders) {
+                onOrdersCardClick();
+                return true;
+            } else if (itemId == R.id.nav_payments) {
+                openPaymentAdmin();
+                return true;
+            } else if (itemId == R.id.nav_store) {
+                MotionHelper.startActivityTransition(this, new Intent(HomeActivity.this, ProfileActivity.class));
+                return true;
+            }
+            return false;
+        });
+
+        binding.homeBottomNav.setOnItemReselectedListener(item -> {
+            if (item.getItemId() == R.id.nav_catalog) {
+                binding.homeRecyclerView.smoothScrollToPosition(0);
+            }
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (binding != null && binding.homeBottomNav.getSelectedItemId() != R.id.nav_catalog) {
+            isSyncingBottomNav = true;
+            binding.homeBottomNav.setSelectedItemId(R.id.nav_catalog);
+            isSyncingBottomNav = false;
+        }
     }
 
     @Override

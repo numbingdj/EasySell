@@ -54,8 +54,8 @@ public class SignInActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdgeHelper.enableLight(this);
         super.onCreate(savedInstanceState);
-        EdgeToEdgeHelper.enableBrandHeader(this);
         binding = ActivitySignInBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 

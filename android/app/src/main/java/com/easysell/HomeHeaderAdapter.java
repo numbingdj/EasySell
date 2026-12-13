@@ -140,6 +140,7 @@ public class HomeHeaderAdapter extends RecyclerView.Adapter<HomeHeaderAdapter.He
                     binding.paymentAdminCard,
                     binding.rewardClaimsCard,
                     binding.shareStoreBanner,
+                    binding.attentionBannerCard,
                     binding.copyStoreLinkButton
             );
         }
@@ -172,6 +173,17 @@ public class HomeHeaderAdapter extends RecyclerView.Adapter<HomeHeaderAdapter.He
             int targetBg;
 
             if (isPendingActive) {
+                binding.attentionBannerCard.setVisibility(View.VISIBLE);
+                binding.attentionTitleText.setText(
+                        pendingRequestsCount == 1
+                                ? context.getString(R.string.home_attention_requests_single)
+                                : context.getString(R.string.home_attention_requests_plural, pendingRequestsCount)
+                );
+                binding.attentionBannerCard.setOnClickListener(v -> {
+                    MotionHelper.hapticTap(v);
+                    listener.onRequestsCardClick();
+                });
+
                 targetBg = MaterialColors.getColor(
                         binding.requestsCard,
                         com.google.android.material.R.attr.colorSecondaryContainer,
@@ -193,6 +205,7 @@ public class HomeHeaderAdapter extends RecyclerView.Adapter<HomeHeaderAdapter.He
                 binding.requestsIcon.setImageTintList(ColorStateList.valueOf(onSecondaryContainer));
                 binding.requestsIconContainer.setBackgroundTintList(ColorStateList.valueOf(surfaceLowest));
             } else {
+                binding.attentionBannerCard.setVisibility(View.GONE);
                 targetBg = MaterialColors.getColor(
                         binding.requestsCard,
                         com.google.android.material.R.attr.colorSurfaceContainerLowest,

@@ -28,6 +28,122 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="?attr/colorOutlineVariant" />
+
+        <!-- Sticky Progress Steps Indicator -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurfaceContainerLowest"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/spacing_lg"
+            android:paddingVertical="@dimen/spacing_sm">
+
+            <LinearLayout
+                android:id="@+id/step_nav_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="vertical">
+
+                <View
+                    android:id="@+id/progress_step_1"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_step_active" />
+
+                <TextView
+                    android:id="@+id/progress_label_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xs"
+                    android:text="@string/product_step_essentials"
+                    android:textAppearance="@style/TextAppearance.EasySell.LabelSmall"
+                    android:textColor="?attr/colorPrimary" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/progress_connector_1"
+                android:layout_width="0dp"
+                android:layout_height="2dp"
+                android:layout_marginBottom="@dimen/spacing_md"
+                android:layout_weight="0.45"
+                android:background="?attr/colorOutlineVariant" />
+
+            <LinearLayout
+                android:id="@+id/step_nav_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="vertical">
+
+                <View
+                    android:id="@+id/progress_step_2"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_step_inactive" />
+
+                <TextView
+                    android:id="@+id/progress_label_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xs"
+                    android:text="@string/product_step_media"
+                    android:textAppearance="@style/TextAppearance.EasySell.LabelSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/progress_connector_2"
+                android:layout_width="0dp"
+                android:layout_height="2dp"
+                android:layout_marginBottom="@dimen/spacing_md"
+                android:layout_weight="0.45"
+                android:background="?attr/colorOutlineVariant" />
+
+            <LinearLayout
+                android:id="@+id/step_nav_3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="vertical">
+
+                <View
+                    android:id="@+id/progress_step_3"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_step_inactive" />
+
+                <TextView
+                    android:id="@+id/progress_label_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xs"
+                    android:text="@string/product_step_details"
+                    android:textAppearance="@style/TextAppearance.EasySell.LabelSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -47,119 +163,6 @@
             android:paddingHorizontal="@dimen/spacing_lg"
             android:paddingTop="@dimen/spacing_md"
             android:paddingBottom="@dimen/spacing_2xl">
-
-            <!-- Progress Steps Indicator -->
-            <com.google.android.material.card.MaterialCardView
-                style="@style/CardOutlined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_lg">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:padding="@dimen/spacing_lg">
-
-                    <LinearLayout
-                        android:id="@+id/step_nav_1"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <View
-                            android:id="@+id/progress_step_1"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_step_active" />
-
-                        <TextView
-                            android:id="@+id/progress_label_1"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:text="@string/product_step_essentials"
-                            android:textAppearance="@style/TextAppearance.EasySell.LabelSmall"
-                            android:textColor="?attr/colorPrimary" />
-                    </LinearLayout>
-
-                    <View
-                        android:id="@+id/progress_connector_1"
-                        android:layout_width="0dp"
-                        android:layout_height="2dp"
-                        android:layout_marginBottom="@dimen/spacing_lg"
-                        android:layout_weight="0.45"
-                        android:background="?attr/colorOutlineVariant" />
-
-                    <LinearLayout
-                        android:id="@+id/step_nav_2"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <View
-                            android:id="@+id/progress_step_2"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_step_inactive" />
-
-                        <TextView
-                            android:id="@+id/progress_label_2"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:text="@string/product_step_media"
-                            android:textAppearance="@style/TextAppearance.EasySell.LabelSmall"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-                    </LinearLayout>
-
-                    <View
-                        android:id="@+id/progress_connector_2"
-                        android:layout_width="0dp"
-                        android:layout_height="2dp"
-                        android:layout_marginBottom="@dimen/spacing_lg"
-                        android:layout_weight="0.45"
-                        android:background="?attr/colorOutlineVariant" />
-
-                    <LinearLayout
-                        android:id="@+id/step_nav_3"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="vertical">
-
-                        <View
-                            android:id="@+id/progress_step_3"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_step_inactive" />
-
-                        <TextView
-                            android:id="@+id/progress_label_3"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:text="@string/product_step_details"
-                            android:textAppearance="@style/TextAppearance.EasySell.LabelSmall"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
             <!-- WIZARD STEP 1: ESSENTIAL INFORMATION & PRICING -->
             <LinearLayout
@@ -341,6 +344,28 @@
                         android:visibility="gone"
                         tools:text="50% off"
                         tools:visibility="visible" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/price_preview_card"
+                        style="@style/CardOutlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_md"
+                        android:visibility="gone"
+                        app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                        app:strokeColor="?attr/colorOutlineVariant"
+                        tools:visibility="visible">
+
+                        <TextView
+                            android:id="@+id/tv_effective_price_preview"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingHorizontal="@dimen/spacing_md"
+                            android:paddingVertical="@dimen/spacing_sm"
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric.Small"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="Buyer pays ₹1,180.00 (incl. 18% tax)" />
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

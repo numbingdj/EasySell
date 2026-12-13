@@ -529,9 +529,12 @@ public class AddProductActivity extends AppCompatActivity {
         };
         binding.productPriceEditText.addTextChangedListener(discountWatcher);
         binding.productDiscountPriceEditText.addTextChangedListener(discountWatcher);
+        binding.taxRateEditText.addTextChangedListener(discountWatcher);
     }
 
     private void calculateAndShowDiscount() {
+        double originalPrice = 0.0;
+        double discountedPrice = 0.0;
         try {
             String priceStr = binding.productPriceEditText.getText() != null
                     ? binding.productPriceEditText.getText().toString().trim()
@@ -540,23 +543,64 @@ public class AddProductActivity extends AppCompatActivity {
                     ? binding.productDiscountPriceEditText.getText().toString().trim()
                     : "";
 
-            if (!priceStr.isEmpty() && !discountStr.isEmpty()) {
-                double originalPrice = Double.parseDouble(priceStr);
-                double discountedPrice = Double.parseDouble(discountStr);
-
-                if (discountedPrice > 0 && originalPrice > 0 && discountedPrice < originalPrice) {
-                    double percentage = ((originalPrice - discountedPrice) / originalPrice) * 100;
-                    binding.discountPercentageText.setText(
-                            getString(R.string.product_discount_off_format, percentage)
-                    );
-                    MotionHelper.crossfade(binding.discountPercentageText, null);
-                    return;
-                }
+            if (!priceStr.isEmpty()) {
+                originalPrice = Double.parseDouble(priceStr);
             }
-            MotionHelper.crossfade(null, binding.discountPercentageText);
+            if (!discountStr.isEmpty()) {
+                discountedPrice = Double.parseDouble(discountStr);
+            }
+
+            if (discountedPrice > 0 && originalPrice > 0 && discountedPrice < originalPrice) {
+                double percentage = ((originalPrice - discountedPrice) / originalPrice) * 100;
+                binding.discountPercentageText.setText(
+                        getString(R.string.product_discount_off_format, percentage)
+                );
+                MotionHelper.crossfade(binding.discountPercentageText, null);
+            } else {
+                MotionHelper.crossfade(null, binding.discountPercentageText);
+            }
         } catch (NumberFormatException e) {
             MotionHelper.crossfade(null, binding.discountPercentageText);
         }
+        updateLivePricePreview(originalPrice, discountedPrice);
+    }
+
+    private void updateLivePricePreview(double originalPrice, double discountedPrice) {
+        double effectiveBase = (discountedPrice > 0 && originalPrice > 0 && discountedPrice < originalPrice)
+                ? discountedPrice
+                : originalPrice;
+        if (effectiveBase <= 0) {
+            binding.pricePreviewCard.setVisibility(View.GONE);
+            return;
+        }
+
+        double taxRate = 0.0;
+        String taxStr = binding.taxRateEditText.getText() != null
+                ? binding.taxRateEditText.getText().toString().trim()
+                : "";
+        if (!taxStr.isEmpty()) {
+            try {
+                taxRate = Math.max(0.0, Double.parseDouble(taxStr));
+            } catch (NumberFormatException ignored) {
+                taxRate = 0.0;
+            }
+        }
+
+        double finalPrice = effectiveBase * (1.0 + (taxRate / 100.0));
+        String formattedPrice = String.format(Locale.US, "%,.2f", finalPrice);
+        if (taxRate > 0) {
+            String taxDisplay = (taxRate == Math.floor(taxRate))
+                    ? String.format(Locale.US, "%.0f", taxRate)
+                    : String.format(Locale.US, "%.1f", taxRate);
+            binding.tvEffectivePricePreview.setText(
+                    getString(R.string.product_live_price_preview_with_tax, formattedPrice, taxDisplay)
+            );
+        } else {
+            binding.tvEffectivePricePreview.setText(
+                    getString(R.string.product_live_price_preview_base, formattedPrice)
+            );
+        }
+        binding.pricePreviewCard.setVisibility(View.VISIBLE);
     }
 
     private void addPriceSlabRow(@Nullable PriceSlab slab) {
