@@ -36,12 +36,14 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:visibility="gone" />
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="?attr/colorPrimary" />
 
         <ScrollView
             android:id="@+id/contentScroll"
@@ -130,12 +132,13 @@
 
                             <TextView
                                 android:id="@+id/textAmount"
-                                style="@style/TextAppearance.EasySell.Numeric.Medium"
+                                style="@style/TextAppearance.EasySell.Numeric"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginBottom="@dimen/spacing_xs"
                                 android:text="@string/payment_detail_amount_default"
-                                android:textColor="?attr/colorOnSurface" />
+                                android:textColor="?attr/colorPrimary"
+                                android:textStyle="bold" />
 
                             <TextView
                                 android:id="@+id/textUtr"
@@ -264,11 +267,12 @@
 
                         <TextView
                             android:id="@+id/textBucketUpi"
-                            style="@style/TextBody2"
+                            style="@style/TextAppearance.EasySell.BodyMedium"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
-                            android:text="@string/payment_detail_bucket_upi_default" />
+                            android:text="@string/payment_detail_bucket_upi_default"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/textBucketId"
@@ -317,7 +321,7 @@
                 <!-- Bucket Unavailable Message -->
                 <TextView
                     android:id="@+id/bucketUnavailable"
-                    style="@style/TextBody2"
+                    style="@style/TextAppearance.EasySell.BodyMedium"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/spacing_lg"
@@ -325,6 +329,7 @@
                     android:gravity="center"
                     android:padding="@dimen/spacing_lg"
                     android:text="@string/payment_detail_bucket_unavailable"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="gone" />
 
                 <!-- Grouped Navigation Actions -->

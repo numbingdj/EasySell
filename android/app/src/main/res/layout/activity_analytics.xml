@@ -140,7 +140,7 @@
                             android:layout_marginTop="@dimen/spacing_xs"
                             android:text="@string/analytics_zero_currency"
                             android:textAppearance="@style/TextAppearance.EasySell.Numeric.Large"
-                            android:textColor="?attr/colorOnSurface" />
+                            android:textColor="?attr/colorPrimary" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

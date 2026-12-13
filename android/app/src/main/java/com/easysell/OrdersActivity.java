@@ -16,6 +16,7 @@ import com.easysell.databinding.ActivityOrdersBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
 import com.easysell.utils.MotionHelper;
 import com.easysell.utils.SearchFilterHelper;
+import com.easysell.utils.SellerTabNavHelper;
 import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -51,7 +52,6 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
         setContentView(binding.getRoot());
 
         EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
-        EdgeToEdgeHelper.applyBottomInsetPadding(binding.ordersRecyclerView);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
@@ -71,6 +71,21 @@ public class OrdersActivity extends AppCompatActivity implements OrderAdapter.On
         setupRecyclerView();
         setupSearchInput();
         setupTabs();
+        SellerTabNavHelper.setup(
+                this,
+                binding.bottomNavInclude.sellerBottomNav,
+                R.id.nav_orders,
+                null,
+                () -> binding.ordersRecyclerView.smoothScrollToPosition(0)
+        );
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (binding != null) {
+            SellerTabNavHelper.syncSelected(binding.bottomNavInclude.sellerBottomNav, R.id.nav_orders);
+        }
     }
 
     private void setupSearchInput() {

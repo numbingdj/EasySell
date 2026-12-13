@@ -22,18 +22,18 @@
 
             <TextView
                 android:id="@+id/textHistoryOrderId"
-                style="@style/TextLabel"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.EasySell.Numeric"
                 android:textColor="?attr/colorOnSurface"
                 tools:text="Order #12345678" />
 
             <TextView
                 android:id="@+id/textHistoryOrderDate"
-                style="@style/TextCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="12 Apr 2026, 09:30 AM" />
         </LinearLayout>
@@ -69,18 +69,18 @@
 
             <TextView
                 android:id="@+id/textHistoryOrderTotal"
-                style="@style/TextLabel"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.EasySell.Numeric"
                 android:textColor="?attr/colorPrimary"
                 tools:text="₹1,250.00" />
 
             <TextView
                 android:id="@+id/textHistoryItemCount"
-                style="@style/TextCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="3 items" />
         </LinearLayout>

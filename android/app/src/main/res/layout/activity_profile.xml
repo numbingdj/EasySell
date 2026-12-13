@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context=".ProfileActivity">
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar_layout"
@@ -459,7 +465,7 @@
                                         android:textColor="?attr/colorOnSurfaceVariant" />
                                 </LinearLayout>
 
-                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                <com.google.android.material.materialswitch.MaterialSwitch
                                     android:id="@+id/switch_store_mode"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
@@ -504,7 +510,7 @@
                                         android:textColor="?attr/colorOnSurfaceVariant" />
                                 </LinearLayout>
 
-                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                <com.google.android.material.materialswitch.MaterialSwitch
                                     android:id="@+id/switch_inventory_tracking"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
@@ -549,7 +555,7 @@
                                         android:textColor="?attr/colorOnSurfaceVariant" />
                                 </LinearLayout>
 
-                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                <com.google.android.material.materialswitch.MaterialSwitch
                                     android:id="@+id/switch_request_product"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
@@ -602,7 +608,7 @@
                                         android:textColor="?attr/colorPrimary" />
                                 </LinearLayout>
 
-                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                <com.google.android.material.materialswitch.MaterialSwitch
                                     android:id="@+id/switch_rewards_enabled"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
@@ -671,7 +677,7 @@
                                         android:textColor="?attr/colorOnSurfaceVariant" />
                                 </LinearLayout>
 
-                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                <com.google.android.material.materialswitch.MaterialSwitch
                                     android:id="@+id/switch_notify_orders"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
@@ -716,7 +722,7 @@
                                         android:textColor="?attr/colorOnSurfaceVariant" />
                                 </LinearLayout>
 
-                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                <com.google.android.material.materialswitch.MaterialSwitch
                                     android:id="@+id/switch_notify_users"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
@@ -761,7 +767,7 @@
                                         android:textColor="?attr/colorOnSurfaceVariant" />
                                 </LinearLayout>
 
-                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                <com.google.android.material.materialswitch.MaterialSwitch
                                     android:id="@+id/switch_notify_requests"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
@@ -1329,3 +1335,9 @@
         </FrameLayout>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <include
+        android:id="@+id/bottom_nav_include"
+        layout="@layout/layout_seller_bottom_nav" />
+
+</LinearLayout>

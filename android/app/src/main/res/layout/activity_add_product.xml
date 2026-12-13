@@ -598,7 +598,7 @@
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_chip_gray">
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/in_stock_switch"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -638,7 +638,7 @@
                             android:textAppearance="@style/TextAppearance.EasySell.LabelLarge"
                             android:textColor="?attr/colorOnSurfaceVariant" />
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/allow_backorders_switch"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -648,7 +648,7 @@
                             android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                             android:textColor="?attr/colorOnSurface" />
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/hide_when_out_of_stock_switch"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -975,7 +975,7 @@
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_chip_gray">
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/has_variants_switch"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -1329,13 +1329,14 @@
                     app:iconGravity="textStart"
                     app:iconTint="?attr/colorOnPrimary" />
 
-                <ProgressBar
+                <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:id="@+id/progress_bar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:indeterminateTint="?attr/colorOnPrimary"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    android:indeterminate="true"
+                    app:indicatorColor="?attr/colorOnPrimary" />
             </FrameLayout>
         </LinearLayout>
     </LinearLayout>

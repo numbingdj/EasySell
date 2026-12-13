@@ -92,10 +92,11 @@
 
                 <TextView
                     android:id="@+id/customer_name_text"
-                    style="@style/TextBody2"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:textAppearance="@style/TextAppearance.EasySell.TitleSmall"
+                    android:textColor="?attr/colorOnSurface"
                     tools:text="Sample Customer"
                     android:layout_marginStart="@dimen/spacing_sm"
                     android:layout_marginEnd="@dimen/spacing_sm"

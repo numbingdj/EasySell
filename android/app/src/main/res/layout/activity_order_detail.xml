@@ -559,7 +559,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/spacing_md"
                             android:text="@string/order_preferred_transport"
-                            style="@style/TextBody2" />
+                            style="@style/TextAppearance.EasySell.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
                         <TextView
                             android:id="@+id/text_transport_name"
                             style="@style/TextAppearance.EasySell.TitleSmall"
@@ -609,11 +610,12 @@
                         android:gravity="center_vertical">
 
                         <TextView
-                            style="@style/TextBody2"
+                            style="@style/TextAppearance.EasySell.BodyMedium"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/order_label_payment_status" />
+                            android:text="@string/order_label_payment_status"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/text_payment_status_badge"
@@ -632,11 +634,12 @@
                         android:layout_marginBottom="@dimen/spacing_sm">
 
                         <TextView
-                            style="@style/TextBody2"
+                            style="@style/TextAppearance.EasySell.BodyMedium"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/order_label_utr" />
+                            android:text="@string/order_label_utr"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/text_payment_utr"
@@ -654,11 +657,12 @@
                         android:layout_marginBottom="@dimen/spacing_sm">
 
                         <TextView
-                            style="@style/TextBody2"
+                            style="@style/TextAppearance.EasySell.BodyMedium"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/order_label_payable_amount" />
+                            android:text="@string/order_label_payable_amount"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/text_payment_payable_amount"
@@ -675,11 +679,12 @@
                         android:orientation="horizontal"
                         android:layout_marginBottom="@dimen/spacing_sm">
                         <TextView
-                            style="@style/TextBody2"
+                            style="@style/TextAppearance.EasySell.BodyMedium"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/order_label_subtotal" />
+                            android:text="@string/order_label_subtotal"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
                         <TextView
                             android:id="@+id/text_subtotal"
                             style="@style/TextAppearance.EasySell.Numeric.Medium"
@@ -698,11 +703,12 @@
                         android:visibility="gone"
                         tools:visibility="visible">
                         <TextView
-                            style="@style/TextBody2"
+                            style="@style/TextAppearance.EasySell.BodyMedium"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/order_label_reward_discount" />
+                            android:text="@string/order_label_reward_discount"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -717,7 +723,7 @@
                                 tools:text="-â‚¹500" />
                             <TextView
                                 android:id="@+id/text_reward_label"
-                                style="@style/TextCaption"
+                                style="@style/TextAppearance.EasySell.LabelMedium"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textColor="?attr/colorOnSurfaceVariant"
@@ -735,11 +741,12 @@
                         android:visibility="gone"
                         tools:visibility="visible">
                         <TextView
-                            style="@style/TextBody2"
+                            style="@style/TextAppearance.EasySell.BodyMedium"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/order_label_tax" />
+                            android:text="@string/order_label_tax"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
                         <TextView
                             android:id="@+id/text_tax"
                             style="@style/TextAppearance.EasySell.Numeric.Medium"

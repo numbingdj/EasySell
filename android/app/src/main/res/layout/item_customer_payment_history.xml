@@ -22,18 +22,18 @@
 
             <TextView
                 android:id="@+id/textPaymentHistoryReference"
-                style="@style/TextLabel"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.EasySell.LabelLarge"
                 android:textColor="?attr/colorOnSurface"
                 tools:text="Payment #A1B2C3D4 • Order #12345678" />
 
             <TextView
                 android:id="@+id/textPaymentHistoryDate"
-                style="@style/TextCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="12 Apr 2026, 09:30 AM" />
         </LinearLayout>
@@ -54,22 +54,22 @@
 
             <TextView
                 android:id="@+id/textPaymentHistoryAmount"
-                style="@style/TextLabel"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/spacing_sm"
                 android:layout_weight="1"
                 android:gravity="end"
+                android:textAppearance="@style/TextAppearance.EasySell.Numeric"
                 android:textColor="?attr/colorPrimary"
                 tools:text="₹1,250.00" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/textPaymentHistoryUtr"
-            style="@style/TextCaption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_sm"
+            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="UTR: 775412526152" />
 

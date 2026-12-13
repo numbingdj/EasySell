@@ -63,19 +63,19 @@
                 android:orientation="horizontal"
                 android:layout_marginBottom="@dimen/spacing_sm">
                 <TextView
-                    style="@style/TextBody2"
                     android:layout_width="100dp"
                     android:layout_height="wrap_content"
                     android:text="@string/order_item_variant"
+                    android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <TextView
                     android:id="@+id/text_variant_value"
-                    style="@style/TextBody2"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                     android:textColor="?attr/colorOnSurface"
                     android:textStyle="bold"
                     tools:text="Color: Red" />
@@ -87,10 +87,10 @@
                 android:orientation="horizontal"
                 android:layout_marginBottom="@dimen/spacing_sm">
                 <TextView
-                    style="@style/TextBody2"
                     android:layout_width="100dp"
                     android:layout_height="wrap_content"
                     android:text="@string/order_item_price_unit"
+                    android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
                 <TextView
                     android:id="@+id/text_price_breakdown"
@@ -109,10 +109,10 @@
                 android:orientation="horizontal"
                 android:layout_marginBottom="@dimen/spacing_sm">
                 <TextView
-                    style="@style/TextBody2"
                     android:layout_width="100dp"
                     android:layout_height="wrap_content"
                     android:text="@string/order_item_quantity"
+                    android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
                 <TextView
                     android:id="@+id/text_quantity_value"

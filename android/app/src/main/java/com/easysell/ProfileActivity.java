@@ -38,6 +38,7 @@ import com.easysell.utils.EdgeToEdgeHelper;
 import com.easysell.utils.MotionHelper;
 import com.easysell.utils.ProfileHelper;
 import com.easysell.utils.ProfileSnapshotCache;
+import com.easysell.utils.SellerTabNavHelper;
 import com.easysell.utils.ThemeHelper;
 import com.easysell.viewmodel.ProfileViewModel;
 import com.google.android.material.color.MaterialColors;
@@ -97,8 +98,6 @@ public class ProfileActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         EdgeToEdgeHelper.applyTopInsetPadding(binding.appBarLayout);
-        EdgeToEdgeHelper.applyBottomInsetPadding(binding.scrollView);
-        EdgeToEdgeHelper.applyBottomInsetPadding(binding.skeletonLoading.getRoot());
 
         db = FirebaseFirestore.getInstance();
         paymentAdminRepository = new PaymentAdminRepository();
@@ -121,6 +120,13 @@ public class ProfileActivity extends AppCompatActivity {
         setupStoreSettingsSwitches();
         setupNotificationSwitches();
         bindVersionFooter();
+        SellerTabNavHelper.setup(
+                this,
+                binding.bottomNavInclude.sellerBottomNav,
+                R.id.nav_store,
+                () -> currentStoreHandle,
+                () -> binding.scrollView.smoothScrollTo(0, 0)
+        );
 
         MotionHelper.applyPressFeedback(
                 binding.rewardsSection,
@@ -138,6 +144,14 @@ public class ProfileActivity extends AppCompatActivity {
             MotionHelper.startShimmer(binding.skeletonLoading.getRoot());
         }
         profileViewModel.loadProfile(userId, false);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (binding != null) {
+            SellerTabNavHelper.syncSelected(binding.bottomNavInclude.sellerBottomNav, R.id.nav_store);
+        }
     }
 
     private void observeProfileViewModel() {

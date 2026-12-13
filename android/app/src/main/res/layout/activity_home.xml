@@ -226,22 +226,8 @@
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="?attr/colorOutlineVariant" />
-
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/home_bottom_nav"
-        style="@style/Widget.Material3.BottomNavigationView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:backgroundTint="?attr/colorSurfaceContainerLowest"
-        app:elevation="0dp"
-        app:itemIconTint="@color/bottom_nav_selector"
-        app:itemRippleColor="@color/md_theme_primaryContainer"
-        app:itemTextColor="@color/bottom_nav_selector"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/home_bottom_nav_menu" />
+    <include
+        android:id="@+id/bottom_nav_include"
+        layout="@layout/layout_seller_bottom_nav" />
 
 </LinearLayout>

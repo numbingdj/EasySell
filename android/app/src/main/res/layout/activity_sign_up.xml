@@ -311,11 +311,13 @@
                 android:paddingHorizontal="@dimen/spacing_2xl"
                 android:paddingVertical="@dimen/spacing_lg">
 
-                <ProgressBar
+                <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:id="@+id/progress_bar"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:indeterminateTint="?attr/colorPrimary" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:indeterminate="true"
+                    app:indicatorColor="?attr/colorPrimary"
+                    app:indicatorSize="28dp" />
 
                 <TextView
                     android:layout_width="wrap_content"

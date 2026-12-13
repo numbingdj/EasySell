@@ -34,7 +34,7 @@
         android:layout_marginTop="@dimen/spacing_lg"
         android:gravity="center"
         android:text="@string/home_empty_title"
-        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textAppearance="@style/TextAppearance.EasySell.TitleMedium"
         android:textColor="?attr/colorOnSurface" />
 
     <TextView
@@ -44,7 +44,7 @@
         android:layout_marginTop="@dimen/spacing_xs"
         android:gravity="center"
         android:text="@string/home_empty_subtitle"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
         android:textColor="?attr/colorOnSurfaceVariant" />
 
     <com.google.android.material.button.MaterialButton

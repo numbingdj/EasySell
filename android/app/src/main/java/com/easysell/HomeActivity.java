@@ -34,6 +34,7 @@ import com.easysell.databinding.BottomSheetHomeOverflowBinding;
 import com.easysell.utils.EdgeToEdgeHelper;
 import com.easysell.utils.HomeStoreHelper;
 import com.easysell.utils.MotionHelper;
+import com.easysell.utils.SellerTabNavHelper;
 import com.easysell.utils.ThemeHelper;
 import com.easysell.viewmodel.HomeCatalogViewModel;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -83,7 +84,6 @@ public class HomeActivity extends AppCompatActivity implements
     private boolean isRefreshingProfile = false;
     private boolean isRefreshingOrders = false;
     private boolean isRefreshingCatalogues = false;
-    private boolean isSyncingBottomNav = false;
 
     private final ActivityResultLauncher<String> requestPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
@@ -527,45 +527,20 @@ public class HomeActivity extends AppCompatActivity implements
     }
 
     private void setupBottomNavigation() {
-        isSyncingBottomNav = true;
-        binding.homeBottomNav.setSelectedItemId(R.id.nav_catalog);
-        isSyncingBottomNav = false;
-
-        binding.homeBottomNav.setOnItemSelectedListener(item -> {
-            if (isSyncingBottomNav) {
-                return true;
-            }
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_catalog) {
-                binding.homeRecyclerView.smoothScrollToPosition(0);
-                return true;
-            } else if (itemId == R.id.nav_orders) {
-                onOrdersCardClick();
-                return true;
-            } else if (itemId == R.id.nav_payments) {
-                openPaymentAdmin();
-                return true;
-            } else if (itemId == R.id.nav_store) {
-                MotionHelper.startActivityTransition(this, new Intent(HomeActivity.this, ProfileActivity.class));
-                return true;
-            }
-            return false;
-        });
-
-        binding.homeBottomNav.setOnItemReselectedListener(item -> {
-            if (item.getItemId() == R.id.nav_catalog) {
-                binding.homeRecyclerView.smoothScrollToPosition(0);
-            }
-        });
+        SellerTabNavHelper.setup(
+                this,
+                binding.bottomNavInclude.sellerBottomNav,
+                R.id.nav_catalog,
+                () -> currentStoreHandle,
+                () -> binding.homeRecyclerView.smoothScrollToPosition(0)
+        );
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (binding != null && binding.homeBottomNav.getSelectedItemId() != R.id.nav_catalog) {
-            isSyncingBottomNav = true;
-            binding.homeBottomNav.setSelectedItemId(R.id.nav_catalog);
-            isSyncingBottomNav = false;
+        if (binding != null) {
+            SellerTabNavHelper.syncSelected(binding.bottomNavInclude.sellerBottomNav, R.id.nav_catalog);
         }
     }
 

@@ -60,11 +60,12 @@
 
             <TextView
                 android:id="@+id/textBucketSubtitle"
-                style="@style/TextBody2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_xs"
-                android:text="@string/common_dash" />
+                android:text="@string/common_dash"
+                android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <View
                 android:layout_width="match_parent"
@@ -123,12 +124,13 @@
 
                 <TextView
                     android:id="@+id/emptyHint"
-                    style="@style/TextBody2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_sm"
                     android:gravity="center"
-                    android:text="@string/bucket_orders_empty_hint" />
+                    android:text="@string/bucket_orders_empty_hint"
+                    android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonRetry"

@@ -406,9 +406,11 @@
                 android:orientation="vertical"
                 android:padding="@dimen/spacing_2xl">
 
-                <ProgressBar
+                <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:indeterminate="true"
+                    app:indicatorColor="?attr/colorPrimary" />
 
                 <TextView
                     android:id="@+id/tv_progress_text"

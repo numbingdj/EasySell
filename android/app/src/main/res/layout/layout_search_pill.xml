@@ -37,7 +37,7 @@
             android:inputType="text"
             android:minHeight="@dimen/touch_target_min"
             android:singleLine="true"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
             android:textColor="?attr/colorOnSurface"
             android:textColorHint="?attr/colorOnSurfaceVariant" />
 

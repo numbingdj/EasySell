@@ -76,11 +76,12 @@
             android:orientation="horizontal">
 
             <TextView
-                style="@style/TextBody2"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/payment_label_order_amount" />
+                android:text="@string/payment_label_order_amount"
+                android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/textOrderAmount"
@@ -98,11 +99,12 @@
             android:orientation="horizontal">
 
             <TextView
-                style="@style/TextBody2"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/payment_label_collect_amount" />
+                android:text="@string/payment_label_collect_amount"
+                android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/textCollectAmount"
@@ -121,11 +123,12 @@
             android:orientation="horizontal">
 
             <TextView
-                style="@style/TextBody2"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/payment_label_utr" />
+                android:text="@string/payment_label_utr"
+                android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/textUtr"
@@ -142,11 +145,12 @@
             android:orientation="horizontal">
 
             <TextView
-                style="@style/TextBody2"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/payment_label_created" />
+                android:text="@string/payment_label_created"
+                android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/textCreatedAt"

@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:title="@string/customer_details_title"
-            app:titleTextAppearance="@style/TextHeadline2"
+            app:titleTextAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
             app:titleTextColor="?attr/colorOnSurface"
             app:navigationIcon="@drawable/ic_arrow_back"
             app:navigationIconTint="?attr/colorOnSurface"
@@ -52,115 +52,7 @@
             android:padding="@dimen/spacing_lg">
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/CardElevated"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_md">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/spacing_lg">
-
-                    <TextView
-                        android:id="@+id/textCustomerName"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextHeadline1"
-                        android:text="@string/customer_default_name"
-                        android:textColor="?attr/colorOnSurface" />
-
-                    <TextView
-                        android:id="@+id/textCustomerUserId"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextCaption"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:text="@string/customer_default_id" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextCaption"
-                        android:layout_marginTop="@dimen/spacing_md"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:text="@string/customer_label_email" />
-
-                    <TextView
-                        android:id="@+id/textCustomerEmail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextBody1"
-                        android:text="@string/common_dash" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextCaption"
-                        android:layout_marginTop="@dimen/spacing_md"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:text="@string/customer_label_phone" />
-
-                    <TextView
-                        android:id="@+id/textCustomerPhone"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextBody1"
-                        android:text="@string/common_dash" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextCaption"
-                        android:layout_marginTop="@dimen/spacing_md"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:text="@string/customer_label_whatsapp" />
-
-                    <TextView
-                        android:id="@+id/textCustomerWhatsapp"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextBody1"
-                        android:text="@string/common_dash" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextCaption"
-                        android:layout_marginTop="@dimen/spacing_md"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:text="@string/customer_label_address" />
-
-                    <TextView
-                        android:id="@+id/textCustomerAddress"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextBody1"
-                        android:text="@string/common_dash" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextCaption"
-                        android:layout_marginTop="@dimen/spacing_md"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:text="@string/customer_label_store_handle" />
-
-                    <TextView
-                        android:id="@+id/textCustomerStoreHandle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/TextBody1"
-                        android:text="@string/common_dash" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/CardElevated"
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_lg">
@@ -168,118 +60,317 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:background="?attr/colorPrimary" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_lg">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/circle_bg_light_primary">
+
+                                <ImageView
+                                    android:layout_width="@dimen/icon_md"
+                                    android:layout_height="@dimen/icon_md"
+                                    android:layout_gravity="center"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/ic_person"
+                                    app:tint="?attr/colorOnPrimaryContainer" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/spacing_md"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/textCustomerName"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/customer_default_name"
+                                    android:textAppearance="@style/TextAppearance.EasySell.HeadlineSmall"
+                                    android:textColor="?attr/colorOnSurface" />
+
+                                <TextView
+                                    android:id="@+id/textCustomerUserId"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="@string/customer_default_id"
+                                    android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                                    android:textColor="?attr/colorOnSurfaceVariant" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="@dimen/spacing_md"
+                            android:background="?attr/colorOutlineVariant" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/customer_label_email"
+                            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/textCustomerEmail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/common_dash"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="@dimen/spacing_md"
+                            android:background="?attr/colorOutlineVariant" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/customer_label_phone"
+                            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/textCustomerPhone"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/common_dash"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="@dimen/spacing_md"
+                            android:background="?attr/colorOutlineVariant" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/customer_label_whatsapp"
+                            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/textCustomerWhatsapp"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/common_dash"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="@dimen/spacing_md"
+                            android:background="?attr/colorOutlineVariant" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/customer_label_address"
+                            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/textCustomerAddress"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/common_dash"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="@dimen/spacing_md"
+                            android:background="?attr/colorOutlineVariant" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/customer_label_store_handle"
+                            android:textAppearance="@style/TextAppearance.EasySell.LabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/textCustomerStoreHandle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/common_dash"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyLarge"
+                            android:textColor="?attr/colorOnSurface" />
+                    </LinearLayout>
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardOutlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_xl">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="@dimen/spacing_lg">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        style="@style/TextHeadline3"
-                        android:text="@string/customer_section_summary" />
+                        android:text="@string/customer_section_summary"
+                        android:textAppearance="@style/TextAppearance.EasySell.TitleMedium"
+                        android:textColor="?attr/colorOnSurface" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_md"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            style="@style/TextBody2"
-                            android:text="@string/customer_stat_total_orders" />
+                            android:text="@string/customer_stat_total_orders"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/textStatTotalOrders"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            style="@style/TextBody1"
-                            android:text="@string/common_zero" />
+                            android:text="@string/common_zero"
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric"
+                            android:textColor="?attr/colorOnSurface" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_sm"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            style="@style/TextBody2"
-                            android:text="@string/customer_stat_total_spent" />
+                            android:text="@string/customer_stat_total_spent"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/textStatTotalSpent"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            style="@style/TextBody1"
-                            android:text="@string/common_currency_zero" />
+                            android:text="@string/common_currency_zero"
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric"
+                            android:textColor="?attr/colorPrimary"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_sm"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            style="@style/TextBody2"
-                            android:text="@string/customer_stat_last_order" />
+                            android:text="@string/customer_stat_last_order"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/textStatLastOrder"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            style="@style/TextBody1"
-                            android:text="@string/common_dash" />
+                            android:text="@string/common_dash"
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric.Medium"
+                            android:textColor="?attr/colorOnSurface" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_sm"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            style="@style/TextBody2"
-                            android:text="@string/customer_stat_payment_records" />
+                            android:text="@string/customer_stat_payment_records"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/textStatPaymentRecords"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            style="@style/TextBody1"
-                            android:text="@string/common_zero" />
+                            android:text="@string/common_zero"
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric"
+                            android:textColor="?attr/colorOnSurface" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_sm"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            style="@style/TextBody2"
-                            android:text="@string/customer_stat_reconciled_payments" />
+                            android:text="@string/customer_stat_reconciled_payments"
+                            android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:id="@+id/textStatReconciledPayments"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            style="@style/TextBody1"
-                            android:text="@string/common_zero" />
+                            android:text="@string/common_zero"
+                            android:textAppearance="@style/TextAppearance.EasySell.Numeric"
+                            android:textColor="?attr/colorTertiary" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -289,14 +380,16 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                style="@style/DetailSectionHeader"
-                android:text="@string/customer_section_order_history" />
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/customer_section_order_history"
+                android:textAppearance="@style/TextAppearance.EasySell.TitleSmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/CardElevated"
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_lg">
+                android:layout_marginBottom="@dimen/spacing_xl">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -308,8 +401,9 @@
                         android:id="@+id/textNoOrders"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        style="@style/TextBody2"
+                        android:padding="@dimen/spacing_sm"
                         android:text="@string/customer_empty_orders"
+                        android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:visibility="gone" />
 
@@ -325,11 +419,13 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                style="@style/DetailSectionHeader"
-                android:text="@string/customer_section_payment_history" />
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/customer_section_payment_history"
+                android:textAppearance="@style/TextAppearance.EasySell.TitleSmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/CardElevated"
+                style="@style/CardOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_2xl">
@@ -344,8 +440,9 @@
                         android:id="@+id/textNoPayments"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        style="@style/TextBody2"
+                        android:padding="@dimen/spacing_sm"
                         android:text="@string/customer_empty_payments"
+                        android:textAppearance="@style/TextAppearance.EasySell.BodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:visibility="gone" />
 
